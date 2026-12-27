@@ -1,0 +1,103 @@
+{
+  "id": "statement",
+  "name": "বক্তব্য পাশাপাশি",
+  "width": 1080,
+  "height": 1080,
+  "background": "#f6f1e7",
+  "layers": [
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "ব্যক্তির ছবি",
+      "x": 0,
+      "y": 0,
+      "w": 460,
+      "h": 1080
+    },
+    {
+      "type": "rect",
+      "x": 460,
+      "y": 0,
+      "w": 14,
+      "h": 1080,
+      "locked": true,
+      "fill": "#c2410c"
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 840,
+      "y": 40,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "mark",
+      "label": "উদ্ধৃতি চিহ্ন",
+      "text": "“",
+      "x": 510,
+      "y": 130,
+      "w": 160,
+      "size": 190,
+      "color": "#c2410c",
+      "weight": 700,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 520,
+      "y": 330,
+      "w": 510,
+      "size": 56,
+      "color": "#1c1917",
+      "weight": 700,
+      "h": 430,
+      "role": "headline",
+      "align": "left",
+      "font": "Noto Serif Bengali"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "নাম",
+      "text": "বক্তার নাম",
+      "x": 520,
+      "y": 820,
+      "w": 510,
+      "size": 44,
+      "color": "#c2410c",
+      "weight": 700,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "role",
+      "label": "পদবি",
+      "text": "পদবি, প্রতিষ্ঠান",
+      "x": 520,
+      "y": 885,
+      "w": 510,
+      "size": 30,
+      "color": "#57534e",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 520,
+      "y": 1000,
+      "w": 510,
+      "size": 28,
+      "color": "#78716c",
+      "weight": 500,
+      "align": "left"
+    }
+  ]
+}

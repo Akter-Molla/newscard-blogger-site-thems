@@ -1,0 +1,98 @@
+{
+  "id": "obituary",
+  "name": "শোক সংবাদ",
+  "width": 1080,
+  "height": 1080,
+  "background": "#111111",
+  "layers": [
+    {
+      "type": "rect",
+      "x": 30,
+      "y": 30,
+      "w": 1020,
+      "h": 1020,
+      "locked": true,
+      "fill": "#8d8d8d"
+    },
+    {
+      "type": "rect",
+      "x": 34,
+      "y": 34,
+      "w": 1012,
+      "h": 1012,
+      "locked": true,
+      "fill": "#111111"
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "শিরোলেখ",
+      "text": "শোক সংবাদ",
+      "x": 90,
+      "y": 90,
+      "w": 900,
+      "size": 60,
+      "color": "#ffffff",
+      "weight": 700,
+      "font": "Noto Serif Bengali"
+    },
+    {
+      "type": "rect",
+      "x": 365,
+      "y": 215,
+      "w": 350,
+      "h": 450,
+      "locked": true,
+      "fill": "#bdbdbd"
+    },
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "ব্যক্তির ছবি",
+      "x": 375,
+      "y": 225,
+      "w": 330,
+      "h": 430,
+      "gray": 100
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 90,
+      "y": 700,
+      "w": 900,
+      "size": 52,
+      "color": "#ffffff",
+      "weight": 700,
+      "h": 180,
+      "role": "headline",
+      "font": "Noto Serif Bengali"
+    },
+    {
+      "type": "text",
+      "id": "sub",
+      "label": "বিস্তারিত",
+      "text": "বয়স, পরিচয় ও জানাজার সময়",
+      "x": 90,
+      "y": 900,
+      "w": 900,
+      "size": 32,
+      "color": "#bbbbbb",
+      "weight": 500
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 90,
+      "y": 985,
+      "w": 900,
+      "size": 28,
+      "color": "#999999",
+      "weight": 500
+    }
+  ]
+}

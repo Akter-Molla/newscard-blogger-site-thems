@@ -1,23 +1,88 @@
 {
   "templates": [
     {
-      "category": "সংবাদ",
       "id": "court-navy",
       "name": "আদালত সংবাদ",
+      "category": "সংবাদ",
       "file": "templates/court-navy.json"
     },
     {
-      "category": "সংবাদ",
       "id": "breaking-red",
       "name": "ব্রেকিং নিউজ",
+      "category": "সংবাদ",
       "file": "templates/breaking-red.json"
     },
     {
-      "category": "উক্তি",
       "id": "quote-portrait",
       "name": "উক্তি কার্ড",
+      "category": "উক্তি",
       "file": "templates/quote-portrait.json"
+    },
+    {
+      "id": "my-card",
+      "name": "আমার কার্ড",
+      "category": "সংবাদ",
+      "file": "templates/my-card.json"
+    },
+    {
+      "id": "full-photo",
+      "name": "ফুল ফটো",
+      "category": "সংবাদ",
+      "file": "templates/full-photo.json"
+    },
+    {
+      "id": "white-frame",
+      "name": "সাদা ফ্রেম",
+      "category": "সংবাদ",
+      "file": "templates/white-frame.json"
+    },
+    {
+      "id": "sports",
+      "name": "খেলার খবর",
+      "category": "খেলা",
+      "file": "templates/sports.json"
+    },
+    {
+      "id": "obituary",
+      "name": "শোক সংবাদ",
+      "category": "বিশেষ",
+      "file": "templates/obituary.json"
+    },
+    {
+      "id": "greeting",
+      "name": "শুভেচ্ছা কার্ড",
+      "category": "বিশেষ",
+      "file": "templates/greeting.json"
+    },
+    {
+      "id": "versus",
+      "name": "দুই পক্ষ",
+      "category": "সংবাদ",
+      "file": "templates/versus.json"
+    },
+    {
+      "id": "statement",
+      "name": "বক্তব্য পাশাপাশি",
+      "category": "উক্তি",
+      "file": "templates/statement.json"
+    },
+    {
+      "id": "market",
+      "name": "বাজার দর",
+      "category": "তথ্য",
+      "file": "templates/market.json"
+    },
+    {
+      "id": "story",
+      "name": "স্টোরি ব্রেকিং",
+      "category": "সংবাদ",
+      "file": "templates/story.json"
+    },
+    {
+      "id": "notice",
+      "name": "জরুরি বিজ্ঞপ্তি",
+      "category": "তথ্য",
+      "file": "templates/notice.json"
     }
-    { "id": "my-card", "name": "আমার কার্ড", "category": "সংবাদ", "file": "templates/my-card.json" },
   ]
 }

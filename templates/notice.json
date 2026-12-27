@@ -1,0 +1,111 @@
+{
+  "id": "notice",
+  "name": "জরুরি বিজ্ঞপ্তি",
+  "width": 1080,
+  "height": 1080,
+  "background": "#facc15",
+  "layers": [
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 40,
+      "w": 1000,
+      "h": 1000,
+      "locked": true,
+      "fill": "#ffffff",
+      "radius": 30
+    },
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 40,
+      "w": 1000,
+      "h": 200,
+      "locked": true,
+      "fill": "#111827",
+      "radius": 30
+    },
+    {
+      "type": "rect",
+      "x": 40,
+      "y": 180,
+      "w": 1000,
+      "h": 60,
+      "locked": true,
+      "fill": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "শিরোলেখ",
+      "text": "জরুরি বিজ্ঞপ্তি",
+      "x": 90,
+      "y": 95,
+      "w": 900,
+      "size": 68,
+      "color": "#facc15",
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 100,
+      "y": 300,
+      "w": 880,
+      "size": 60,
+      "color": "#111827",
+      "weight": 700,
+      "h": 200,
+      "role": "headline"
+    },
+    {
+      "type": "text",
+      "id": "body",
+      "label": "বিস্তারিত",
+      "text": "এখানে বিজ্ঞপ্তির বিস্তারিত লিখুন। তারিখ, সময়, স্থান ও যোগাযোগের তথ্য দিন।",
+      "x": 110,
+      "y": 540,
+      "w": 860,
+      "size": 38,
+      "color": "#374151",
+      "weight": 500,
+      "h": 300
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 440,
+      "y": 870,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 90,
+      "y": 985,
+      "w": 430,
+      "size": 28,
+      "color": "#6b7280",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "label": "ওয়েবসাইট",
+      "text": "www.example.com",
+      "x": 560,
+      "y": 985,
+      "w": 430,
+      "size": 28,
+      "color": "#6b7280",
+      "weight": 700,
+      "align": "right"
+    }
+  ]
+}

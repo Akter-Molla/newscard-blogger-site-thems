@@ -1,0 +1,99 @@
+{
+  "id": "full-photo",
+  "name": "ফুল ফটো",
+  "width": 1080,
+  "height": 1080,
+  "background": "#000000",
+  "layers": [
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "খবরের ছবি",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 1080
+    },
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 480,
+      "w": 1080,
+      "h": 600,
+      "locked": true,
+      "gradient": {
+        "angle": 90,
+        "stops": [
+          [
+            0,
+            "rgba(0,0,0,0)"
+          ],
+          [
+            1,
+            "rgba(0,0,0,0.94)"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 40,
+      "y": 40,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 60,
+      "y": 730,
+      "w": 960,
+      "size": 70,
+      "color": "#ffffff",
+      "weight": 700,
+      "h": 230,
+      "role": "headline",
+      "shadow": {
+        "blur": 10
+      }
+    },
+    {
+      "type": "rect",
+      "x": 440,
+      "y": 985,
+      "w": 200,
+      "h": 6,
+      "locked": true,
+      "fill": "#ff3b3b"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 60,
+      "y": 1010,
+      "w": 460,
+      "size": 28,
+      "color": "#dddddd",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "label": "ওয়েবসাইট",
+      "text": "www.example.com",
+      "x": 560,
+      "y": 1010,
+      "w": 460,
+      "size": 28,
+      "color": "#dddddd",
+      "weight": 700,
+      "align": "right"
+    }
+  ]
+}

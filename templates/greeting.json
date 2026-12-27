@@ -1,0 +1,105 @@
+{
+  "id": "greeting",
+  "name": "শুভেচ্ছা কার্ড",
+  "width": 1080,
+  "height": 1080,
+  "background": "#4a1259",
+  "layers": [
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 1080,
+      "locked": true,
+      "gradient": {
+        "angle": 90,
+        "stops": [
+          [
+            0,
+            "#6d1b7b"
+          ],
+          [
+            1,
+            "#24083a"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "rect",
+      "x": 90,
+      "y": 90,
+      "w": 900,
+      "h": 900,
+      "locked": true,
+      "fill": "#ffd166",
+      "radius": 40
+    },
+    {
+      "type": "rect",
+      "x": 98,
+      "y": 98,
+      "w": 884,
+      "h": 884,
+      "locked": true,
+      "fill": "#3b0f4c",
+      "radius": 34
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 440,
+      "y": 130,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "rect",
+      "x": 330,
+      "y": 240,
+      "w": 420,
+      "h": 420,
+      "locked": true,
+      "fill": "#ffd166",
+      "radius": 210
+    },
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "ছবি",
+      "x": 340,
+      "y": 250,
+      "w": 400,
+      "h": 400,
+      "circle": true
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 140,
+      "y": 695,
+      "w": 800,
+      "size": 76,
+      "color": "#ffd166",
+      "weight": 700,
+      "h": 160,
+      "role": "headline",
+      "font": "Galada"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "প্রেরক",
+      "text": "শুভেচ্ছান্তে — আপনার নাম",
+      "x": 140,
+      "y": 880,
+      "w": 800,
+      "size": 34,
+      "color": "#ffffff",
+      "weight": 500
+    }
+  ]
+}

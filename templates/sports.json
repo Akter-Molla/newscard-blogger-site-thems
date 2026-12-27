@@ -1,0 +1,116 @@
+{
+  "id": "sports",
+  "name": "খেলার খবর",
+  "width": 1080,
+  "height": 1080,
+  "background": "#06251a",
+  "layers": [
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "খবরের ছবি",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 720
+    },
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 520,
+      "w": 1080,
+      "h": 200,
+      "locked": true,
+      "gradient": {
+        "angle": 90,
+        "stops": [
+          [
+            0,
+            "rgba(6,37,26,0)"
+          ],
+          [
+            1,
+            "#06251a"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 720,
+      "w": 1080,
+      "h": 14,
+      "locked": true,
+      "fill": "#b6f23c"
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 840,
+      "y": 36,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "ট্যাগ",
+      "text": "খেলার খবর",
+      "x": 60,
+      "y": 690,
+      "w": 300,
+      "size": 40,
+      "color": "#06251a",
+      "weight": 700,
+      "align": "left",
+      "bg": {
+        "color": "#b6f23c",
+        "pad": 20,
+        "radius": 6
+      }
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 60,
+      "y": 775,
+      "w": 960,
+      "size": 70,
+      "color": "#ffffff",
+      "weight": 700,
+      "h": 210,
+      "role": "headline",
+      "align": "left",
+      "font": "Anek Bangla"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 60,
+      "y": 1015,
+      "w": 460,
+      "size": 28,
+      "color": "#b6f23c",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "label": "ওয়েবসাইট",
+      "text": "www.example.com",
+      "x": 560,
+      "y": 1015,
+      "w": 460,
+      "size": 28,
+      "color": "#b6f23c",
+      "weight": 700,
+      "align": "right"
+    }
+  ]
+}
