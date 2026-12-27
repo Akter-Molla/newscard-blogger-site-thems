@@ -30,10 +30,25 @@ GitHub সেট না করলেও ৩টি ডেমো টেমপ্�
 
     { "type": "image", "id": "frame", "src": "assets/frame.png", "x": 0, "y": 0, "w": 1080, "h": 1080, "locked": true }
 
-## ৪. লিংক থেকে খবর (ঐচ্ছিক)
-Cloudflare → Workers → নতুন Worker → `cloudflare-worker.js` পেস্ট → `ALLOWED`-এ সাইটের ঠিকানা দিন → Deploy।
-Worker URL থিমের `proxy`-তে বসান। না বসালে এই বাক্সটি দেখাবে না।
-`Origin` যাচাই ব্রাউজার থেকে অন্য সাইটের ব্যবহার আটকায়, তবে পূর্ণ নিরাপত্তা নয়।
+## ৪. ফ্রি সীমা ও প্রিমিয়াম চালু করা (Cloudflare)
+1. Workers & Pages → Worker তৈরি (বা আগেরটি খুলুন) → Edit code → `cloudflare-worker.js` পেস্ট।
+2. কোডে `ALLOWED`-এ ব্লগের ঠিকানা দিন (শেষে `/` নয়) → Deploy।
+3. Storage & Databases → KV → নতুন namespace (যেমন `newscard`)।
+4. Worker → Bindings → KV namespace যোগ করুন, Variable name: `QUOTA`।
+5. Worker → Settings → Variables and Secrets → Secret `SALT` (লম্বা এলোমেলো লেখা)।
+6. থিমের `NC_CONFIG`-এ `api`-তে Worker URL দিন।
+
+### গ্রাহককে প্রিমিয়াম দেওয়া
+টাকা পাওয়ার পর KV namespace-এ একটি entry যোগ করুন:
+- Key: `key:NC-7F3K-92QX` (প্রত্যেকের আলাদা, অনুমান করা কঠিন; বড় হাতের অক্ষর)
+- Value: মেয়াদ শেষের তারিখ, যেমন `2027-01-31`
+
+গ্রাহককে `NC-7F3K-92QX` দিন। বাতিল করতে entry মুছুন। ডিভাইস বদলালে `dev:NC-7F3K-92QX` মুছুন।
+
+### সীমাবদ্ধতা
+- মোবাইল ইন্টারনেটে অনেকের IP একই হতে পারে, তাই নতুন কেউ সীমা শেষ দেখতে পারে। IP বদলালে আবার ৩টি পাওয়া যায়।
+- কার্ড ব্রাউজারেই তৈরি হয়, তাই কোড জানা কেউ সীমা এড়াতে পারে। সাধারণ ব্যবহারকারীর জন্য এটি যথেষ্ট।
+- KV সামান্য দেরিতে হালনাগাদ হয়, তাই দ্রুত পরপর অনুরোধে দু-একটি বেশি যেতে পারে।
 
 ## ৫. বিজ্ঞাপন বসানো
 Blogger → Layout-এ চারটি জায়গা আছে: Ad - Header, Ad - Below templates, Ad - Below editor, Ad - Footer।
