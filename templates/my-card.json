@@ -1,0 +1,12 @@
+{
+  "width": 1080,
+  "height": 1080,
+  "background": "#0d1b33",
+  "layers": [
+    { "type": "image", "id": "photo", "label": "খবরের ছবি", "x": 0, "y": 0, "w": 1080, "h": 700 },
+    { "type": "rect", "x": 0, "y": 700, "w": 1080, "h": 380, "fill": "#b80f24", "locked": true },
+    { "type": "logo", "id": "logo", "x": 40, "y": 40, "w": 220, "h": 90 },
+    { "type": "text", "id": "head", "label": "শিরোনাম", "role": "headline", "text": "এখানে শিরোনাম লিখুন", "x": 60, "y": 760, "w": 960, "h": 210, "size": 68, "color": "#ffffff" },
+    { "type": "text", "id": "date", "label": "তারিখ", "text": "{date}", "x": 60, "y": 1010, "w": 960, "size": 30, "color": "#ffffff" }
+  ]
+}
