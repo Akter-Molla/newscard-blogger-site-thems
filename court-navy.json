@@ -1,0 +1,134 @@
+{
+  "id": "court-navy",
+  "name": "আদালত সংবাদ",
+  "width": 1080,
+  "height": 1080,
+  "background": "#0d1b33",
+  "layers": [
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "খবরের ছবি",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 640
+    },
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 440,
+      "w": 1080,
+      "h": 200,
+      "locked": true,
+      "gradient": {
+        "angle": 90,
+        "stops": [
+          [
+            0,
+            "rgba(13,27,51,0)"
+          ],
+          [
+            1,
+            "#0d1b33"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 40,
+      "y": 36,
+      "w": 220,
+      "h": 90
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "text": "{date}",
+      "x": 720,
+      "y": 50,
+      "w": 320,
+      "size": 32,
+      "color": "#ffffff",
+      "weight": 700,
+      "label": "তারিখ",
+      "align": "right",
+      "shadow": {
+        "blur": 8
+      }
+    },
+    {
+      "type": "rect",
+      "x": 390,
+      "y": 628,
+      "w": 300,
+      "h": 8,
+      "locked": true,
+      "fill": "#d9a520"
+    },
+    {
+      "type": "text",
+      "id": "head1",
+      "text": "প্রথম লাইনের শিরোনাম",
+      "x": 60,
+      "y": 665,
+      "w": 960,
+      "size": 68,
+      "color": "#ffffff",
+      "weight": 700,
+      "label": "শিরোনাম — প্রথম লাইন",
+      "role": "headline",
+      "h": 190
+    },
+    {
+      "type": "text",
+      "id": "head2",
+      "text": "দ্বিতীয় লাইনের শিরোনাম",
+      "x": 60,
+      "y": 865,
+      "w": 960,
+      "size": 52,
+      "color": "#f5c542",
+      "weight": 700,
+      "label": "শিরোনাম — দ্বিতীয় লাইন",
+      "h": 80
+    },
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 990,
+      "w": 1080,
+      "h": 90,
+      "locked": true,
+      "fill": "#d9a520"
+    },
+    {
+      "type": "text",
+      "id": "foot",
+      "text": "বিস্তারিত কমেন্টে",
+      "x": 40,
+      "y": 1012,
+      "w": 480,
+      "size": 32,
+      "color": "#0d1b33",
+      "weight": 700,
+      "label": "ফুটার — বাম",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "text": "www.example.com",
+      "x": 560,
+      "y": 1012,
+      "w": 480,
+      "size": 32,
+      "color": "#0d1b33",
+      "weight": 700,
+      "label": "ওয়েবসাইট",
+      "align": "right"
+    }
+  ]
+}
