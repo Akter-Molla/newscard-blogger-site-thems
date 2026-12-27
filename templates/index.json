@@ -83,6 +83,258 @@
       "name": "জরুরি বিজ্ঞপ্তি",
       "category": "তথ্য",
       "file": "templates/notice.json"
+    },
+    {
+      "id": "band-navy",
+      "name": "নিচে শিরোনাম — নেভি",
+      "category": "সংবাদ",
+      "file": "templates/band-navy.json"
+    },
+    {
+      "id": "band-green",
+      "name": "নিচে শিরোনাম — সবুজ",
+      "category": "সংবাদ",
+      "file": "templates/band-green.json"
+    },
+    {
+      "id": "band-cream",
+      "name": "নিচে শিরোনাম — ক্রিম",
+      "category": "সংবাদ",
+      "file": "templates/band-cream.json"
+    },
+    {
+      "id": "top-red",
+      "name": "উপরে শিরোনাম — লাল",
+      "category": "সংবাদ",
+      "file": "templates/top-red.json"
+    },
+    {
+      "id": "top-blue",
+      "name": "উপরে শিরোনাম — নীল",
+      "category": "সংবাদ",
+      "file": "templates/top-blue.json"
+    },
+    {
+      "id": "top-dark",
+      "name": "উপরে শিরোনাম — কালো",
+      "category": "সংবাদ",
+      "file": "templates/top-dark.json"
+    },
+    {
+      "id": "side-dark",
+      "name": "পাশে শিরোনাম — কালো",
+      "category": "সংবাদ",
+      "file": "templates/side-dark.json"
+    },
+    {
+      "id": "side-teal",
+      "name": "পাশে শিরোনাম — টিল",
+      "category": "সংবাদ",
+      "file": "templates/side-teal.json"
+    },
+    {
+      "id": "side-purple",
+      "name": "পাশে শিরোনাম — বেগুনি",
+      "category": "সংবাদ",
+      "file": "templates/side-purple.json"
+    },
+    {
+      "id": "center-navy",
+      "name": "মাঝের বক্স — নেভি",
+      "category": "সংবাদ",
+      "file": "templates/center-navy.json"
+    },
+    {
+      "id": "center-cream",
+      "name": "মাঝের বক্স — ক্রিম",
+      "category": "সংবাদ",
+      "file": "templates/center-cream.json"
+    },
+    {
+      "id": "center-red",
+      "name": "মাঝের বক্স — লাল",
+      "category": "সংবাদ",
+      "file": "templates/center-red.json"
+    },
+    {
+      "id": "overlap-blue",
+      "name": "ভাসমান বক্স — নীল",
+      "category": "সংবাদ",
+      "file": "templates/overlap-blue.json"
+    },
+    {
+      "id": "overlap-dark",
+      "name": "ভাসমান বক্স — কালো",
+      "category": "সংবাদ",
+      "file": "templates/overlap-dark.json"
+    },
+    {
+      "id": "overlap-green",
+      "name": "ভাসমান বক্স — সবুজ",
+      "category": "সংবাদ",
+      "file": "templates/overlap-green.json"
+    },
+    {
+      "id": "round-purple",
+      "name": "গোল ছবি — বেগুনি",
+      "category": "বিশেষ",
+      "file": "templates/round-purple.json"
+    },
+    {
+      "id": "round-teal",
+      "name": "গোল ছবি — টিল",
+      "category": "বিশেষ",
+      "file": "templates/round-teal.json"
+    },
+    {
+      "id": "round-navy",
+      "name": "গোল ছবি — নেভি",
+      "category": "বিশেষ",
+      "file": "templates/round-navy.json"
+    },
+    {
+      "id": "stacked-dark",
+      "name": "দুই ছবি — কালো",
+      "category": "সংবাদ",
+      "file": "templates/stacked-dark.json"
+    },
+    {
+      "id": "stacked-red",
+      "name": "দুই ছবি — লাল",
+      "category": "সংবাদ",
+      "file": "templates/stacked-red.json"
+    },
+    {
+      "id": "stacked-blue",
+      "name": "দুই ছবি — নীল",
+      "category": "সংবাদ",
+      "file": "templates/stacked-blue.json"
+    },
+    {
+      "id": "triple-navy",
+      "name": "তিন ছবি — নেভি",
+      "category": "সংবাদ",
+      "file": "templates/triple-navy.json"
+    },
+    {
+      "id": "triple-green",
+      "name": "তিন ছবি — সবুজ",
+      "category": "সংবাদ",
+      "file": "templates/triple-green.json"
+    },
+    {
+      "id": "triple-cream",
+      "name": "তিন ছবি — ক্রিম",
+      "category": "সংবাদ",
+      "file": "templates/triple-cream.json"
+    },
+    {
+      "id": "ribbon-red",
+      "name": "রিবন — লাল",
+      "category": "সংবাদ",
+      "file": "templates/ribbon-red.json"
+    },
+    {
+      "id": "ribbon-blue",
+      "name": "রিবন — নীল",
+      "category": "সংবাদ",
+      "file": "templates/ribbon-blue.json"
+    },
+    {
+      "id": "ribbon-dark",
+      "name": "রিবন — কালো",
+      "category": "সংবাদ",
+      "file": "templates/ribbon-dark.json"
+    },
+    {
+      "id": "quote-cream",
+      "name": "ফ্রেম উক্তি — ক্রিম",
+      "category": "উক্তি",
+      "file": "templates/quote-cream.json"
+    },
+    {
+      "id": "quote-navy",
+      "name": "ফ্রেম উক্তি — নেভি",
+      "category": "উক্তি",
+      "file": "templates/quote-navy.json"
+    },
+    {
+      "id": "quote-green",
+      "name": "ফ্রেম উক্তি — সবুজ",
+      "category": "উক্তি",
+      "file": "templates/quote-green.json"
+    },
+    {
+      "id": "qphoto-dark",
+      "name": "ছবিসহ উক্তি — কালো",
+      "category": "উক্তি",
+      "file": "templates/qphoto-dark.json"
+    },
+    {
+      "id": "qphoto-teal",
+      "name": "ছবিসহ উক্তি — টিল",
+      "category": "উক্তি",
+      "file": "templates/qphoto-teal.json"
+    },
+    {
+      "id": "qphoto-purple",
+      "name": "ছবিসহ উক্তি — বেগুনি",
+      "category": "উক্তি",
+      "file": "templates/qphoto-purple.json"
+    },
+    {
+      "id": "stat-blue",
+      "name": "বড় সংখ্যা — নীল",
+      "category": "তথ্য",
+      "file": "templates/stat-blue.json"
+    },
+    {
+      "id": "stat-navy",
+      "name": "বড় সংখ্যা — নেভি",
+      "category": "তথ্য",
+      "file": "templates/stat-navy.json"
+    },
+    {
+      "id": "stat-red",
+      "name": "বড় সংখ্যা — লাল",
+      "category": "তথ্য",
+      "file": "templates/stat-red.json"
+    },
+    {
+      "id": "story-purple",
+      "name": "স্টোরি — বেগুনি",
+      "category": "স্টোরি",
+      "file": "templates/story-purple.json"
+    },
+    {
+      "id": "story-cream",
+      "name": "স্টোরি — ক্রিম",
+      "category": "স্টোরি",
+      "file": "templates/story-cream.json"
+    },
+    {
+      "id": "story-green",
+      "name": "স্টোরি — সবুজ",
+      "category": "স্টোরি",
+      "file": "templates/story-green.json"
+    },
+    {
+      "id": "tall-teal",
+      "name": "পোর্ট্রেট — টিল",
+      "category": "সংবাদ",
+      "file": "templates/tall-teal.json"
+    },
+    {
+      "id": "tall-dark",
+      "name": "পোর্ট্রেট — কালো",
+      "category": "সংবাদ",
+      "file": "templates/tall-dark.json"
+    },
+    {
+      "id": "tall-red",
+      "name": "পোর্ট্রেট — লাল",
+      "category": "সংবাদ",
+      "file": "templates/tall-red.json"
     }
   ]
 }

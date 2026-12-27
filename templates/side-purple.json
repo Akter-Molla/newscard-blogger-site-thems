@@ -1,0 +1,76 @@
+{
+  "id": "side-purple",
+  "name": "পাশে শিরোনাম — বেগুনি",
+  "width": 1080,
+  "height": 1080,
+  "background": "#2a1152",
+  "layers": [
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "খবরের ছবি",
+      "x": 420,
+      "y": 0,
+      "w": 660,
+      "h": 1080
+    },
+    {
+      "type": "rect",
+      "x": 408,
+      "y": 0,
+      "w": 12,
+      "h": 1080,
+      "locked": true,
+      "fill": "#ffd166"
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 50,
+      "y": 50,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 40,
+      "y": 230,
+      "w": 340,
+      "size": 56,
+      "color": "#ffffff",
+      "weight": 700,
+      "h": 600,
+      "role": "headline",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 40,
+      "y": 940,
+      "w": 340,
+      "size": 28,
+      "color": "#ffffff",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "label": "ওয়েবসাইট",
+      "text": "www.example.com",
+      "x": 40,
+      "y": 995,
+      "w": 340,
+      "size": 28,
+      "color": "#ffd166",
+      "weight": 700,
+      "align": "left"
+    }
+  ]
+}

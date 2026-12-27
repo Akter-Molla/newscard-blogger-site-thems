@@ -1,0 +1,95 @@
+{
+  "id": "stat-navy",
+  "name": "বড় সংখ্যা — নেভি",
+  "width": 1080,
+  "height": 1080,
+  "background": "#0b1f3a",
+  "layers": [
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 440,
+      "y": 50,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "ট্যাগ",
+      "text": "পরিসংখ্যান",
+      "x": 340,
+      "y": 190,
+      "w": 400,
+      "size": 38,
+      "color": "#0b1f3a",
+      "weight": 700,
+      "bg": {
+        "color": "#f5b301",
+        "pad": 24,
+        "radius": 8
+      }
+    },
+    {
+      "type": "text",
+      "id": "num",
+      "label": "সংখ্যা",
+      "text": "১০০%",
+      "x": 60,
+      "y": 300,
+      "w": 960,
+      "size": 250,
+      "color": "#f5b301",
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 100,
+      "y": 620,
+      "w": 880,
+      "size": 56,
+      "color": "#ffffff",
+      "weight": 700,
+      "h": 260,
+      "role": "headline"
+    },
+    {
+      "type": "rect",
+      "x": 440,
+      "y": 920,
+      "w": 200,
+      "h": 6,
+      "locked": true,
+      "fill": "#f5b301"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 60,
+      "y": 980,
+      "w": 460,
+      "size": 28,
+      "color": "#ffffff",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "label": "ওয়েবসাইট",
+      "text": "www.example.com",
+      "x": 560,
+      "y": 980,
+      "w": 460,
+      "size": 28,
+      "color": "#ffffff",
+      "weight": 700,
+      "align": "right"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "band-green",
+  "name": "নিচে শিরোনাম — সবুজ",
+  "width": 1080,
+  "height": 1080,
+  "background": "#07362b",
+  "layers": [
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "খবরের ছবি",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 680
+    },
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 680,
+      "w": 1080,
+      "h": 12,
+      "locked": true,
+      "fill": "#7ee081"
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 40,
+      "y": 40,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "ট্যাগ",
+      "text": "সংবাদ",
+      "x": 60,
+      "y": 650,
+      "w": 220,
+      "size": 38,
+      "color": "#07362b",
+      "weight": 700,
+      "bg": {
+        "color": "#7ee081",
+        "pad": 24,
+        "radius": 8
+      },
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 60,
+      "y": 745,
+      "w": 960,
+      "size": 66,
+      "color": "#ffffff",
+      "weight": 700,
+      "h": 230,
+      "role": "headline"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 60,
+      "y": 1012,
+      "w": 460,
+      "size": 28,
+      "color": "#ffffff",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "label": "ওয়েবসাইট",
+      "text": "www.example.com",
+      "x": 560,
+      "y": 1012,
+      "w": 460,
+      "size": 28,
+      "color": "#ffffff",
+      "weight": 700,
+      "align": "right"
+    }
+  ]
+}

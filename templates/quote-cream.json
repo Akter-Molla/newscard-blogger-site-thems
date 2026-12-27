@@ -1,0 +1,88 @@
+{
+  "id": "quote-cream",
+  "name": "ফ্রেম উক্তি — ক্রিম",
+  "width": 1080,
+  "height": 1080,
+  "background": "#faf4e8",
+  "layers": [
+    {
+      "type": "rect",
+      "x": 50,
+      "y": 50,
+      "w": 980,
+      "h": 980,
+      "locked": true,
+      "fill": "#b4451f",
+      "radius": 36
+    },
+    {
+      "type": "rect",
+      "x": 60,
+      "y": 60,
+      "w": 960,
+      "h": 960,
+      "locked": true,
+      "fill": "#faf4e8",
+      "radius": 28
+    },
+    {
+      "type": "text",
+      "id": "mark",
+      "label": "উদ্ধৃতি চিহ্ন",
+      "text": "“",
+      "x": 440,
+      "y": 90,
+      "w": 200,
+      "size": 200,
+      "color": "#b4451f",
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 120,
+      "y": 290,
+      "w": 840,
+      "size": 68,
+      "color": "#1f1a17",
+      "weight": 700,
+      "h": 440,
+      "role": "headline",
+      "font": "Noto Serif Bengali"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "নাম",
+      "text": "বক্তার নাম",
+      "x": 120,
+      "y": 770,
+      "w": 840,
+      "size": 42,
+      "color": "#b4451f",
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "id": "role",
+      "label": "পদবি",
+      "text": "পদবি, প্রতিষ্ঠান",
+      "x": 120,
+      "y": 830,
+      "w": 840,
+      "size": 28,
+      "color": "#1f1a17",
+      "weight": 500
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 440,
+      "y": 900,
+      "w": 200,
+      "h": 80
+    }
+  ]
+}

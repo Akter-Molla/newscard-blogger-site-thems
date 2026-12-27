@@ -1,0 +1,87 @@
+{
+  "id": "qphoto-teal",
+  "name": "ছবিসহ উক্তি — টিল",
+  "width": 1080,
+  "height": 1080,
+  "background": "#ffffff",
+  "layers": [
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 60,
+      "y": 50,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 80,
+      "y": 160,
+      "w": 920,
+      "size": 70,
+      "color": "#10201e",
+      "weight": 700,
+      "h": 540,
+      "role": "headline",
+      "align": "left"
+    },
+    {
+      "type": "rect",
+      "x": 80,
+      "y": 730,
+      "w": 160,
+      "h": 10,
+      "locked": true,
+      "fill": "#0f766e"
+    },
+    {
+      "type": "rect",
+      "x": 70,
+      "y": 790,
+      "w": 230,
+      "h": 230,
+      "locked": true,
+      "fill": "#0f766e",
+      "radius": 115
+    },
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "ব্যক্তির ছবি",
+      "x": 80,
+      "y": 800,
+      "w": 210,
+      "h": 210,
+      "circle": true
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "নাম",
+      "text": "বক্তার নাম",
+      "x": 330,
+      "y": 850,
+      "w": 690,
+      "size": 42,
+      "color": "#0f766e",
+      "weight": 700,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "role",
+      "label": "পদবি",
+      "text": "পদবি, প্রতিষ্ঠান",
+      "x": 330,
+      "y": 910,
+      "w": 690,
+      "size": 28,
+      "color": "#10201e",
+      "weight": 500,
+      "align": "left"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "round-navy",
+  "name": "গোল ছবি — নেভি",
+  "width": 1080,
+  "height": 1080,
+  "background": "#0b1f3a",
+  "layers": [
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 440,
+      "y": 35,
+      "w": 200,
+      "h": 80
+    },
+    {
+      "type": "rect",
+      "x": 270,
+      "y": 140,
+      "w": 540,
+      "h": 540,
+      "locked": true,
+      "fill": "#f5b301",
+      "radius": 270
+    },
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "ছবি",
+      "x": 284,
+      "y": 154,
+      "w": 512,
+      "h": 512,
+      "circle": true
+    },
+    {
+      "type": "text",
+      "id": "head",
+      "label": "শিরোনাম",
+      "text": "এখানে খবরের শিরোনাম লিখুন",
+      "x": 70,
+      "y": 715,
+      "w": 940,
+      "size": 62,
+      "color": "#ffffff",
+      "weight": 700,
+      "h": 250,
+      "role": "headline"
+    },
+    {
+      "type": "rect",
+      "x": 440,
+      "y": 980,
+      "w": 200,
+      "h": 6,
+      "locked": true,
+      "fill": "#f5b301"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "তারিখ",
+      "text": "{date}",
+      "x": 60,
+      "y": 1015,
+      "w": 460,
+      "size": 28,
+      "color": "#ffffff",
+      "weight": 500,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "id": "web",
+      "label": "ওয়েবসাইট",
+      "text": "www.example.com",
+      "x": 560,
+      "y": 1015,
+      "w": 460,
+      "size": 28,
+      "color": "#ffffff",
+      "weight": 700,
+      "align": "right"
+    }
+  ]
+}
