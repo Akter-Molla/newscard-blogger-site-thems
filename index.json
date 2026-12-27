@@ -1,0 +1,22 @@
+{
+  "templates": [
+    {
+      "category": "সংবাদ",
+      "id": "court-navy",
+      "name": "আদালত সংবাদ",
+      "file": "templates/court-navy.json"
+    },
+    {
+      "category": "সংবাদ",
+      "id": "breaking-red",
+      "name": "ব্রেকিং নিউজ",
+      "file": "templates/breaking-red.json"
+    },
+    {
+      "category": "উক্তি",
+      "id": "quote-portrait",
+      "name": "উক্তি কার্ড",
+      "file": "templates/quote-portrait.json"
+    }
+  ]
+}

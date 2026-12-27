@@ -1,0 +1,108 @@
+{
+  "id": "quote-portrait",
+  "name": "উক্তি কার্ড",
+  "width": 1080,
+  "height": 1350,
+  "background": "#12302b",
+  "layers": [
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 1350,
+      "locked": true,
+      "gradient": {
+        "angle": 90,
+        "stops": [
+          [
+            0,
+            "#1d4a42"
+          ],
+          [
+            1,
+            "#0a1c19"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "logo",
+      "id": "logo",
+      "x": 430,
+      "y": 50,
+      "w": 220,
+      "h": 90
+    },
+    {
+      "type": "rect",
+      "x": 320,
+      "y": 180,
+      "w": 440,
+      "h": 440,
+      "locked": true,
+      "fill": "#e8b84a",
+      "radius": 220
+    },
+    {
+      "type": "image",
+      "id": "photo",
+      "label": "ব্যক্তির ছবি",
+      "x": 330,
+      "y": 190,
+      "w": 420,
+      "h": 420,
+      "circle": true
+    },
+    {
+      "type": "text",
+      "id": "quote",
+      "text": "“এখানে বক্তার উক্তিটি লিখুন”",
+      "x": 90,
+      "y": 680,
+      "w": 900,
+      "size": 64,
+      "color": "#ffffff",
+      "weight": 700,
+      "label": "উক্তি",
+      "role": "headline",
+      "h": 390
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "text": "— বক্তার নাম",
+      "x": 90,
+      "y": 1100,
+      "w": 900,
+      "size": 44,
+      "color": "#e8b84a",
+      "weight": 700,
+      "label": "নাম"
+    },
+    {
+      "type": "text",
+      "id": "role",
+      "text": "পদবি, প্রতিষ্ঠান",
+      "x": 90,
+      "y": 1170,
+      "w": 900,
+      "size": 32,
+      "color": "#c9d8d5",
+      "weight": 500,
+      "label": "পদবি"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "text": "{date}",
+      "x": 90,
+      "y": 1275,
+      "w": 900,
+      "size": 28,
+      "color": "#c9d8d5",
+      "weight": 500,
+      "label": "তারিখ"
+    }
+  ]
+}
