@@ -18,5 +18,6 @@
       "name": "উক্তি কার্ড",
       "file": "templates/quote-portrait.json"
     }
+    { "id": "my-card", "name": "আমার কার্ড", "category": "সংবাদ", "file": "templates/my-card.json" },
   ]
 }
