@@ -2745,18 +2745,20 @@ function box(l){return l.type==='text'?{x:l.x,y:l._top==null?l.y:l._top,w:l.w,h:
 function mid(l){return{x:l.x+l.w/2,y:l.y+(l.h||l._h||l.size*1.35)/2}}
 function turn(p,l,dir){if(!l.rot)return p;var m=mid(l),a=dir*l.rot*Math.PI/180,x=p.x-m.x,y=p.y-m.y;return{x:m.x+x*Math.cos(a)-y*Math.sin(a),y:m.y+x*Math.sin(a)+y*Math.cos(a)}}
 function handle(){return 14*tpl.width/(cv.getBoundingClientRect().width||tpl.width)}
-function watermark(){
-  if(!CFG.limit||plan.premium)return;
-  var w=tpl.width,h=tpl.height,s=Math.round(w/22),x,y;
-  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/6);ctx.textAlign='center';ctx.font='700 '+s+'px "Hind Siliguri", sans-serif';
-  ctx.fillStyle='rgba(255,255,255,.28)';ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.5;
-  for(y=-h;y<h;y+=s*6)for(x=-w;x<w;x+=s*11){ctx.strokeText('প্রিভিউ',x,y);ctx.fillText('প্রিভিউ',x,y)}
-  ctx.restore();
+function overLimit(){return !!CFG.limit&&!plan.premium&&used().length>=CFG.limit}
+function marked(){return !!CFG.limit&&!plan.premium&&(overLimit()||isPrem(curItem))}
+function watermark(c,w,h){
+  var text=CFG.watermark||'নিউজ কার্ড প্রো • যোগাযোগ 01822922882',s=Math.round(Math.min(w,h)/28),x,y,row=0;
+  c.save();c.globalAlpha=1;c.translate(w/2,h/2);c.rotate(-Math.PI/6);c.textAlign='center';c.textBaseline='middle';c.font='700 '+s+'px "Hind Siliguri", sans-serif';
+  c.fillStyle='rgba(255,255,255,.45)';c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=Math.max(1,s/18);
+  var R=Math.sqrt(w*w+h*h)/2,step=c.measureText(text).width+s*3;
+  for(y=-R;y<=R;y+=s*5,row++)for(x=-R-(row%2)*step/2;x<=R+step/2;x+=step){c.strokeText(text,x,y);c.fillText(text,x,y)}
+  c.restore();
 }
 function draw(){
   if(!tpl||!cv)return;
   if(cv.width!==Math.round(tpl.width)||cv.height!==Math.round(tpl.height)){cv.width=tpl.width;cv.height=tpl.height}
-  render(ctx,tpl);watermark();
+  render(ctx,tpl);if(marked())watermark(ctx,tpl.width,tpl.height);
   ctx.save();ctx.strokeStyle='#ff2d75';ctx.lineWidth=handle()/8;
   if(guides.x){ctx.beginPath();ctx.moveTo(tpl.width/2,0);ctx.lineTo(tpl.width/2,tpl.height);ctx.stroke()}
   if(guides.y){ctx.beginPath();ctx.moveTo(0,tpl.height/2);ctx.lineTo(tpl.width,tpl.height/2);ctx.stroke()}
@@ -2906,7 +2908,7 @@ function saveFile(blob,name){var a=el('a',{href:URL.createObjectURL(blob),downlo
 function output(type,cb){
   if(!tpl)return;
   var k=Number($('scale').value),out=el('canvas',{width:tpl.width*k,height:tpl.height*k}),c=out.getContext('2d');
-  c.scale(k,k);render(c,tpl,k);
+  c.scale(k,k);render(c,tpl,k);if(CFG.afterLimit==='watermark'&&overLimit())watermark(c,tpl.width,tpl.height);
   try{out.toBlob(function(b){if(b)cb(b);else note('ছবি বানানো গেল না, ছোট সাইজ বেছে নিন')},type,.92)}
   catch(e){note('ডাউনলোড করা গেল না। বাইরের ছবি আপলোড করে আবার চেষ্টা করুন।')}
 }
@@ -2970,6 +2972,7 @@ function gate(done){
   if(!CFG.limit||plan.premium)return done();
   if(isPrem(curItem)){openPlans('👑 এটি প্রিমিয়াম টেমপ্লেট। ডাউনলোড করতে প্রিমিয়াম নিন।');return}
   var u=used();
+  if(u.length>=CFG.limit&&CFG.afterLimit==='watermark')return done();
   if(u.length>=CFG.limit){openPlans('আপনার ফ্রি '+CFG.limit.toLocaleString('bn-BD')+'টি ডাউনলোড শেষ হয়েছে। আনলিমিটেড ব্যবহারে প্রিমিয়াম নিন।');return}
   u.push(cardId()+'-'+Date.now().toString(36));store('nc_used',JSON.stringify(u));showPlan();
   done();
@@ -3093,14 +3096,27 @@ function share(){output('image/png',function(b){
   if(!(navigator.canShare&&navigator.canShare({files:[f]}))){note('এই ব্রাউজারে শেয়ার করা যায় না, ডাউনলোড বাটন ব্যবহার করুন');return}
   gate(function(){navigator.share({files:[f]}).catch(function(e){if(e.name==='NotAllowedError')note('আবার শেয়ার বাটন চাপুন')})});
 })}
-function saveDesign(){if(tpl)saveFile(new Blob([JSON.stringify(tpl,function(k,v){return k.charAt(0)==='_'?undefined:v})],{type:'application/json'}),'design-'+Date.now()+'.json')}
+function designs(mode,fn){
+  function fail(){note('এই ব্রাউজারে ডিজাইন সেভ করা যাচ্ছে না')}
+  try{
+    var q=indexedDB.open('nc_designs',1);
+    q.onupgradeneeded=function(){q.result.createObjectStore('d')};q.onerror=fail;
+    q.onsuccess=function(){var db=q.result,tx=db.transaction('d',mode);tx.oncomplete=function(){db.close()};tx.onabort=fail;fn(tx.objectStore('d'),tx)};
+  }catch(e){fail()}
+}
+function saveDesign(){
+  if(!tpl||!curItem)return;
+  var data=JSON.stringify(tpl,function(k,v){return k.charAt(0)==='_'?undefined:v}),id=curItem.id;
+  designs('readwrite',function(st,tx){st.put(data,id);tx.addEventListener('complete',function(){note('ডিজাইন এই ব্রাউজারে সেভ হয়েছে। পরে "ডিজাইন খুলুন" চাপলে ফিরে পাবেন।')})});
+}
 function openDesign(){
-  var f=this.files[0],input=this;if(!f)return;
-  var r=new FileReader();r.onload=function(){
-    try{var t=JSON.parse(r.result);if(!(t.width>0&&t.height>0&&Array.isArray(t.layers)))throw 0;sel=null;tpl=t;restore(t);commit()}
-    catch(e){note('এটি সঠিক ডিজাইন ফাইল নয়')}
-    input.value='';
-  };r.readAsText(f);
+  if(!tpl||!curItem)return;
+  var id=curItem.id;
+  designs('readonly',function(st){var q=st.get(id);q.onsuccess=function(){
+    if(!curItem||curItem.id!==id)return;
+    if(!q.result){note('এই টেমপ্লেটে আগে কোনো ডিজাইন সেভ করা হয়নি');return}
+    var t=JSON.parse(q.result);sel=null;tpl=t;$('size').value='';restore(t);commit();note('সেভ করা ডিজাইন খোলা হয়েছে');
+  }});
 }
 
 /* ---------- pages ---------- */
@@ -3236,7 +3252,9 @@ function start(){
   cv=$('cv');ctx=cv.getContext('2d');
   cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=function(){if(!drag)return;drag=null;guides={};draw();commit()};
   $('undo').onclick=function(){step(-1)};$('redo').onclick=function(){step(1)};
-  $('share').onclick=share;$('save').onclick=saveDesign;$('load').onchange=openDesign;
+  $('share').onclick=share;$('save').onclick=saveDesign;var l=$('load');
+  if(l.tagName==='INPUT'){var nb=el('button',{type:'button','class':'btn small',id:'load',text:'ডিজাইন খুলুন'});l.parentNode.parentNode.replaceChild(nb,l.parentNode);l=nb}
+  l.onclick=openDesign;
   siteSetup();
   $('dl').onclick=download;
   $('start').onclick=function(){$('search').scrollIntoView({behavior:'smooth',block:'start'})};
