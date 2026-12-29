@@ -2575,12 +2575,49 @@ function addQr(value){
   var d=Math.round(Math.min(tpl.width,tpl.height)*.2);
   addLayer({type:'image',label:'QR কোড',src:data,fit:'contain',x:tpl.width-d-30,y:tpl.height-d-Math.round(Math.max(30,tpl.height*.11)),w:d,h:d,zoom:1,px:0,py:0});
 }
+var packs=null;
+function loadStickers(){
+  if(packs)return packs;
+  document.head.appendChild(el('style',{text:'.pack{margin:6px 0}.pack summary{cursor:pointer;font-weight:600}.pack .acts{flex-wrap:wrap;max-height:220px;overflow:auto;padding:6px 0}.pic{width:76px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px;cursor:pointer;font:inherit}.pic img{width:100%;height:52px;object-fit:contain}.pic small{display:block;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}'}));
+  var basic={badges:[{t:'ব্রেকিং নিউজ',color:'#d90429'},{t:'🔴 লাইভ',color:'#c1121f'},{t:'আপডেট',color:'#1656b8'}],icons:[{group:'আইকন',items:['🔴','⚡','📢','📍','✅','⭐','🔥','❤️','🎉','👉']}]};
+  function json(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+  function folder(dir){
+    if(!repoBase)return Promise.resolve([]);
+    return json('https://api.github.com/repos/'+CFG.user+'/'+CFG.repo+'/contents/'+dir+'?ref='+(CFG.branch||'main')).then(function(a){
+      return Array.isArray(a)?a.filter(function(f){return f.type==='file'&&/\.(png|jpe?g|webp|svg)$/i.test(f.name)}).map(function(f){return{name:f.name.replace(/\.[^.]+$/,''),src:f.download_url}}):[];
+    });
+  }
+  packs=Promise.all([repoBase?json(repoBase+'stickers.json'):null,folder('logos'),folder('stickers')]).then(function(a){
+    var d=a[0]||basic;
+    return{badges:d.badges||basic.badges,icons:d.icons||basic.icons,logos:a[1],images:a[2]};
+  });
+  return packs;
+}
+function putImage(item,isLogo){
+  var t=tpl;
+  loadImg(item.src).then(function(im){
+    if(t!==tpl)return;
+    if(!im){note('ছবিটি লোড হয়নি');return}
+    var slots=isLogo?tpl.layers.filter(function(l){return l.slot==='party'}):[];
+    if(slots.length){slotImage('party',item.src,function(x){slots.forEach(function(l){setSrc(l,x)})});return}
+    var w=Math.min(tpl.width,tpl.height)*.22,h=w*(im.height||1)/(im.width||1);
+    addLayer({type:'image',label:item.name,src:item.src,fit:'contain',x:tpl.width*.05,y:tpl.height*.05,w:w,h:h,zoom:1,px:0,py:0});
+  });
+}
+function fold(title,kids,open){var d=el('details',{'class':'pack'},[el('summary',{text:title}),el('div',{'class':'acts'},kids)]);d.open=!!open;return d}
+function pictures(list_,isLogo){
+  return list_.map(function(i){return el('button',{type:'button','class':'pic',title:i.name,onclick:function(){putImage(i,isLogo)}},[el('img',{src:i.src,alt:i.name,loading:'lazy'}),el('small',{text:i.name})])});
+}
 function extraFields(p){
-  var badges=[['ব্রেকিং নিউজ','#d90429'],['🔴 লাইভ','#c1121f'],['আপডেট','#1656b8'],['সদ্যপ্রাপ্ত','#e85d04'],['এক্সক্লুসিভ','#111111'],['বিশেষ প্রতিবেদন','#0a7a50']];
-  var icons=['🔴','⚡','📢','📍','📰','✅','⭐','🔥','❤️','🎉','👉','📸'];
-  p.appendChild(el('div',{'class':'field'},[el('h4',{text:'স্টিকার ও আইকন'}),
-    el('div',{'class':'acts'},badges.map(function(b){return btn(b[0],function(){sticker(b[0],b[1])})})),
-    el('div',{'class':'acts'},icons.map(function(i){return btn(i,function(){sticker(i,'')})}))]));
+  var box=el('div',{'class':'field'},[el('h4',{text:'স্টিকার, আইকন ও দলীয় লোগো'}),el('p',{'class':'hint',text:'লোড হচ্ছে...'})]);
+  p.appendChild(box);
+  loadStickers().then(function(d){
+    box.removeChild(box.lastChild);
+    box.appendChild(fold('দলীয় লোগো',d.logos.length?pictures(d.logos,true):[el('p',{'class':'hint',text:'এখনো কোনো লোগো যোগ করা হয়নি। উপরের "দলের লোগো" বা "বাড়তি ছবি" থেকে নিজের ফাইল দিন।'})],false));
+    if(d.images.length)box.appendChild(fold('ছবি স্টিকার',pictures(d.images,false)));
+    box.appendChild(fold('লেখা স্টিকার',d.badges.map(function(b){var x=btn(b.t,function(){sticker(b.t,b.color)});x.style.cssText='background:'+b.color+';color:#fff';return x}),true));
+    d.icons.forEach(function(g){box.appendChild(fold(g.group,g.items.map(function(i){return btn(i,function(){sticker(i,'')})})))});
+  });
   var inp=el('input',{type:'url',placeholder:'https://... লিংক দিন'});
   p.appendChild(el('div',{'class':'field'},[el('h4',{text:'QR কোড'}),inp,el('div',{'class':'row'},[btn('QR কোড বসান',function(){addQr(inp.value)})])]));
 }
@@ -3065,7 +3102,7 @@ function ledgerSetup(){
 /* ---------- saved political profile ---------- */
 function slotGet(k){return store('nc_slot_'+k)}
 function slotImage(k,data,done){
-  var im=new Image();
+  var im=new Image();im.crossOrigin='anonymous';
   im.onload=function(){
     var s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);
