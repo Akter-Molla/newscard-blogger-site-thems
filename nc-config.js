@@ -1,6 +1,7 @@
 /* সাইটের সেটিংস: দাম, নম্বর, ফ্রি সীমা। বদলে Commit করলেই হবে। */
 Object.assign(window.NC_CONFIG,{
   limit:3,       // ফ্রি কার্ডের সংখ্যা
+  afterLimit:'watermark',
   price:'৳৯৯ / মাস',      // যেমন: '৳২০০ / মাস'
   whatsapp:'8801822922882',   // যেমন: '8801XXXXXXXXX'
   contact:'akterpakizastore@gmail.com',   // কন্টাক্ট ফর্মের মেইল (FormSubmit)
