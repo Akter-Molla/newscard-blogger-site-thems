@@ -1,0 +1,3291 @@
+window.NC_DEMO=[{"id":"court-navy","name":"আদালত সংবাদ","width":1080,"height":1080,"background":"#0d1b33","layers":[{"type":"image","id":"photo","label":"খবরের ছবি","x":0,"y":0,"w":1080,"h":640},{"type":"rect","x":0,"y":440,"w":1080,"h":200,"locked":true,"gradient":{"angle":90,"stops":[[0,"rgba(13,27,51,0)"],[1,"#0d1b33"]]}},{"type":"logo","id":"logo","x":40,"y":36,"w":220,"h":90},{"type":"text","id":"date","text":"{date}","x":720,"y":50,"w":320,"size":32,"color":"#ffffff","weight":700,"label":"তারিখ","align":"right","shadow":{"blur":8}},{"type":"rect","x":390,"y":628,"w":300,"h":8,"locked":true,"fill":"#d9a520"},{"type":"text","id":"head1","text":"প্রথম লাইনের শিরোনাম","x":60,"y":665,"w":960,"size":68,"color":"#ffffff","weight":700,"label":"শিরোনাম — প্রথম লাইন","role":"headline","h":190},{"type":"text","id":"head2","text":"দ্বিতীয় লাইনের শিরোনাম","x":60,"y":865,"w":960,"size":52,"color":"#f5c542","weight":700,"label":"শিরোনাম — দ্বিতীয় লাইন","h":80},{"type":"rect","x":0,"y":990,"w":1080,"h":90,"locked":true,"fill":"#d9a520"},{"type":"text","id":"foot","text":"বিস্তারিত কমেন্টে","x":40,"y":1012,"w":480,"size":32,"color":"#0d1b33","weight":700,"label":"ফুটার — বাম","align":"left"},{"type":"text","id":"web","text":"www.example.com","x":560,"y":1012,"w":480,"size":32,"color":"#0d1b33","weight":700,"label":"ওয়েবসাইট","align":"right"}],"category":"সংবাদ"},{"id":"breaking-red","name":"ব্রেকিং নিউজ","width":1080,"height":1080,"background":"#ffffff","layers":[{"type":"image","id":"photo","label":"খবরের ছবি","x":0,"y":0,"w":1080,"h":700},{"type":"rect","x":0,"y":690,"w":1080,"h":390,"locked":true,"fill":"#b80f24"},{"type":"logo","id":"logo","x":40,"y":36,"w":220,"h":90},{"type":"text","id":"tag","text":"ব্রেকিং নিউজ","x":290,"y":655,"w":500,"size":46,"color":"#b80f24","weight":700,"label":"ট্যাগ","bg":{"color":"#ffffff","pad":30,"radius":10}},{"type":"text","id":"head1","text":"এখানে খবরের শিরোনাম লিখুন","x":60,"y":755,"w":960,"size":68,"color":"#ffffff","weight":700,"label":"শিরোনাম","role":"headline","h":210},{"type":"text","id":"date","text":"{date}","x":40,"y":1012,"w":480,"size":30,"color":"#ffffff","weight":700,"label":"তারিখ","align":"left"},{"type":"text","id":"web","text":"www.example.com","x":560,"y":1012,"w":480,"size":30,"color":"#ffffff","weight":700,"label":"ওয়েবসাইট","align":"right"}],"category":"সংবাদ"},{"id":"quote-portrait","name":"উক্তি কার্ড","width":1080,"height":1350,"background":"#12302b","layers":[{"type":"rect","x":0,"y":0,"w":1080,"h":1350,"locked":true,"gradient":{"angle":90,"stops":[[0,"#1d4a42"],[1,"#0a1c19"]]}},{"type":"logo","id":"logo","x":430,"y":50,"w":220,"h":90},{"type":"rect","x":320,"y":180,"w":440,"h":440,"locked":true,"fill":"#e8b84a","radius":220},{"type":"image","id":"photo","label":"ব্যক্তির ছবি","x":330,"y":190,"w":420,"h":420,"circle":true},{"type":"text","id":"quote","text":"“এখানে বক্তার উক্তিটি লিখুন”","x":90,"y":680,"w":900,"size":64,"color":"#ffffff","weight":700,"label":"উক্তি","role":"headline","h":390},{"type":"text","id":"name","text":"— বক্তার নাম","x":90,"y":1100,"w":900,"size":44,"color":"#e8b84a","weight":700,"label":"নাম"},{"type":"text","id":"role","text":"পদবি, প্রতিষ্ঠান","x":90,"y":1170,"w":900,"size":32,"color":"#c9d8d5","weight":500,"label":"পদবি"},{"type":"text","id":"date","text":"{date}","x":90,"y":1275,"w":900,"size":28,"color":"#c9d8d5","weight":500,"label":"তারিখ"}],"category":"উক্তি"}];
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+(function(){
+'use strict';
+var CFG=window.NC_CONFIG||{},DEMO=window.NC_DEMO||[];
+var FONTS=['Hind Siliguri','Noto Sans Bengali','Noto Serif Bengali','Anek Bangla','Baloo Da 2','Tiro Bangla','Atma','Galada','Mina'];
+var $=function(id){return document.getElementById(id)};
+var plan={premium:false,remaining:null,limit:3,expires:''},approved={};
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+var list=[],tpl=null,orig=null,sel=null,tab='text',imgs={},cv,ctx,drag=null,repoBase='';
+if(CFG.repo)CFG.repo=CFG.repo.replace(/\/+$/,'').split('/').pop().replace(/\.git$/,'');
+if(CFG.user&&CFG.repo){repoBase='https://raw.githubusercontent.com/'+CFG.user+'/'+CFG.repo+'/'+(CFG.branch||'main')+'/'}
+
+var hist=[],hi=-1,guides={};
+function copy(o){if(Array.isArray(o))return o.map(copy);if(o&&typeof o==='object'){var r={},k;for(k in o)r[k]=copy(o[k]);return r}return o}
+function key(o){return JSON.stringify(o,function(k,v){if(k.charAt(0)==='_')return undefined;return k==='src'&&v?v.length+v.slice(-48):v})}
+function commit(){if(!tpl)return;if(hi>=0&&key(hist[hi])===key(tpl))return;hist=hist.slice(0,hi+1);hist.push(copy(tpl));if(hist.length>40)hist.shift();hi=hist.length-1;buttons()}
+function buttons(){$('undo').disabled=hi<=0;$('redo').disabled=hi>=hist.length-1}
+function restore(t){tpl=t;assets(t).then(function(){if(tpl!==t)return;cv.width=t.width;cv.height=t.height;if(!byId(sel))sel=null;panel();draw();buttons()})}
+function step(d){if(!hist[hi+d])return;hi+=d;restore(copy(hist[hi]))}
+function fresh(t){hist=[];hi=-1;tpl=t;commit()}
+function el(tag,attrs,kids){var e=document.createElement(tag),k;for(k in attrs||{}){if(k==='text')e.textContent=attrs[k];else if(k.slice(0,2)==='on')e[k]=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function note(t){$('msg').textContent=t||'';$('msg').hidden=!t}
+function url(src){if(!src||/^(data:|blob:|https?:)/.test(src))return src;return repoBase+src.replace(/^\//,'')}
+function getJSON(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status+' '+u);return r.json()})}
+function loadImg(src){
+  if(!src)return Promise.resolve(null);
+  var u=url(src);
+  if(imgs[u])return imgs[u].p;
+  var rec=imgs[u]={im:null};
+  rec.p=new Promise(function(res){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){rec.im=i;res(i)};i.onerror=function(){delete imgs[u];res(null)};i.src=u});
+  return rec.p;
+}
+function getImg(src){var r=imgs[url(src)];return r?r.im:null}
+function logo(){try{return localStorage.getItem('nc_logo')||''}catch(e){return ''}}
+function setLogo(v){try{localStorage.setItem('nc_logo',v)}catch(e){note('লোগো ব্রাউজারে সেভ করা গেল না (ফাইল বড় হতে পারে)')}}
+function bnDate(){return new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})}
+function brand(){try{return JSON.parse(store('nc_brand'))||{}}catch(e){return {}}}
+/* ---------- photo frames ---------- */
+var FRAME_CAT='ফটো ফ্রেম',fgroup='';
+var FRAME_ORDER=['রাজনৈতিক','জন্মদিন','বিবাহ বার্ষিকী','ভালোবাসা','পোলারয়েড','সোনালি ক্লাসিক','ফুলের ফ্রেম','দিবস ও উৎসব','কোলাজ ও প্রোফাইল'];
+function frames(){
+  function R(x,y,w,h,fill,o){var l={type:'rect',x:x,y:y,w:w,h:h,fill:fill,locked:true,fixed:true};for(var k in o||{})l[k]=o[k];return l}
+  function B(x,y,w,h,width,color,o){var l=R(x,y,w,h,color,o);l.border={width:width,color:color};delete l.fixed;return l}
+  function BG(w,h,a,c1,c2){return{type:'rect',x:0,y:0,w:w,h:h,locked:true,label:'পেছনের রং',gradient:{angle:a,stops:[[0,c1],[1,c2]]}}}
+  function P(x,y,w,h,o){var l={type:'image',x:x,y:y,w:w,h:h,label:'আপনার ছবি'};for(var k in o||{})l[k]=o[k];return l}
+  function T(text,y,size,color,o){var l={type:'text',text:text,x:60,y:y,w:960,size:size,color:color,weight:700,label:'লেখা'};for(var k in o||{})l[k]=o[k];return l}
+  function E(t,x,y,size,rot){return{type:'deco',t:t,x:x,y:y,w:size,h:size,size:size,rot:rot||0,locked:true}}
+  function dots(n,colors,w,h,inner){var out=[],s=7,i=0;function r(){s=(s*16807)%2147483647;return s/2147483647}
+    while(out.length<n&&i++<999){var x=r()*w,y=r()*h,d=10+r()*22;if(x>inner&&x<w-inner&&y>inner&&y<h-inner)continue;out.push(R(x,y,d,d,colors[out.length%colors.length],{radius:out.length%3?d:3}))}return out}
+  function F(id,name,w,h,bg,layers){return{id:'frame-'+id,name:name,width:w,height:h,background:bg,layers:layers}}
+  var S=1080;
+  var base=[
+    F('newyear','শুভ নববর্ষ ২০২৭',S,1350,'#0b1026',[BG(S,1350,90,'#0b1026','#2a1a5e')].concat(dots(60,['#ffd166','#ffffff','#f78fb3'],S,1350,110),[
+      B(84,84,912,972,14,'#ffd166',{radius:24}),P(110,110,860,920,{radius:12}),E('🎆',30,30,120),E('🎇',930,30,120),
+      T('শুভ নববর্ষ ২০২৭',1090,92,'#ffd166'),T('নতুন বছর বয়ে আনুক আনন্দ ও সাফল্য',1230,38,'#ffffff',{weight:500})])),
+    F('gold','সোনালি ক্লাসিক',S,S,'#1c140a',[BG(S,S,45,'#8a6414','#f6d77a'),R(40,40,1000,1000,'#1c140a'),B(60,60,960,960,6,'#f6d77a'),
+      P(100,100,880,800),B(100,100,880,800,4,'#f6d77a'),T('স্মৃতির পাতায়',920,66,'#f6d77a')]),
+    F('polaroid','পোলারয়েড',S,S,'#d8c3a5',[BG(S,S,60,'#e9d8bf','#b99a77'),R(168,96,780,920,'rgba(0,0,0,.18)',{rot:4}),R(150,80,780,920,'#ffffff',{rot:-3}),
+      P(190,120,700,700,{rot:-3}),T('প্রিয় মুহূর্ত',850,70,'#2b2b2b',{rot:-3,x:190,w:700}),R(450,45,180,70,'rgba(255,230,150,.75)',{rot:5})]),
+    F('birthday','জন্মদিনের শুভেচ্ছা',S,1350,'#fff3f8',[BG(S,1350,90,'#ffd6e8','#d7e8ff')].concat(dots(70,['#ff4d8d','#ffb000','#3ab0ff','#7ac74f','#9b5de5'],S,1350,120),[
+      R(130,230,820,820,'#ffffff',{radius:410}),P(150,250,780,780,{circle:true}),E('🎈',20,160,170,-8),E('🎈',890,190,170,10),E('🎂',90,930,150),E('🎁',850,930,150),
+      T('শুভ জন্মদিন',60,110,'#d6246e'),T('আপনার নাম',1090,70,'#3b2a6b',{label:'নাম'}),T('জীবন ভরে উঠুক হাসি আর আনন্দে',1210,40,'#5a4a7a',{weight:500})])),
+    F('love','ভালোবাসার ফ্রেম',S,S,'#5b0a24',[BG(S,S,90,'#8d1238','#3d0618'),P(120,110,840,800,{shape:'heart'}),E('❤️',60,70,100,-15),E('💕',900,80,120,12),E('🌹',70,880,130),E('🌹',890,880,130),
+      T('ভালোবাসা অবিরাম',920,72,'#ffd9e2',{x:200,w:680})]),
+    F('wedding','বিবাহ বার্ষিকী',S,1350,'#fbf6ee',[B(36,36,1008,1278,4,'#b08d57'),B(56,56,968,1238,2,'#b08d57'),P(190,250,700,820,{radius:350}),B(172,232,736,856,6,'#b08d57',{radius:368}),
+      E('🌸',60,60,140),E('🌸',890,60,140),E('💍',480,1080,110),T('শুভ বিবাহ বার্ষিকী',110,74,'#7a5a2b'),T('বর ও কনের নাম',1200,56,'#3f3020',{label:'নাম'})]),
+    F('eid','ঈদ মোবারক',S,1350,'#06402b',[BG(S,1350,90,'#0b6b47','#042c1e'),E('🌙',60,50,150,-10),E('⭐',230,60,60),E('⭐',820,90,70),E('🏮',910,0,150),
+      P(140,330,800,760,{radius:40}),B(124,314,832,792,8,'#f2c14e',{radius:52}),T('ঈদ মোবারক',120,130,'#f2c14e'),T('তাকাব্বালাল্লাহু মিন্না ওয়া মিনকুম',1140,40,'#ffffff',{weight:500}),T('আপনার নাম',1225,56,'#f2c14e',{label:'নাম'})]),
+    F('victory','বিজয় দিবস',S,S,'#006a4e',[R(190,110,700,700,'#f42a41',{radius:350}),P(225,145,630,630,{circle:true}),
+      T('মহান বিজয় দিবস',840,86,'#ffffff'),T('১৬ ডিসেম্বর',970,46,'#ffe08a')]),
+    F('ekushey','অমর একুশে',S,S,'#111111',[R(0,0,S,22,'#c8102e'),R(0,1058,S,22,'#c8102e'),R(720,40,300,300,'#c8102e',{radius:150,opacity:.9}),
+      P(110,130,860,720),B(110,130,860,720,8,'#ffffff'),E('🌺',60,790,150),E('🌺',880,790,150),T('অমর একুশে',870,88,'#ffffff'),T('আমার ভাইয়ের রক্তে রাঙানো একুশে ফেব্রুয়ারি',985,34,'#e6e6e6',{weight:500})]),
+    F('boishakh','পহেলা বৈশাখ',S,S,'#fff4e0',[R(0,0,S,120,'#c1121f'),R(0,960,S,120,'#c1121f'),R(0,120,S,18,'#f4a300'),R(0,942,S,18,'#f4a300'),
+      P(160,190,760,580,{radius:30}),B(144,174,792,612,8,'#c1121f',{radius:42}),E('🌼',40,150,130),E('🌼',910,150,130),E('🪁',60,740,140,-10),E('🥁',880,740,140),
+      T('শুভ নববর্ষ',810,96,'#c1121f'),T('এসো হে বৈশাখ',985,48,'#ffffff')]),
+    F('flower','ফুলের ফ্রেম',S,S,'#f3f7ee',[P(110,110,860,860,{radius:430}),B(92,92,896,896,10,'#8fbf7a',{radius:448}),
+      E('🌷',40,40,150,-20),E('🌻',890,40,150),E('🌺',40,890,150),E('🌸',890,890,150),E('🌿',0,470,130,-30),E('🌿',950,470,130,30),E('🦋',800,170,100,15),E('🌼',170,830,110)]),
+    F('profile','গোল প্রোফাইল ফ্রেম',S,S,'#ffffff',[P(40,40,1000,1000,{circle:true}),B(22,22,1036,1036,44,'#e11d48',{radius:518}),R(200,850,680,150,'#e11d48',{radius:75,label:'ফিতার রং',fixed:false}),
+      T('আমি আছি আপনাদের পাশে',875,54,'#ffffff',{x:220,w:640,h:100})]),
+    F('collage3','তিন ছবির কোলাজ',S,S,'#ffffff',[P(30,30,500,900,{label:'ছবি ১'}),P(550,30,500,440,{label:'ছবি ২'}),P(550,490,500,440,{label:'ছবি ৩'}),
+      T('আমাদের গল্প',955,62,'#222222')]),
+    F('film','ফিল্ম স্ট্রিপ',S,1350,'#141414',[].concat((function(){var h=[];for(var y=30;y<1350;y+=90){h.push(R(30,y,50,50,'#f5f5f5',{radius:8}),R(1000,y,50,50,'#f5f5f5',{radius:8}))}return h})(),[
+      P(130,40,820,390,{label:'ছবি ১'}),P(130,450,820,390,{label:'ছবি ২'}),P(130,860,820,390,{label:'ছবি ৩'}),T('স্মরণীয় দিনগুলো',1262,50,'#ffffff')]))
+  ];
+  var G={newyear:'দিবস ও উৎসব',eid:'দিবস ও উৎসব',victory:'দিবস ও উৎসব',ekushey:'দিবস ও উৎসব',boishakh:'দিবস ও উৎসব',birthday:'জন্মদিন',love:'ভালোবাসা',wedding:'বিবাহ বার্ষিকী',polaroid:'পোলারয়েড',gold:'সোনালি ক্লাসিক',flower:'ফুলের ফ্রেম',profile:'কোলাজ ও প্রোফাইল',collage3:'কোলাজ ও প্রোফাইল',film:'কোলাজ ও প্রোফাইল'};
+  base.forEach(function(f){f.group=G[f.id.slice(6)]});
+  var out=[];
+  function add(group,f){f.group=group;out.push(f)}
+  var H=1350;
+  /* রাজনৈতিক: কোনো দলের নাম বা প্রতীক নেই, ব্যবহারকারী নিজে দেবেন */
+  [['green','সবুজ','#06603f','#022b1c','#e11d2e'],['red','লাল','#a50f1d','#4a050b','#0b6b47'],['blue','নীল','#12408c','#071b3d','#e8a317']].forEach(function(c){
+    add('রাজনৈতিক',F('vote-'+c[0],'নির্বাচনী পোস্টার — '+c[1],S,H,c[3],[BG(S,H,90,c[2],c[3]),R(0,0,S,170,c[4],{label:'ফিতার রং',fixed:false}),
+      T('দোয়া ও ভোট প্রার্থী',35,72,'#ffffff',{h:100}),P(140,210,800,720,{radius:30}),B(128,198,824,744,8,'#ffffff',{radius:40}),
+      R(800,800,230,230,'#ffffff',{radius:115}),P(820,820,190,190,{circle:true,label:'মার্কার ছবি'}),
+      T('প্রার্থীর নাম',990,86,'#ffffff',{label:'নাম',h:120}),T('চেয়ারম্যান পদপ্রার্থী',1120,52,'#ffe08a',{label:'পদ'}),
+      R(0,1220,S,130,c[4]),T('ইউনিয়নের নাম, উপজেলা, জেলা',1255,42,'#ffffff',{label:'এলাকা',h:70})]))});
+  add('রাজনৈতিক',F('greet','নেতার শুভেচ্ছা বার্তা',S,H,'#fdf8ec',[R(0,0,S,26,'#0b6b47'),R(0,1324,S,26,'#e11d2e'),T('ঈদের শুভেচ্ছা',80,100,'#0b6b47',{h:140}),
+    T('দেশবাসী ও এলাকাবাসীকে জানাই আন্তরিক শুভেচ্ছা',250,42,'#333333',{weight:500,h:120}),R(225,400,630,630,'#e8a317',{radius:315}),P(240,415,600,600,{circle:true}),
+    T('শুভেচ্ছান্তে',1060,40,'#8a1c22'),T('আপনার নাম',1125,70,'#111111',{label:'নাম'}),T('পদবি ও সংগঠনের নাম',1230,40,'#0b6b47',{label:'পদবি'})]));
+  add('রাজনৈতিক',F('rally','জনসভার আমন্ত্রণ',S,H,'#7a0c14',[BG(S,H,90,'#b3121f','#4d060c'),T('বিশাল জনসভা',60,120,'#ffd166',{h:170}),P(90,270,900,600,{label:'বক্তার ছবি',radius:24}),
+    T('প্রধান অতিথি: নাম লিখুন',900,52,'#ffffff',{label:'অতিথি'}),R(90,1000,900,230,'#ffffff',{radius:20,label:'তথ্য বক্স',fixed:false}),
+    T('তারিখ ও সময় লিখুন\nস্থান লিখুন',1025,46,'#4d060c',{label:'তারিখ ও স্থান',h:180,x:110,w:860}),T('আয়োজনে: সংগঠনের নাম',1260,38,'#ffffff',{label:'আয়োজক'})]));
+  add('রাজনৈতিক',F('congrats','নতুন কমিটিতে অভিনন্দন',S,H,'#0d1b33',[BG(S,H,60,'#1b3a6b','#0d1b33')].concat(dots(40,['#ffd166','#ffffff'],S,H,90),[
+    T('প্রাণঢালা অভিনন্দন',80,92,'#ffd166',{h:130}),P(190,260,700,700,{radius:350}),B(170,240,740,740,10,'#ffd166',{radius:370}),
+    T('নাম লিখুন',1010,76,'#ffffff',{label:'নাম'}),T('নবনির্বাচিত সাধারণ সম্পাদক',1125,46,'#ffd166',{label:'পদ'}),T('শুভেচ্ছায়: আপনার নাম',1240,36,'#dbe4ff',{label:'শুভেচ্ছায়',weight:500})])));
+  add('রাজনৈতিক',F('leader','নেতা ও কর্মী',S,H,'#f4f1e8',[R(0,0,S,330,'#0b6b47',{label:'উপরের রং',fixed:false}),P(50,50,240,240,{circle:true,label:'নেতার ছবি'}),
+    T('আদর্শের পথে এগিয়ে চলি',100,56,'#ffffff',{x:320,w:720,h:140,label:'স্লোগান'}),P(140,380,800,740,{radius:24}),R(0,1160,S,190,'#e11d2e',{label:'নিচের রং',fixed:false}),
+    T('আপনার নাম',1185,70,'#ffffff',{label:'নাম'}),T('পদবি ও এলাকা',1285,36,'#ffffff',{label:'পদবি'})]));
+  add('রাজনৈতিক',F('condole','শোক বার্তা',S,H,'#101010',[B(40,40,1000,1270,3,'#bbbbbb'),T('গভীর শোক প্রকাশ',110,88,'#ffffff',{h:130}),P(240,290,600,700),B(228,278,624,724,6,'#ffffff'),
+    T('মরহুমের নাম',1035,66,'#ffffff',{label:'নাম'}),T('আমরা তাঁর বিদেহী আত্মার শান্তি কামনা করছি',1140,36,'#cfcfcf',{weight:500}),T('শোকান্তে: আপনার নাম',1230,36,'#ffffff',{label:'শোকান্তে'})]));
+  add('রাজনৈতিক',F('support','সমর্থন প্রোফাইল ফ্রেম',S,S,'#ffffff',[P(40,40,1000,1000,{circle:true}),B(24,24,1032,1032,48,'#0b6b47',{radius:516,fixed:false}),R(160,830,760,170,'#e11d2e',{radius:85,label:'ফিতার রং',fixed:false}),
+    T('অমুক ভাইকে ভোট দিন',855,58,'#ffffff',{x:190,w:700,h:120,label:'স্লোগান'})]));
+  /* জন্মদিন */
+  [['blue','নীল','#dff1ff','#b9d4ff','#1746a2'],['gold','সোনালি','#2a1d05','#0f0a02','#ffd166'],['pink','গোলাপি','#ffe3ef','#ffc2da','#b0185a']].forEach(function(c){
+    add('জন্মদিন',F('bday-'+c[0],'জন্মদিন — '+c[1],S,H,c[2],[BG(S,H,90,c[2],c[3])].concat(dots(55,[c[4],'#ffb000','#3ab0ff'],S,H,110),[
+      T('Happy Birthday',70,104,c[4],{h:140}),P(120,260,840,800,{radius:60}),B(104,244,872,832,8,c[4],{radius:74}),E('🎈',30,190,160,-10),E('🎈',890,190,160,10),E('🎂',60,990,140),E('🎉',880,990,140),
+      T('আপনার নাম',1130,80,c[4],{label:'নাম'}),T('শুভ হোক প্রতিটি দিন',1250,40,c[4],{weight:500})])))});
+  /* বিবাহ বার্ষিকী */
+  [['rose','গোলাপ','#3f0d1c','#f3b6c4','🌹'],['ivory','আইভরি','#fbf7ef','#8a6a3a','💐'],['navy','রাজকীয়','#0e1a3a','#e6c36a','✨']].forEach(function(c){
+    add('বিবাহ বার্ষিকী',F('anni-'+c[0],'বিবাহ বার্ষিকী — '+c[1],S,H,c[2],[B(44,44,992,1262,3,c[3]),T('শুভ বিবাহ বার্ষিকী',100,80,c[3],{h:120}),P(120,260,840,830,{radius:24}),B(104,244,872,862,5,c[3],{radius:32}),
+      E(c[4],50,50,120),E(c[4],910,50,120),E('💞',480,1055,120),T('বর ও কনের নাম',1185,60,c[3],{label:'নাম'}),T('১০ম বর্ষপূর্তি',1270,34,c[3],{label:'বর্ষ',weight:500})]))});
+  add('বিবাহ বার্ষিকী',F('anni-duo','বিবাহ বার্ষিকী — দুই ছবি',S,S,'#fff7f0',[T('আমাদের পথচলা',50,80,'#8a1c4a'),P(40,220,490,620,{radius:245,label:'বরের ছবি'}),P(550,220,490,620,{radius:245,label:'কনের ছবি'}),E('💍',475,780,130),T('নাম ও তারিখ',940,52,'#5a3040',{label:'নাম'})]));
+  /* ভালোবাসা (হার্ট) */
+  [['pink','গোলাপি হার্ট','#ffe1ea','#d6336c'],['black','কালো হার্ট','#0e0e10','#ff4d6d'],['white','সাদা হার্ট','#ffffff','#e11d48']].forEach(function(c){
+    add('ভালোবাসা',F('heart-'+c[0],c[1],S,S,c[2],[P(100,90,880,840,{shape:'heart'}),E('💗',60,60,110,-15),E('💘',910,60,110,15),E('💗',80,860,90),E('💗',900,860,90),T('শুধু তোমারই',945,72,c[3])]))});
+  add('ভালোবাসা',F('heart-duo','দুই হৃদয়',S,S,'#6d0f2b',[T('তুমি আর আমি',90,90,'#ffd9e2',{h:130}),P(40,300,520,500,{shape:'heart',label:'প্রথম ছবি'}),P(520,300,520,500,{shape:'heart',label:'দ্বিতীয় ছবি'}),E('🌹',470,850,140),T('চিরদিন একসাথে',1000,48,'#ffffff')]));
+  /* পোলারয়েড */
+  [['dark','কালো বোর্ড','#2b2b2b','#111111',3],['blue','আকাশি','#cfe8ff','#8fbce8',-2],['pink','গোলাপি','#ffd9e6','#f29bbd',4]].forEach(function(c){
+    add('পোলারয়েড',F('pola-'+c[0],'পোলারয়েড — '+c[1],S,S,c[3],[BG(S,S,60,c[2],c[3]),R(150,80,780,920,'#ffffff',{rot:c[4]}),P(190,120,700,700,{rot:c[4]}),T('মনে রাখার দিন',850,66,'#2b2b2b',{x:190,w:700,rot:c[4]}),R(450,45,180,70,'rgba(255,230,150,.8)',{rot:-c[4]})]))});
+  add('পোলারয়েড',F('pola-duo','দুটি পোলারয়েড',S,S,'#bfa07a',[BG(S,S,45,'#d9bf9a','#8f7150'),R(60,150,520,640,'#ffffff',{rot:-7}),P(90,180,460,480,{rot:-7,label:'ছবি ১'}),R(500,260,520,640,'#ffffff',{rot:6}),P(530,290,460,480,{rot:6,label:'ছবি ২'}),E('📌',260,100,90),E('📌',720,210,90),T('স্মৃতির অ্যালবাম',960,62,'#2b1d0e')]));
+  /* সোনালি ক্লাসিক */
+  [['maroon','মেরুন','#4a0f16'],['emerald','পান্না','#063b2c'],['black','কালো','#0b0b0b']].forEach(function(c){
+    add('সোনালি ক্লাসিক',F('gold-'+c[0],'সোনালি — '+c[1],S,H,c[2],[B(30,30,1020,1290,10,'#d4af37'),B(58,58,964,1234,3,'#f6e27a'),P(130,150,820,900),B(116,136,848,928,14,'#d4af37'),B(96,116,888,968,3,'#f6e27a'),
+      E('⚜️',480,40,110),T('সম্মাননা ও শুভেচ্ছা',1120,68,'#f6e27a'),T('আপনার নাম',1225,46,'#ffffff',{label:'নাম'})]))});
+  /* ফুলের ফ্রেম */
+  [['rose','গোলাপ','#fff0f3','#e5677e',['🌹','🌷','🌺','🌸']],['sun','সূর্যমুখী','#fff8dc','#e0a100',['🌻','🌼','🌻','🍃']],['lotus','পদ্ম','#eaf6f6','#3d9a8b',['🌸','🍃','🌸','🌿']]].forEach(function(c){
+    var deco=[],pts=[[20,20],[180,10],[10,180],[890,20],[730,10],[900,180],[20,900],[180,910],[10,740],[890,900],[730,910],[900,740]];
+    pts.forEach(function(p,i){deco.push(E(c[4][i%4],p[0],p[1],i%3?110:160,(i*37)%50-25))});
+    add('ফুলের ফ্রেম',F('flora-'+c[0],'ফুল — '+c[1],S,S,c[2],[P(150,150,780,780,{radius:c[0]==='lotus'?390:40}),B(134,134,812,812,8,c[3],{radius:c[0]==='lotus'?406:52})].concat(deco)))});
+  /* দলীয় ফ্রেম: লোগো ও নেতার ছবি ব্যবহারকারী দেবেন */
+  function pic(x,y,d,slot,label){return P(x,y,d,d,{circle:true,slot:slot,label:label})}
+  function logoSlot(x,y,d){return P(x,y,d,d,{slot:'party',label:'দলের লোগো',fit:'contain'})}
+  function me(x,y,w,h,o){o=o||{};o.slot='me';return P(x,y,w,h,o)}
+  function nm(y,size,color){return T('আপনার নাম',y,size,color,{label:'নাম',slot:'myname'})}
+  function ps(y,size,color){return T('পদবি ও সংগঠনের নাম',y,size,color,{label:'পদবি',slot:'mypost'})}
+  function ar(y,size,color){return T('ইউনিয়ন, উপজেলা, জেলা',y,size,color,{label:'এলাকা',slot:'myarea',weight:500})}
+  [['green','সবুজ','#0a7a50','#033222','#e11d2e'],['red','লাল','#c1121f','#570509','#0b6b47'],['blue','নীল','#1656b8','#07204a','#f4a300']].forEach(function(c){
+    add('রাজনৈতিক',F('party-'+c[0],'দলীয় পোস্টার — '+c[1],S,H,c[3],[BG(S,H,90,c[2],c[3]),
+      R(30,30,190,190,'#ffffff',{radius:95}),logoSlot(50,50,150),
+      R(600,40,210,210,'#ffffff',{radius:105}),pic(610,50,190,'leader1','শীর্ষ নেতার ছবি ১'),R(840,40,210,210,'#ffffff',{radius:105}),pic(850,50,190,'leader2','শীর্ষ নেতার ছবি ২'),
+      T('শুভেচ্ছা ও অভিনন্দন',275,76,'#ffffff',{h:110}),me(140,400,800,620,{radius:28}),B(128,388,824,644,8,'#ffffff',{radius:38}),
+      R(0,1060,S,290,c[4],{label:'নিচের রং',fixed:false}),nm(1080,76,'#ffffff'),ps(1190,42,'#ffffff'),ar(1265,36,'#ffffff')]))});
+  add('রাজনৈতিক',F('three-leaders','তিন নেতার ব্যানার',S,H,'#05472f',[BG(S,H,90,'#0b6b47','#022b1c'),logoSlot(470,20,140),
+    R(70,180,260,260,'#ffffff',{radius:130}),pic(80,190,240,'leader1','নেতার ছবি ১'),R(405,170,280,280,'#ffd166',{radius:140}),pic(415,180,260,'leader2','নেতার ছবি ২'),R(750,180,260,260,'#ffffff',{radius:130}),pic(760,190,240,'leader3','নেতার ছবি ৩'),
+    T('আদর্শের পতাকা হাতে',490,70,'#ffd166'),me(190,620,700,500,{radius:24}),R(0,1150,S,200,'#e11d2e'),nm(1170,66,'#ffffff'),ps(1265,40,'#ffffff')]));
+  add('রাজনৈতিক',F('founding','প্রতিষ্ঠাবার্ষিকী',S,H,'#fff8e8',[R(0,0,S,300,'#0b6b47',{label:'উপরের রং',fixed:false}),logoSlot(60,60,180),
+    T('প্রতিষ্ঠাবার্ষিকী',100,84,'#ffffff',{x:270,w:780,h:130,label:'শিরোনাম'}),T('সকল নেতাকর্মী ও সমর্থকদের শুভেচ্ছা',340,44,'#0b6b47'),
+    pic(120,430,390,'leader1','নেতার ছবি ১'),pic(570,430,390,'leader2','নেতার ছবি ২'),T('দলের নাম লিখুন',850,60,'#c1121f',{label:'দলের নাম'}),
+    R(330,950,420,6,'#e8a317'),T('শুভেচ্ছান্তে',975,38,'#333333'),nm(1040,68,'#111111'),ps(1140,42,'#0b6b47'),ar(1220,36,'#555555')]));
+  add('রাজনৈতিক',F('tribute','শ্রদ্ধাঞ্জলি',S,H,'#111111',[logoSlot(40,40,150),T('বিনম্র শ্রদ্ধা',70,96,'#ffffff',{h:140}),pic(190,250,700,'leader1','নেতার ছবি'),B(176,236,728,728,6,'#d4af37',{radius:364}),
+    E('🌹',120,850,130),E('🌹',830,850,130),T('নেতার নাম লিখুন',1010,60,'#d4af37',{label:'নেতার নাম'}),nm(1140,48,'#ffffff'),ps(1225,36,'#cccccc')]));
+  add('রাজনৈতিক',F('member','দলীয় পরিচিতি কার্ড',S,S,'#ffffff',[R(0,0,S,220,'#1656b8',{label:'উপরের রং',fixed:false}),logoSlot(40,35,150),T('দলের নাম লিখুন',60,58,'#ffffff',{x:220,w:820,h:100,label:'দলের নাম'}),
+    me(330,270,420,460,{radius:24}),B(318,258,444,484,6,'#1656b8',{radius:32}),nm(770,68,'#111111'),ps(875,42,'#1656b8'),ar(945,36,'#555555'),R(0,1030,S,50,'#e11d2e')]));
+  add('রাজনৈতিক',F('winner','বিজয়ীকে অভিনন্দন',S,H,'#2a0508',[BG(S,H,90,'#8d0f18','#2a0508')].concat(dots(45,['#ffd166','#ffffff'],S,H,90),[logoSlot(40,40,160),pic(860,50,170,'leader1','নেতার ছবি'),
+    T('বিপুল ভোটে জয়ী হওয়ায়',230,58,'#ffffff'),T('অভিনন্দন',320,130,'#ffd166',{h:190}),pic(240,540,600,'winner','বিজয়ীর ছবি'),B(226,526,628,628,10,'#ffd166',{radius:314}),
+    T('বিজয়ীর নাম ও পদ',1180,58,'#ffffff',{label:'বিজয়ী'}),T('শুভেচ্ছায়: আপনার নাম',1270,36,'#ffd9a0',{label:'শুভেচ্ছায়'})])));
+  add('রাজনৈতিক',F('cover','ফেসবুক কভার',1640,624,'#06603f',[BG(1640,624,0,'#06603f','#022b1c'),P(1080,0,560,624,{slot:'me',label:'আপনার ছবি'}),
+    logoSlot(50,40,130),pic(220,40,130,'leader1','নেতার ছবি ১'),pic(380,40,130,'leader2','নেতার ছবি ২'),
+    T('জনগণের পাশে, সবসময়',220,76,'#ffd166',{x:50,w:990,h:120,align:'left',label:'স্লোগান'}),T('আপনার নাম',370,70,'#ffffff',{x:50,w:990,align:'left',label:'নাম',slot:'myname'}),
+    T('পদবি ও সংগঠনের নাম',470,40,'#dcfce7',{x:50,w:990,align:'left',label:'পদবি',slot:'mypost'}),R(0,590,1080,34,'#e11d2e')]));
+  out.forEach(function(f){if(f.group!=='রাজনৈতিক'||/condole|congrats/.test(f.id))return;var M={'নাম':'myname','পদবি':'mypost','পদ':'mypost','এলাকা':'myarea','আপনার ছবি':'me','নেতার ছবি':'leader1','মার্কার ছবি':'mark'};f.layers.forEach(function(l){if(!l.slot&&M[l.label])l.slot=M[l.label]})});
+  return base.concat(out);
+}
+
+/* ---------- premium templates ---------- */
+var curItem=null,offer=null,expired=false,renderPlans=function(){};
+var premList=null;
+function isPrem(item){return!!item&&(premList?premList.indexOf(item.id)>=0:item.premium===true||(CFG.premiumIds||[]).indexOf(item.id)>=0)}
+function loadPrem(){
+  if(!repoBase)return Promise.resolve(null);
+  return fetch(repoBase+'premium-list.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&Array.isArray(d.ids))premList=d.ids}).catch(function(){});
+}
+var picked=null;
+function premPicker(){
+  var box=$('pp-list');if(!box||!list.length)return;
+  if(!picked){picked={};list.forEach(function(i){if(isPrem(i))picked[i.id]=true})}
+  var q=$('pp-search').value.trim().toLowerCase();box.textContent='';
+  function ids(){return list.filter(function(i){return picked[i.id]}).map(function(i){return i.id})}
+  function count(){$('pp-count').textContent=bn(ids().length)}
+  list.filter(function(i){return!q||(i.name+' '+(i.group||i.category||'')).toLowerCase().indexOf(q)>=0}).forEach(function(i){
+    var c=el('input',{type:'checkbox',onchange:function(){picked[i.id]=this.checked;count()}});c.checked=!!picked[i.id];
+    box.appendChild(el('label',{'class':'pp-row'},[c,el('span',{text:i.name}),el('small',{text:i.group||i.category||''})]));
+  });
+  count();
+  $('pp-save').onclick=function(){saveFile(new Blob([JSON.stringify({ids:ids()},null,1)],{type:'application/json'}),'premium-list.json');$('pp-msg').textContent='ফাইলটি GitHub রিপোতে premium.txt-এর পাশে আপলোড করে Commit করুন। প্রায় ৫ মিনিটে চালু হবে।'};
+  $('pp-none').onclick=function(){picked={};premPicker()};
+  $('pp-search').oninput=premPicker;
+}
+function goOrder(){$('modal').hidden=true;location.hash='#/';setTimeout(function(){$('order').scrollIntoView({behavior:'smooth'})},60)}
+
+/* ---------- expiry reminder ---------- */
+function remind(){
+  var box=$('remind');if(!box)return;
+  var days=plan.premium?Math.ceil((Date.parse(plan.expires+'T23:59:59+06:00')-Date.now())/864e5):0;
+  var text=plan.premium?(days<=5?'আপনার প্রিমিয়ামের মেয়াদ '+(days<=1?'আজই শেষ হচ্ছে':'আর '+bn(days)+' দিন বাকি')+'। এখনই রিনিউ করুন।':''):(expired?'আপনার প্রিমিয়ামের মেয়াদ শেষ হয়েছে। আনলিমিটেড ব্যবহার চালু রাখতে রিনিউ করুন।':'');
+  box.hidden=!text;$('remind-text').textContent=text;$('remind-btn').onclick=goOrder;
+}
+
+/* ---------- offer and coupon (offer.json in the repo) ---------- */
+function liveOffer(){
+  if(!offer||offer.on!==true)return null;
+  if(offer.until&&Date.parse(offer.until+'T23:59:59+06:00')<Date.now())return null;
+  return offer;
+}
+function couponPercent(code){
+  var o=liveOffer(),p=o?Number(o.percent):0;
+  return o&&o.code&&p>0&&p<100&&clean(code)===clean(o.code)?p:0;
+}
+function cut(price,p){
+  if(!p||!price)return price;
+  var n=Number(String(price).replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).replace(/[^0-9]/g,''));
+  return n?'৳'+bn(Math.round(n*(100-p)/100)):price;
+}
+function offerSetup(){
+  if(!repoBase)return;
+  fetch(repoBase+'offer.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    offer=d;var o=liveOffer();if(!o||!o.text)return;
+    $('offer').hidden=false;$('offer-text').textContent=o.text;
+    $('offer-code').textContent=o.code?'কুপন: '+o.code:'';$('offer-code').hidden=!o.code;
+    $('offer-btn').onclick=function(){if(o.code){$('coupon').value=o.code;renderPlans()}goOrder()};
+    renderPlans();
+  }).catch(function(){});
+}
+
+/* ---------- size change ---------- */
+function resize(t,W,H){
+  var sx=W/t.width,sy=H/t.height,g=Math.sqrt(sx*sy);
+  t.layers.forEach(function(l){
+    if(l.type==='text'){
+      if(!l.h)l.h=l._h||l.size*(l.lineHeight||1.35)*String(l.text).split('\n').length;
+      l.x*=sx;l.w*=sx;l.y*=sy;l.h*=sy;l.size*=g;return;
+    }
+    if(l.kw!==l.w||l.kh!==l.h){l.vw=l.w;l.vh=l.h;l.ar=l.w/l.h}
+    var cx=(l.x+l.w/2)*sx,cy=(l.y+l.h/2)*sy,vw=l.vw*sx,vh=l.vh*sy,w=vw,h=vh,old=l.w;
+    if(l.circle||l.shape||l.rot||l.type==='deco'||l.type==='logo'||l.fit==='contain'||(l.radius&&l.radius>=Math.min(l.w,l.h)/2-2)){w=Math.min(vw,vh*l.ar);h=w/l.ar}
+    l.w=w;l.h=h;l.x=cx-w/2;l.y=cy-h/2;l.vw=vw;l.vh=vh;l.kw=w;l.kh=h;
+    if(l.radius)l.radius*=w===vw&&h===vh?g:w/old;
+    if(l.border)l.border.width*=g;
+    if(l.type==='deco')l.size*=w/old;
+  });
+  t.width=W;t.height=H;
+}
+function changeSize(){
+  if(!tpl||!orig)return;
+  var v=$('size').value,p=v?v.split('x').map(Number):[orig.width,orig.height];
+  if(p[0]===tpl.width&&p[1]===tpl.height)return;
+  resize(tpl,p[0],p[1]);panel();draw();commit();
+}
+
+/* ---------- stickers and QR ---------- */
+function sticker(text,color){
+  var w=tpl.width,s=Math.min(w,tpl.height);
+  addLayer({type:'text',label:color?'স্টিকার':'আইকন',text:text,x:w*.3,y:tpl.height*.4,w:w*.4,size:Math.round(color?s*.045:s*.11),color:'#ffffff',weight:700,font:'Hind Siliguri',bg:color?{color:color,pad:Math.round(s*.022),radius:10}:null});
+}
+function addQr(value){
+  value=value.trim();if(!value){note('QR কোডের জন্য লিংক বা লেখা দিন');return}
+  var data;
+  try{
+    qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+    var q=qrcode(0,'M');q.addData(value);q.make();
+    var n=q.getModuleCount(),cell=Math.ceil(480/(n+8)),c=el('canvas',{width:(n+8)*cell,height:(n+8)*cell}),x=c.getContext('2d'),i,j;
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+    for(i=0;i<n;i++)for(j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+4)*cell,(i+4)*cell,cell,cell);
+    data=c.toDataURL('image/png');
+  }catch(e){note('লেখাটি খুব বড়, ছোট লিংক দিন');return}
+  var d=Math.round(Math.min(tpl.width,tpl.height)*.2);
+  addLayer({type:'image',label:'QR কোড',src:data,fit:'contain',x:tpl.width-d-30,y:tpl.height-d-Math.round(Math.max(30,tpl.height*.11)),w:d,h:d,zoom:1,px:0,py:0});
+}
+function extraFields(p){
+  var badges=[['ব্রেকিং নিউজ','#d90429'],['🔴 লাইভ','#c1121f'],['আপডেট','#1656b8'],['সদ্যপ্রাপ্ত','#e85d04'],['এক্সক্লুসিভ','#111111'],['বিশেষ প্রতিবেদন','#0a7a50']];
+  var icons=['🔴','⚡','📢','📍','📰','✅','⭐','🔥','❤️','🎉','👉','📸'];
+  p.appendChild(el('div',{'class':'field'},[el('h4',{text:'স্টিকার ও আইকন'}),
+    el('div',{'class':'acts'},badges.map(function(b){return btn(b[0],function(){sticker(b[0],b[1])})})),
+    el('div',{'class':'acts'},icons.map(function(i){return btn(i,function(){sticker(i,'')})}))]));
+  var inp=el('input',{type:'url',placeholder:'https://... লিংক দিন'});
+  p.appendChild(el('div',{'class':'field'},[el('h4',{text:'QR কোড'}),inp,el('div',{'class':'row'},[btn('QR কোড বসান',function(){addQr(inp.value)})])]));
+}
+
+/* ---------- bulk cards (premium) ---------- */
+function zip(files){
+  var table=[],n,k,c;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;table[n]=c>>>0}
+  function crc(d){var c=~0,i;for(i=0;i<d.length;i++)c=table[(c^d[i])&255]^(c>>>8);return(~c)>>>0}
+  function le(a){var o=[];a.forEach(function(v){for(var i=0;i<v[1];i++)o.push((v[0]>>>(8*i))&255)});return new Uint8Array(o)}
+  var parts=[],dir=[],off=0,dirSize=0;
+  files.forEach(function(f){
+    var name=new TextEncoder().encode(f.name),sum=crc(f.data),len=f.data.length;
+    var head=le([[0x04034b50,4],[20,2],[0,2],[0,2],[0,2],[33,2],[sum,4],[len,4],[len,4],[name.length,2],[0,2]]);
+    parts.push(head,name,f.data);
+    var cd=le([[0x02014b50,4],[20,2],[20,2],[0,2],[0,2],[0,2],[33,2],[sum,4],[len,4],[len,4],[name.length,2],[0,2],[0,2],[0,2],[0,2],[0,4],[off,4]]);
+    dir.push(cd,name);dirSize+=cd.length+name.length;off+=head.length+name.length+len;
+  });
+  var end=le([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[dirSize,4],[off,4],[0,2]]);
+  return new Blob(parts.concat(dir,[end]),{type:'application/zip'});
+}
+function bulkCard(base,line){
+  var t=copy(base),texts=t.layers.filter(function(l){return l.type==='text'&&!l.hidden}),bits=line.split('|');
+  var head=texts.filter(function(l){return l.role==='headline'})[0]||texts.slice().sort(function(a,b){return b.size-a.size})[0];
+  if(!head)return null;
+  if(!head.h)head.h=head._h||head.size*(head.lineHeight||1.35)*2;
+  head.text=bits[0].trim();
+  if(bits.length>1){
+    var next=texts.filter(function(l){return l!==head&&l.id==='head2'})[0]||texts.filter(function(l){return l!==head&&l.y>head.y})[0];
+    if(next){if(!next.h)next.h=next._h||next.size*1.35;next.text=bits.slice(1).join('|').trim()}
+  }
+  return t;
+}
+function bulkCount(){
+  var n=$('bulk-text').value.split('\n').filter(function(s){return s.trim()}).length;
+  $('bulk-go').textContent=n?bn(n)+'টি কার্ড বানিয়ে ডাউনলোড করুন':'সব কার্ড ডাউনলোড করুন';
+}
+function bulk(){
+  var msg=$('bulk-msg'),button=$('bulk-go');
+  if(!tpl)return;
+  if(!plan.premium){openPlans('বাল্ক কার্ড প্রিমিয়াম ব্যবহারকারীদের জন্য।');return}
+  var lines=$('bulk-text').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);
+  if(!lines.length){msg.textContent='প্রতি লাইনে একটি করে শিরোনাম লিখুন';return}
+  if(lines.length>50){msg.textContent='একবারে সর্বোচ্চ ৫০টি';return}
+  var base=copy(tpl),type=$('format').value,k=Number($('scale').value),ext=type==='image/png'?'.png':'.jpg',files=[],i=0;
+  button.disabled=true;
+  function fail(){button.disabled=false;msg.textContent='কার্ড বানানো গেল না। সাধারণ সাইজে বা কম কার্ডে চেষ্টা করুন।'}
+  (function next(){
+    if(i>=lines.length){saveFile(zip(files),'newscards-'+Date.now()+'.zip');button.disabled=false;msg.textContent=bn(files.length)+'টি কার্ড ZIP ফাইলে নামানো হয়েছে';return}
+    msg.textContent='তৈরি হচ্ছে '+bn(i+1)+'/'+bn(lines.length);
+    var t=bulkCard(base,lines[i]);if(!t){button.disabled=false;msg.textContent='এই টেমপ্লেটে লেখার ঘর নেই';return}
+    assets(t).then(function(){
+      var out=el('canvas',{width:t.width*k,height:t.height*k}),c=out.getContext('2d');c.scale(k,k);render(c,t,k);
+      out.toBlob(function(b){
+        if(!b)return fail();
+        b.arrayBuffer().then(function(a){files.push({name:'card-'+('0'+(i+1)).slice(-2)+ext,data:new Uint8Array(a)});i++;setTimeout(next,0)},fail);
+      },type,.92);
+    }).catch(fail);
+  })();
+}
+
+function prepare(t){
+  t=clone(t);
+  t.layers.forEach(function(l,i){
+    if(!l.id)l.id='layer'+i;
+    if(l.type==='text'){l.text=String(l.text||'').replace('{date}',bnDate());l.font=l.font||'Hind Siliguri';l.size=l.size||40;l.color=l.color||'#000000';l.weight=l.weight||600}
+    if(l.type==='image'){l.zoom=l.zoom||1;l.px=l.px||0;l.py=l.py||0}
+    if(l.type==='logo'&&logo())l.src=logo();
+    if(l.type==='logo'&&!logo())l.name=brand().name||'';
+    if(l.id==='web'&&brand().site)l.text=brand().site;
+    if(l.slot&&slotGet(l.slot)){if(l.type==='image')l.src=slotGet(l.slot);else if(l.type==='text')l.text=slotGet(l.slot)}
+  });
+  return t;
+}
+function assets(t){
+  var p=t.layers.filter(function(l){return l.type==='image'||l.type==='logo'}).map(function(l){return loadImg(l.src)});
+  if(document.fonts){t.layers.forEach(function(l){if(l.type==='text')p.push(document.fonts.load(l.weight+' 40px "'+l.font+'"','অআকখ Ag').catch(function(){}))})}
+  return Promise.all(p);
+}
+
+/* ---------- drawing ---------- */
+function rrect(c,x,y,w,h,r){r=Math.max(0,Math.min(r||0,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fillStyle(c,l){
+  if(!l.gradient)return l.fill||'#000';
+  var a=(l.gradient.angle==null?90:l.gradient.angle)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2;
+  var dx=Math.cos(a)*l.w/2,dy=Math.sin(a)*l.h/2,g=c.createLinearGradient(cx-dx,cy-dy,cx+dx,cy+dy);
+  l.gradient.stops.forEach(function(s){g.addColorStop(s[0],s[1])});return g;
+}
+function wrap(c,text,w){
+  var out=[];
+  text.split('\n').forEach(function(p){
+    var line='';
+    p.split(' ').forEach(function(word){var t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t});
+    out.push(line);
+  });
+  return out;
+}
+function drawText(c,l,k){
+  var size=l.size,lines,lh;
+  for(;;){
+    c.font=(l.italic?'italic ':'')+l.weight+' '+size+'px "'+l.font+'", sans-serif';
+    lines=wrap(c,l.text,l.w);lh=size*(l.lineHeight||1.35);
+    var wide=lines.some(function(s){return c.measureText(s).width>l.w});
+    if(size<=14||((!l.h||lines.length*lh<=l.h)&&!wide))break;
+    size-=2;
+  }
+  l._h=lines.length*lh;
+  var al=l.align||'center';c.textAlign=al;c.textBaseline='middle';
+  var x=al==='left'?l.x:al==='right'?l.x+l.w:l.x+l.w/2;
+  var top=l.y+(l.h?Math.max(0,(l.h-l._h)/2):0);l._top=top;
+  lines.forEach(function(s,i){
+    var y=top+i*lh+lh/2;
+    if(l.bg&&s){var tw=c.measureText(s).width,p=l.bg.pad||12,bx=al==='left'?x:al==='right'?x-tw:x-tw/2;c.save();c.fillStyle=l.bg.color;rrect(c,bx-p,y-lh/2,tw+p*2,lh,l.bg.radius||0);c.fill();c.restore()}
+    c.save();
+    if(l.shadow&&l.shadow.blur){c.shadowColor=l.shadow.color||'rgba(0,0,0,.6)';c.shadowBlur=l.shadow.blur*k;c.shadowOffsetX=(l.shadow.x||0)*k;c.shadowOffsetY=(l.shadow.y||0)*k}
+    if(l.stroke&&l.stroke.width){c.lineJoin='round';c.lineWidth=l.stroke.width*2;c.strokeStyle=l.stroke.color||'#000';c.strokeText(s,x,y)}
+    c.fillStyle=l.color;c.fillText(s,x,y);c.restore();
+  });
+}
+function heart(c,l){
+  function X(v){return l.x+v*l.w}function Y(v){return l.y+v*l.h}
+  c.beginPath();c.moveTo(X(.5),Y(.22));
+  c.bezierCurveTo(X(.62),Y(-.06),X(1),Y(-.02),X(1),Y(.33));c.bezierCurveTo(X(1),Y(.62),X(.68),Y(.8),X(.5),Y(1));
+  c.bezierCurveTo(X(.32),Y(.8),X(0),Y(.62),X(0),Y(.33));c.bezierCurveTo(X(0),Y(-.02),X(.38),Y(-.06),X(.5),Y(.22));c.closePath();
+}
+function drawImageLayer(c,l){
+  var im=getImg(l.src);
+  c.save();
+  if(l.circle){c.beginPath();c.ellipse(l.x+l.w/2,l.y+l.h/2,l.w/2,l.h/2,0,0,Math.PI*2);c.clip()}else if(l.shape==='heart'){heart(c,l);c.clip()}else{rrect(c,l.x,l.y,l.w,l.h,l.radius);c.clip()}
+  if(im){
+    var contain=l.fit==='contain'||l.type==='logo';
+    var s=(contain?Math.min:Math.max)(l.w/im.width,l.h/im.height)*(l.zoom||1),w=im.width*s,h=im.height*s;
+    var x=l.x+(l.w-w)/2+(l.px||0)/100*Math.abs(w-l.w)/2,y=l.y+(l.h-h)/2+(l.py||0)/100*Math.abs(h-l.h)/2;
+    if('filter' in c)c.filter='brightness('+(l.bright||100)+'%) contrast('+(l.contrast||100)+'%) grayscale('+(l.gray||0)+'%)';
+    if(l.flip){c.translate(2*x+w,0);c.scale(-1,1)}
+    c.drawImage(im,x,y,w,h);
+  }else if(l.type==='logo'&&l.name){
+    var fs=Math.min(l.h*.5,44);c.font='700 '+fs+'px "Hind Siliguri", sans-serif';var tw=c.measureText(l.name).width;
+    if(tw>l.w-24){fs*=(l.w-24)/tw;c.font='700 '+fs+'px "Hind Siliguri", sans-serif';tw=c.measureText(l.name).width}
+    c.fillStyle='rgba(255,255,255,.94)';rrect(c,l.x+(l.w-tw)/2-12,l.y+l.h/2-fs*.8,tw+24,fs*1.6,10);c.fill();
+    c.fillStyle='#101828';c.textAlign='center';c.textBaseline='middle';c.fillText(l.name,l.x+l.w/2,l.y+l.h/2);
+  }else if(!l.locked){
+    c.fillStyle='#cfd5df';c.fillRect(l.x,l.y,l.w,l.h);c.fillStyle='#5b6475';c.textAlign='center';c.textBaseline='middle';
+    c.font='600 '+Math.max(18,Math.min(l.w,l.h)/10)+'px "Hind Siliguri", sans-serif';c.fillText(l.type==='logo'?'লোগো':'ছবি দিন',l.x+l.w/2,l.y+l.h/2);
+  }
+  c.restore();
+}
+function render(c,t,k){
+  k=k||1;
+  c.clearRect(0,0,t.width,t.height);c.fillStyle=t.background||'#fff';c.fillRect(0,0,t.width,t.height);
+  t.layers.forEach(function(l){
+    if(l.hidden)return;
+    c.save();c.globalAlpha=l.opacity==null?1:l.opacity;
+    if(l.rot){var m=mid(l);c.translate(m.x,m.y);c.rotate(l.rot*Math.PI/180);c.translate(-m.x,-m.y)}
+    if(l.type==='rect'){rrect(c,l.x,l.y,l.w,l.h,l.radius);if(l.border){c.lineWidth=l.border.width;c.strokeStyle=l.border.color;c.stroke()}else{c.fillStyle=fillStyle(c,l);c.fill()}}
+    else if(l.type==='deco'){c.font=l.size*.85+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(l.t,l.x+l.w/2,l.y+l.h/2)}
+    else if(l.type==='image'||l.type==='logo')drawImageLayer(c,l);
+    else if(l.type==='text')drawText(c,l,k);
+    c.restore();
+  });
+}
+function box(l){return l.type==='text'?{x:l.x,y:l._top==null?l.y:l._top,w:l.w,h:l._h||l.size*1.35}:{x:l.x,y:l.y,w:l.w,h:l.h}}
+function mid(l){return{x:l.x+l.w/2,y:l.y+(l.h||l._h||l.size*1.35)/2}}
+function turn(p,l,dir){if(!l.rot)return p;var m=mid(l),a=dir*l.rot*Math.PI/180,x=p.x-m.x,y=p.y-m.y;return{x:m.x+x*Math.cos(a)-y*Math.sin(a),y:m.y+x*Math.sin(a)+y*Math.cos(a)}}
+function handle(){return 14*tpl.width/(cv.getBoundingClientRect().width||tpl.width)}
+function watermark(){
+  if(!CFG.limit||plan.premium)return;
+  var w=tpl.width,h=tpl.height,s=Math.round(w/22),x,y;
+  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/6);ctx.textAlign='center';ctx.font='700 '+s+'px "Hind Siliguri", sans-serif';
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.5;
+  for(y=-h;y<h;y+=s*6)for(x=-w;x<w;x+=s*11){ctx.strokeText('প্রিভিউ',x,y);ctx.fillText('প্রিভিউ',x,y)}
+  ctx.restore();
+}
+function draw(){
+  if(!tpl||!cv)return;
+  if(cv.width!==Math.round(tpl.width)||cv.height!==Math.round(tpl.height)){cv.width=tpl.width;cv.height=tpl.height}
+  render(ctx,tpl);watermark();
+  ctx.save();ctx.strokeStyle='#ff2d75';ctx.lineWidth=handle()/8;
+  if(guides.x){ctx.beginPath();ctx.moveTo(tpl.width/2,0);ctx.lineTo(tpl.width/2,tpl.height);ctx.stroke()}
+  if(guides.y){ctx.beginPath();ctx.moveTo(0,tpl.height/2);ctx.lineTo(tpl.width,tpl.height/2);ctx.stroke()}
+  ctx.restore();
+  var l=byId(sel);if(!l||l.hidden)return;
+  var b=box(l),h=handle();
+  ctx.save();if(l.rot){var m=mid(l);ctx.translate(m.x,m.y);ctx.rotate(l.rot*Math.PI/180);ctx.translate(-m.x,-m.y)}ctx.strokeStyle='#0a84ff';ctx.lineWidth=h/6;ctx.setLineDash([h/2,h/3]);ctx.strokeRect(b.x,b.y,b.w,b.h);
+  ctx.setLineDash([]);ctx.fillStyle='#0a84ff';ctx.fillRect(b.x+b.w-h/2,b.y+b.h-h/2,h,h);ctx.restore();
+}
+function byId(id){return tpl&&tpl.layers.filter(function(l){return l.id===id})[0]}
+function movable(l){return !l.locked&&l.type!=='rect'&&l.type!=='deco'}
+
+/* ---------- pointer ---------- */
+function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*tpl.width/r.width,y:(e.clientY-r.top)*tpl.height/r.height}}
+function down(e){
+  var p=pos(e),h=handle(),cur=byId(sel);
+  if(cur){var b=box(cur),q=turn(p,cur,-1);if(Math.abs(q.x-b.x-b.w)<=h&&Math.abs(q.y-b.y-b.h)<=h){drag={mode:'size',l:cur,p:p,w:cur.w,h:cur.h,size:cur.size};cv.setPointerCapture(e.pointerId);return}}
+  var hit=null;
+  for(var i=tpl.layers.length-1;i>=0;i--){var l=tpl.layers[i];if(!movable(l)||l.hidden)continue;var r=box(l),u=turn(p,l,-1);if(u.x>=r.x&&u.x<=r.x+r.w&&u.y>=r.y&&u.y<=r.y+r.h){hit=l;break}}
+  sel=hit?hit.id:null;
+  if(hit){drag={mode:'move',l:hit,p:p,x:hit.x,y:hit.y};cv.setPointerCapture(e.pointerId);var t=hit.type==='text'?'text':'image';if(t!==tab){tab=t;panel()}}
+  mark();draw();
+}
+function move(e){
+  if(!drag)return;
+  var p=pos(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y,l=drag.l;
+  if(drag.mode==='move'){
+    l.x=Math.round(drag.x+dx);l.y=Math.round(drag.y+dy);
+    var b=box(l),off=b.y-l.y,s=handle()/2;
+    guides.x=Math.abs(l.x+b.w/2-tpl.width/2)<s;guides.y=Math.abs(l.y+off+b.h/2-tpl.height/2)<s;
+    if(guides.x)l.x=Math.round(tpl.width/2-b.w/2);
+    if(guides.y)l.y=Math.round(tpl.height/2-b.h/2-off);
+  }
+  else{
+    if(l.rot){var a=-l.rot*Math.PI/180;dx=dx*Math.cos(a)-dy*Math.sin(a)}
+    var k=Math.max(.15,(drag.w+dx)/drag.w);l.w=Math.round(drag.w*k);
+    if(l.type==='text'){l.size=Math.max(14,Math.round(drag.size*k));if(drag.h)l.h=Math.round(drag.h*k)}
+    else l.h=Math.round(drag.h*k);
+  }
+  draw();
+}
+function mark(){Array.prototype.forEach.call(document.querySelectorAll('.field'),function(f){f.classList.toggle('sel',f.getAttribute('data-id')===sel)})}
+
+/* ---------- panel ---------- */
+function row(label,ctl){return el('div',{'class':'row'},[el('label',{text:label}),ctl])}
+function range(label,min,max,step_,val,fn){return row(label,el('input',{type:'range',min:min,max:max,step:step_,value:val,oninput:function(){fn(Number(this.value));draw()},onchange:commit}))}
+function color(label,val,fn){return row(label,el('input',{type:'color',value:/^#[0-9a-f]{6}$/i.test(val)?val:'#000000',oninput:function(){fn(this.value);draw()},onchange:commit}))}
+function check(label,val,fn){var i=el('input',{type:'checkbox',onchange:function(){fn(this.checked);draw();commit()}});i.checked=!!val;return row(label,i)}
+function btn(text,fn){return el('button',{type:'button','class':'btn small',text:text,onclick:fn})}
+function select(label,opts,val,fn){var s=el('select',{onchange:function(){fn(this.value)}},opts.map(function(o){return el('option',{value:o[0],text:o[1]})}));s.value=val;return row(label,s)}
+function field(l,title,kids){return el('div',{'class':'field','data-id':l.id,onpointerdown:function(){sel=l.id;mark();draw()}},[el('h4',{text:title})].concat(kids))}
+function shift(l,d){var a=tpl.layers,i=a.indexOf(l),j=i+d;if(j<0||j>=a.length)return;a.splice(i,1);a.splice(j,0,l);panel();draw();commit()}
+function actions(l){
+  var k=[btn(l.hidden?'দেখান':'লুকান',function(){l.hidden=!l.hidden;panel();draw();commit()}),btn('সামনে',function(){shift(l,1)}),btn('পেছনে',function(){shift(l,-1)}),
+    btn('মাঝে আনুন',function(){l.x=Math.round((tpl.width-l.w)/2);draw();commit()})];
+  if(l.added)k.push(btn('মুছুন',function(){tpl.layers.splice(tpl.layers.indexOf(l),1);sel=null;panel();draw();commit()}));
+  return el('div',{'class':'acts'},k);
+}
+function filePick(fn){return el('input',{type:'file',accept:'image/*',onchange:function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){fn(r.result)};r.readAsDataURL(f)}})}
+function setSrc(l,src){var t=tpl;l.src=src;l.zoom=1;l.px=0;l.py=0;loadImg(src).then(function(i){if(!i)note('ছবিটি লোড হয়নি');if(t===tpl){draw();commit()}})}
+function addLayer(l){l.id='add'+Date.now();l.added=true;tpl.layers.push(l);sel=l.id;assets(tpl).then(function(){panel();draw();commit()})}
+function textField(l){
+  var area=el('textarea',{rows:2,oninput:function(){l.text=this.value;if(l.slot)store('nc_slot_'+l.slot,this.value.trim()?this.value:'');draw()},onchange:commit});area.value=l.text;
+  return field(l,l.label||'লেখা',[area,
+    select('ফন্ট',FONTS.map(function(f){return[f,f]}),l.font,function(v){l.font=v;assets(tpl).then(function(){draw();commit()})}),
+    select('অ্যালাইন',[['left','বামে'],['center','মাঝে'],['right','ডানে']],l.align||'center',function(v){l.align=v;draw();commit()}),
+    range('আকার',14,200,1,l.size,function(v){l.size=v}),
+    range('ঘোরান',-180,180,1,l.rot||0,function(v){l.rot=v}),
+    range('লাইন ফাঁক',1,2,.05,l.lineHeight||1.35,function(v){l.lineHeight=v}),
+    color('রং',l.color,function(v){l.color=v}),
+    check('বোল্ড',l.weight>=700,function(v){l.weight=v?700:500;assets(tpl).then(draw)}),
+    check('ইটালিক',l.italic,function(v){l.italic=v}),
+    check('পেছনে রং',l.bg,function(v){l.bg=v?{color:'#c8102e',pad:20,radius:8}:null;panel()}),
+    l.bg?color('বক্সের রং',l.bg.color,function(v){l.bg.color=v}):null,
+    range('ছায়া',0,40,1,(l.shadow&&l.shadow.blur)||0,function(v){l.shadow=l.shadow||{};l.shadow.blur=v}),
+    range('আউটলাইন',0,12,1,(l.stroke&&l.stroke.width)||0,function(v){l.stroke=l.stroke||{color:'#000000'};l.stroke.width=v}),
+    color('লাইন রং',(l.stroke&&l.stroke.color)||'#000000',function(v){l.stroke=l.stroke||{width:0};l.stroke.color=v}),
+    range('স্বচ্ছতা',.1,1,.05,l.opacity==null?1:l.opacity,function(v){l.opacity=v}),
+    actions(l)
+  ]);
+}
+function imageField(l){
+  var isLogo=l.type==='logo';
+  var kids=[filePick(function(d){if(isLogo){setLogo(d);tpl.layers.forEach(function(x){if(x.type==='logo')setSrc(x,d)})}else if(l.slot)slotImage(l.slot,d,function(x){setSrc(l,x)});else setSrc(l,d)})];
+  if(!isLogo)kids.push(
+    range('জুম',1,3,.01,l.zoom,function(v){l.zoom=v}),range('ডানে-বামে',-100,100,1,l.px,function(v){l.px=v}),range('উপরে-নিচে',-100,100,1,l.py,function(v){l.py=v}),
+    range('উজ্জ্বলতা',50,150,1,l.bright||100,function(v){l.bright=v}),range('কনট্রাস্ট',50,150,1,l.contrast||100,function(v){l.contrast=v}),
+    range('সাদাকালো',0,100,1,l.gray||0,function(v){l.gray=v}),check('উল্টান',l.flip,function(v){l.flip=v}),
+    range('কোনা গোল',0,200,1,l.radius||0,function(v){l.radius=v}));
+  else kids.push(btn('সেভ করা লোগো মুছুন',function(){try{localStorage.removeItem('nc_logo')}catch(e){}tpl.layers.forEach(function(x){if(x.type==='logo')x.src=''});draw();commit()}));
+  kids.push(range('ঘোরান',-180,180,1,l.rot||0,function(v){l.rot=v}),range('স্বচ্ছতা',.1,1,.05,l.opacity==null?1:l.opacity,function(v){l.opacity=v}),actions(l));
+  return field(l,l.label||(isLogo?'লোগো (একবার দিলে সব টেমপ্লেটে থাকবে)':'ছবি'),kids);
+}
+function alphaColor(label,val,fn){
+  var m=String(val).match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
+  if(!m)return color(label,val,fn);
+  var hex='#'+[1,2,3].map(function(i){return('0'+Number(m[i]).toString(16)).slice(-2)}).join('');
+  return color(label,hex,function(v){fn('rgba('+[1,3,5].map(function(i){return parseInt(v.substr(i,2),16)}).join(',')+','+m[4]+')')});
+}
+function colorFields(p){
+  p.appendChild(el('div',{'class':'field'},[el('h4',{text:'ব্যাকগ্রাউন্ড'}),color('রং',tpl.background,function(v){tpl.background=v})]));
+  var n=0;
+  tpl.layers.forEach(function(l){
+    if(l.type!=='rect'||l.fixed)return;n++;
+    if(l.border){p.appendChild(el('div',{'class':'field'},[el('h4',{text:'বর্ডার '+n}),color('রং',l.border.color,function(v){l.border.color=v})]));return}
+    var kids=l.gradient?l.gradient.stops.map(function(s,i){return alphaColor('রং '+(i+1),s[1],function(v){s[1]=v})}):[alphaColor('রং',l.fill,function(v){l.fill=v})];
+    p.appendChild(el('div',{'class':'field'},[el('h4',{text:l.label||'ডিজাইন বক্স '+n})].concat(kids)));
+  });
+}
+function linkBox(){
+  if(!CFG.api)return null;
+  var inp=el('input',{type:'url',placeholder:'https://...'});
+  var go=el('button',{type:'button','class':'btn',text:'আনুন',onclick:function(){
+    var u=inp.value.trim(),t=tpl;if(!u)return;note('খবর আনা হচ্ছে...');
+    getJSON(CFG.api.replace(/\/+$/,'')+'/?url='+encodeURIComponent(u)).then(function(d){
+      if(t!==tpl)return;
+      var h=t.layers.filter(function(l){return l.role==='headline'})[0],ph=t.layers.filter(function(l){return l.type==='image'&&!l.locked})[0];
+      if(h&&d.title)h.text=d.title;
+      if(ph&&d.image)setSrc(ph,CFG.api.replace(/\/+$/,'')+'/?img='+encodeURIComponent(d.image));
+      note('');panel();draw();commit();
+    }).catch(function(){note('এই লিংক থেকে তথ্য আনা গেল না')});
+  }});
+  return el('div',{'class':'field'},[el('h4',{text:'খবরের লিংক থেকে শিরোনাম ও ছবি'}),inp,el('div',{'class':'row'},[go])]);
+}
+function panel(){
+  var p=$('fields');p.textContent='';
+  ['text','image','color'].forEach(function(n){$('t-'+n).classList.toggle('on',tab===n)});
+  if(tab==='text'){
+    var lb=linkBox();if(lb)p.appendChild(lb);
+    p.appendChild(btn('+ নতুন লেখা',function(){addLayer({type:'text',label:'নতুন লেখা',text:'নতুন লেখা',x:tpl.width*.15,y:tpl.height*.45,w:tpl.width*.7,size:56,color:'#ffffff',weight:700,font:'Hind Siliguri',shadow:{blur:8}})}));
+  }
+  if(tab!=='color'&&tpl.layers.some(function(l){return l.slot}))p.appendChild(el('div',{'class':'field'},[el('h4',{text:'দলের লোগো, নেতার ছবি, নাম ও পদ একবার দিলেই সব রাজনৈতিক ফ্রেমে বসবে'}),btn('সেভ করা তথ্য মুছুন',slotClear)]));
+  if(tab==='color')colorFields(p);
+  else tpl.layers.forEach(function(l){
+    if(!movable(l))return;
+    if(tab==='text'&&l.type==='text')p.appendChild(textField(l));
+    if(tab==='image'&&l.type!=='text')p.appendChild(imageField(l));
+  });
+  if(tab==='image'){
+    var add=filePick(function(d){addLayer({type:'image',label:'বাড়তি ছবি',src:d,fit:'contain',x:tpl.width*.3,y:tpl.height*.3,w:tpl.width*.4,h:tpl.width*.4,zoom:1,px:0,py:0})});
+    p.appendChild(el('div',{'class':'field'},[el('h4',{text:'+ বাড়তি ছবি বা স্টিকার'}),add]));
+  }
+  if(tab==='image')extraFields(p);
+  mark();
+}
+function saveFile(blob,name){var a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)}
+function output(type,cb){
+  if(!tpl)return;
+  var k=Number($('scale').value),out=el('canvas',{width:tpl.width*k,height:tpl.height*k}),c=out.getContext('2d');
+  c.scale(k,k);render(c,tpl,k);
+  try{out.toBlob(function(b){if(b)cb(b);else note('ছবি বানানো গেল না, ছোট সাইজ বেছে নিন')},type,.92)}
+  catch(e){note('ডাউনলোড করা গেল না। বাইরের ছবি আপলোড করে আবার চেষ্টা করুন।')}
+}
+/* ---------- plan and quota ---------- */
+function cardId(){var s=key(tpl),a=2166136261,b=5381,i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return(a>>>0).toString(36)+(b>>>0).toString(36)+'x'+s.length.toString(36)}
+function used(){try{return JSON.parse(store('nc_used'))||[]}catch(e){return []}}
+function showPlan(){
+  plan.remaining=Math.max(0,CFG.limit-used().length);
+  var badge=$('badge');badge.hidden=!CFG.limit;
+  badge.classList.toggle('gold',plan.premium);tick();remind();draw();
+}
+function bn(n,pad){return n.toLocaleString('bn-BD',{minimumIntegerDigits:pad||1,useGrouping:false})}
+function tick(){
+  var badge=$('badge'),left=$('left'),ms=plan.premium?Date.parse(plan.expires+'T23:59:59+06:00')-Date.now():0;
+  if(plan.premium&&ms<=0){plan.premium=false;approved={};showPlan();account('আপনার প্রিমিয়ামের মেয়াদ শেষ হয়েছে।');return}
+  left.hidden=!plan.premium;
+  if(!plan.premium){badge.textContent='ফ্রি বাকি: '+bn(Math.max(0,CFG.limit-used().length));return}
+  var s=Math.floor(ms/1000),d=Math.floor(s/86400),clock=bn(Math.floor(s%86400/3600),2)+':'+bn(Math.floor(s%3600/60),2)+':'+bn(s%60,2);
+  badge.textContent='★ '+(d?bn(d)+' দিন বাকি':clock);
+  left.textContent='সময় বাকি: '+(d?bn(d)+' দিন ':'')+clock;
+}
+function clean(code){return String(code).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function hash(email,code){
+  var data=new TextEncoder().encode(email.trim().toLowerCase()+'|'+clean(code));
+  return crypto.subtle.digest('SHA-256',data).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')});
+}
+// GitHub-এর premium.txt: প্রতি লাইনে "হ্যাশ মেয়াদ"
+function lookup(email,code){
+  if(!repoBase)return Promise.reject(new Error('repo'));
+  return Promise.all([Promise.all([hash('',code),hash(email||'',code)]),fetch(repoBase+'premium.txt',{cache:'no-cache'}).then(function(r){if(r.status===404)return '';if(!r.ok)throw new Error(r.status);return r.text()})]).then(function(a){
+    var found='';
+    a[1].split('\n').forEach(function(line){var p=line.trim().split(/\s+/);if(a[0].indexOf(p[0])>=0&&/^\d{4}-\d\d-\d\d$/.test(p[1])&&p[1]>found)found=p[1]});
+    return{found:!!found,expires:found,active:!!found&&Date.parse(found+'T23:59:59+06:00')>=Date.now()};
+  });
+}
+function account(msg){
+  var mail=store('nc_email');
+  $('who').textContent=plan.premium?'প্রিমিয়াম চালু আছে'+(mail?': '+mail:'')+' (মেয়াদ '+plan.expires+')':'প্রিমিয়াম কিনেছেন? আপনার ইমেইল ও PIN লিখুন';
+  $('logout').hidden=!plan.premium;$('loginform').hidden=plan.premium;
+  if(msg!==undefined)$('planmsg').textContent=msg;
+}
+function digits(v){return String(v).replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).trim()}
+function activate(){
+  var v=$('code').value.trim(),isMail=v.indexOf('@')>0,pin=clean(digits($('pin').value));
+  var mail=isMail?v.toLowerCase():'',code=isMail?pin:clean(v);
+  if(!v||(!isMail&&!code)){account('আপনার ইমেইল লিখুন');return}
+  if(isMail&&!pin){account('আপনার ৪ সংখ্যার PIN লিখুন');$('pin').focus();return}
+  account('যাচাই হচ্ছে...');
+  lookup(mail,code).then(function(r){
+    if(!r.active){account(r.found?'মেয়াদ শেষ হয়ে গেছে।':'ইমেইল বা PIN মেলেনি। সদ্য চালু হলে ৫ মিনিট পরে চেষ্টা করুন।');return}
+    store('nc_email',mail);store('nc_code',code);expired=false;plan.premium=true;plan.expires=r.expires;showPlan();account('প্রিমিয়াম চালু হয়েছে।');
+  }).catch(function(){account('যাচাই করা যায়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন।')});
+}
+function logout(){store('nc_email','');store('nc_code','');expired=false;plan.premium=false;approved={};showPlan();account('')}
+function restorePlan(){
+  showPlan();
+  var mail=store('nc_email'),code=store('nc_code');
+  if(code)lookup(mail,code).then(function(r){plan.premium=r.active;plan.expires=r.expires;expired=r.found&&!r.active;showPlan();account()}).catch(function(){});
+}
+function gate(done){
+  if(!CFG.limit||plan.premium)return done();
+  if(isPrem(curItem)){openPlans('👑 এটি প্রিমিয়াম টেমপ্লেট। ডাউনলোড করতে প্রিমিয়াম নিন।');return}
+  var u=used();
+  if(u.length>=CFG.limit){openPlans('আপনার ফ্রি '+CFG.limit.toLocaleString('bn-BD')+'টি ডাউনলোড শেষ হয়েছে। আনলিমিটেড ব্যবহারে প্রিমিয়াম নিন।');return}
+  u.push(cardId()+'-'+Date.now().toString(36));store('nc_used',JSON.stringify(u));showPlan();
+  done();
+}
+function openPlans(msg){$('modal').hidden=false;account(msg||'')}
+var lastPin=null;
+function sendPin(r,button){
+  var msg=$('a-msg');if(!r||!CFG.contact){msg.textContent='আগে অ্যাক্টিভেশন তৈরি করুন';return}
+  var link=location.origin+location.pathname+'#/activate/'+encodeURIComponent(r.mail)+'/'+r.pin;
+  button.disabled=true;msg.textContent=r.mail+' ঠিকানায় PIN যাচ্ছে...';
+  fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+    _subject:'আপনার প্রিমিয়াম PIN',_cc:r.mail,_template:'table','ইমেইল':r.mail,'PIN':r.pin,'মেয়াদ':r.date+' পর্যন্ত','চালু করার লিংক':link,'নিয়ম':'লিংকে চাপুন, অথবা সাইটের প্রিমিয়াম বাটনে ইমেইল ও PIN দিন।'})})
+  .then(function(x){return x.json()}).then(function(d){
+    if(String(d.success)!=='true')throw new Error(d.message||'');
+    msg.textContent=r.mail+' ঠিকানায় PIN পাঠানো হয়েছে (আপনিও একটি কপি পাবেন)।';
+  }).catch(function(e){msg.textContent='PIN পাঠানো যায়নি '+(e.message||'')+'। WhatsApp বা ইমেইল অ্যাপ থেকে পাঠান।'})
+  .then(function(){button.disabled=false});
+}
+function sendCode(mail,date,pin){
+  lastPin={mail:mail,date:date,pin:pin};
+  var msg=$('a-msg'),site=location.origin+location.pathname+'#/activate/'+encodeURIComponent(mail)+'/'+pin;
+  var text='আপনার প্রিমিয়াম চালু করতে নিচের লিংকে চাপুন:\n'+site+'\n\nঅথবা সাইটে "প্রিমিয়াম" বাটনে ইমেইল ও PIN দিন\nইমেইল: '+mail+'\nPIN: '+pin+'\nমেয়াদ: '+date+' পর্যন্ত';
+  $('a-link').value=site;$('a-wa').href='https://wa.me/?text='+encodeURIComponent(text);$('a-share').hidden=false;
+  var link=$('a-mailto');link.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent('আপনার প্রিমিয়াম চালু করুন')+'&body='+encodeURIComponent(text);link.hidden=false;
+  msg.textContent='লাইনটি premium.txt-এ যোগ করে Commit করুন, তারপর "গ্রাহকের ইমেইলে PIN পাঠান" বাটন চাপুন।';
+}
+function copyLine(){
+  var t=$('a-line');if(!t.value)return;
+  var done=function(){$('a-copy').textContent='কপি হয়েছে ✓';setTimeout(function(){$('a-copy').textContent='লাইন কপি করুন'},2000)};
+  var old=function(){t.select();if(document.execCommand('copy'))done()};
+  if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,old);else old();
+}
+/* ---------- customer ledger (kept only in this browser) ---------- */
+function ledger(){var a;try{a=JSON.parse(store('nc_ledger'))}catch(e){}return Array.isArray(a)?a:[]}
+function saveLedger(a){store('nc_ledger',JSON.stringify(a));showLedger()}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function record(mail,pin,date,line){
+  var a=ledger(),old=a.filter(function(r){return r.mail===mail})[0];
+  var note_=$('a-note').value.trim();
+  var r={mail:mail,pin:pin,date:date,line:line,made:ymd(new Date()),note:note_||(old&&old.note)||''};
+  saveLedger([r].concat(a.filter(function(x){return x.mail!==mail})));
+}
+function addMonths(n){
+  var mail=$('a-email').value.trim().toLowerCase(),old=ledger().filter(function(r){return r.mail===mail})[0];
+  var now=ymd(new Date()),from=old&&old.date>now?old.date:now,p=from.split('-').map(Number);
+  var last=new Date(p[0],p[1]-1+n+1,0).getDate();
+  $('a-date').value=ymd(new Date(p[0],p[1]-1+n,Math.min(p[2],last)));
+}
+function showLedger(){
+  var box=$('a-list');if(!box)return;box.textContent='';
+  var q=$('a-search').value.trim().toLowerCase(),a=ledger(),today=Date.parse(ymd(new Date()));
+  $('a-count').textContent=a.length.toLocaleString('bn-BD');
+  a.filter(function(r){return!q||(r.mail+' '+(r.note||'')).toLowerCase().indexOf(q)>=0}).sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(r){
+    var days=Math.round((Date.parse(r.date)-today)/864e5);
+    box.appendChild(el('div',{'class':'cust'+(days<0?' over':days<=7?' soon7':'')},[
+      el('b',{text:r.mail}),
+      el('span',{text:'PIN: '+r.pin+' · মেয়াদ: '+r.date+' · '+(days<0?'মেয়াদ শেষ':days.toLocaleString('bn-BD')+' দিন বাকি')+(r.note?' · '+r.note:'')}),
+      el('div',{'class':'acts'},[
+        btn('নবায়ন',function(){$('a-email').value=r.mail;$('a-pin').value=r.pin;$('a-note').value='';$('a-date').value='';addMonths(1);$('a-email').scrollIntoView({behavior:'smooth',block:'center'})}),
+        btn('লাইন কপি',function(){$('a-line').value=r.line;copyLine()}),
+        btn('PIN পাঠান',function(){sendPin(r,this)}),
+        btn('মুছুন',function(){if(confirm(r.mail+' তালিকা থেকে মুছবেন? প্রিমিয়াম বন্ধ করতে premium.txt থেকেও লাইনটি মুছতে হবে।'))saveLedger(ledger().filter(function(x){return x.mail!==r.mail}))})
+      ])
+    ]));
+  });
+  if(!box.children.length)box.appendChild(el('p',{text:'এখনো কোনো গ্রাহক নেই'}));
+}
+function csv(){
+  var rows=[['ইমেইল','PIN','মেয়াদ','তৈরির তারিখ','নোট','premium.txt লাইন']].concat(ledger().map(function(r){return[r.mail,r.pin,r.date,r.made,r.note,r.line]}));
+  var text=rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  saveFile(new Blob(['\ufeff'+text],{type:'text/csv'}),'customers-'+ymd(new Date())+'.csv');
+}
+function backup(){saveFile(new Blob([JSON.stringify(ledger())],{type:'application/json'}),'customers-backup-'+ymd(new Date())+'.json')}
+function restoreBackup(){
+  var f=this.files[0],input=this;if(!f)return;
+  var r=new FileReader();r.onload=function(){
+    try{var d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;
+      d=d.filter(function(x){return x&&typeof x.mail==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.date)});
+      var mails=d.map(function(x){return x.mail});saveLedger(d.concat(ledger().filter(function(x){return mails.indexOf(x.mail)<0})));
+      $('a-msg').textContent=d.length.toLocaleString('bn-BD')+' জন গ্রাহক ফেরত আনা হয়েছে';
+    }catch(e){$('a-msg').textContent='এটি সঠিক ব্যাকআপ ফাইল নয়'}
+    input.value='';
+  };r.readAsText(f);
+}
+function ledgerSetup(){
+  [1,3,6,12].forEach(function(n){$('m'+n).onclick=function(){addMonths(n)}});
+  $('a-search').oninput=showLedger;$('a-csv').onclick=csv;$('a-backup').onclick=backup;$('a-restore').onchange=restoreBackup;showLedger();
+}
+
+/* ---------- saved political profile ---------- */
+function slotGet(k){return store('nc_slot_'+k)}
+function slotImage(k,data,done){
+  var im=new Image();
+  im.onload=function(){
+    var s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    var out=c.toDataURL('image/png');
+    try{localStorage.setItem('nc_slot_'+k,out)}catch(e){note('ছবিটি ব্রাউজারে সেভ করা গেল না')}
+    done(out);
+  };
+  im.onerror=function(){done(data)};im.src=data;
+}
+function slotClear(){
+  ['party','leader1','leader2','leader3','me','mark','winner','myname','mypost','myarea'].forEach(function(k){try{localStorage.removeItem('nc_slot_'+k)}catch(e){}});
+  $('reset').click();note('সেভ করা রাজনৈতিক তথ্য মুছে ফেলা হয়েছে');
+}
+
+function makeLine(){
+  var mail=$('a-email').value.trim().toLowerCase(),date=$('a-date').value;
+  if(mail.indexOf('@')<1||!date){$('a-msg').textContent='সঠিক ইমেইল ও মেয়াদের তারিখ দিন';return}
+  var pin=digits($('a-pin').value),pins={};
+  try{pins=JSON.parse(store('nc_pins'))||{}}catch(e){}
+  if(!pin)pin=pins[mail]||String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
+  if(!/^\d{4}$/.test(pin)){$('a-msg').textContent='PIN ঠিক ৪ সংখ্যার হতে হবে';return}
+  pins[mail]=pin;store('nc_pins',JSON.stringify(pins));$('a-pin').value=pin;
+  hash(mail,pin).then(function(h){$('a-line').value=h+' '+date;record(mail,pin,date,h+' '+date);sendCode(mail,date,pin)});
+}
+function download(){var t=$('format').value;output(t,function(b){gate(function(){saveFile(b,'newscard-'+Date.now()+(t==='image/png'?'.png':'.jpg'))})})}
+function share(){output('image/png',function(b){
+  var f=new File([b],'newscard.png',{type:'image/png'});
+  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){note('এই ব্রাউজারে শেয়ার করা যায় না, ডাউনলোড বাটন ব্যবহার করুন');return}
+  gate(function(){navigator.share({files:[f]}).catch(function(e){if(e.name==='NotAllowedError')note('আবার শেয়ার বাটন চাপুন')})});
+})}
+function saveDesign(){if(tpl)saveFile(new Blob([JSON.stringify(tpl,function(k,v){return k.charAt(0)==='_'?undefined:v})],{type:'application/json'}),'design-'+Date.now()+'.json')}
+function openDesign(){
+  var f=this.files[0],input=this;if(!f)return;
+  var r=new FileReader();r.onload=function(){
+    try{var t=JSON.parse(r.result);if(!(t.width>0&&t.height>0&&Array.isArray(t.layers)))throw 0;sel=null;tpl=t;restore(t);commit()}
+    catch(e){note('এটি সঠিক ডিজাইন ফাইল নয়')}
+    input.value='';
+  };r.readAsText(f);
+}
+
+/* ---------- pages ---------- */
+function lazy(node,fn){
+  if(!window.IntersectionObserver)return fn();
+  var o=new IntersectionObserver(function(en){if(en[0].isIntersecting){o.disconnect();fn()}},{rootMargin:'200px'});o.observe(node);
+}
+function tile(item){
+      var thumb=item.thumbnail?el('img',{src:url(item.thumbnail),alt:item.name,loading:'lazy'}):el('canvas',{width:400,height:400});
+      var node=el('button',{type:'button','class':'card',onclick:function(){location.hash='#/editor/'+item.id}},[thumb,el('span',{text:item.name}),isPrem(item)?el('em',{'class':'crown',text:'👑 প্রিমিয়াম'}):null]);
+      if(!item.thumbnail)lazy(thumb,function(){load(item).then(function(raw){var t=prepare(raw);assets(t).then(function(){thumb.width=t.width/2;thumb.height=t.height/2;var c=thumb.getContext('2d');c.scale(.5,.5);render(c,t,.5)})}).catch(function(){})});
+  return node;
+}
+function home(){
+  var news=list.filter(function(i){return i.category!==FRAME_CAT});
+  $('total').textContent=news.length.toLocaleString('bn-BD');
+  tpl=null;$('editor').hidden=true;$('home').hidden=false;
+  var cats=[];news.forEach(function(i){if(i.category&&cats.indexOf(i.category)<0)cats.push(i.category)});
+  var bar=$('cats'),cat='';bar.textContent='';
+  function show(){
+    var q=$('search').value.trim().toLowerCase(),g=$('grid');g.textContent='';
+    Array.prototype.forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-c')===cat)});
+    news.filter(function(i){return(!cat||i.category===cat)&&(!q||i.name.toLowerCase().indexOf(q)>=0)}).forEach(function(item){g.appendChild(tile(item))});
+    if(!g.children.length)g.appendChild(el('p',{text:'কোনো টেমপ্লেট পাওয়া যায়নি'}));
+  }
+  if(cats.length>1)[''].concat(cats).forEach(function(c){bar.appendChild(el('button',{type:'button','class':'btn small','data-c':c,text:c||'সব',onclick:function(){cat=c;show()}}))});
+  $('search').oninput=show;show();
+  var fr=list.filter(function(i){return i.category===FRAME_CAT}),groups=[],fb=$('fcats');fb.textContent='';
+  fr.forEach(function(i){var g=i.group||(i.data&&i.data.group)||'অন্যান্য';i.group=g;if(groups.indexOf(g)<0)groups.push(g)});
+  groups.sort(function(a,b){return rank(a)-rank(b)});
+  function rank(g){var n=FRAME_ORDER.indexOf(g);return n<0?99:n}
+  function fshow(){
+    var box=$('fgrid');box.textContent='';
+    Array.prototype.forEach.call(fb.children,function(b){b.classList.toggle('on',b.getAttribute('data-c')===fgroup)});
+    fr.forEach(function(i){if(!fgroup||i.group===fgroup)box.appendChild(tile(i))});
+  }
+  [''].concat(groups).forEach(function(g){
+    var n=g?fr.filter(function(i){return i.group===g}).length:fr.length;
+    fb.appendChild(el('button',{type:'button','class':'btn small','data-c':g,text:(g||'সব')+' ('+n.toLocaleString('bn-BD')+')',onclick:function(){fgroup=g;fshow()}}))});
+  fshow();
+}
+function addFrames(){var have=list.map(function(i){return i.id});list=list.concat(frames().filter(function(t){return have.indexOf(t.id)<0}).map(function(t){return{id:t.id,name:t.name,category:FRAME_CAT,group:t.group,data:t}}))}
+function load(item){return item.data?Promise.resolve(item.data):getJSON(url(item.file))}
+function open(item){
+  $('home').hidden=true;$('editor').hidden=false;$('title').textContent=item.name;tpl=null;sel=null;tab=item.category===FRAME_CAT?'image':'text';curItem=item;$('size').value='';$('bulk-msg').textContent='';$('bulk-text').value='';bulkCount();
+  $('fields').textContent='';ctx.clearRect(0,0,cv.width,cv.height);
+  window.scrollTo(0,0);var want=location.hash;
+  load(item).then(function(raw){
+    var t=prepare(raw);
+    return assets(t).then(function(){if(location.hash!==want)return;orig=raw;fresh(t);cv.width=t.width;cv.height=t.height;panel();draw();note(isPrem(item)&&!plan.premium?'👑 প্রিমিয়াম টেমপ্লেট: প্রিভিউ দেখতে পারবেন, ডাউনলোডে প্রিমিয়াম লাগবে।':'')});
+  }).catch(function(e){note('টেমপ্লেট লোড হয়নি: '+e.message)});
+}
+function brandForm(){
+  var b=brand();$('b-name').value=b.name||'';$('b-site').value=b.site||'';
+  $('b-preview').hidden=!logo();if(logo())$('b-preview').src=logo();
+}
+function openBrand(){brandForm();$('brandbox').hidden=false}
+function saveBrand(){
+  store('nc_brand',JSON.stringify({name:$('b-name').value.trim(),site:$('b-site').value.trim()}));
+  $('brandbox').hidden=true;route();note('সেভ হয়েছে। এখন থেকে সব টেমপ্লেটে নিজে থেকে বসবে।');
+}
+function orderSetup(){
+  if(!CFG.contact)return;
+  var months=1,plans=CFG.plans||{},box=$('plans'),names={1:'১ মাস',3:'৩ মাস',6:'৬ মাস',12:'১২ মাস'};
+  function pick(n){months=n;Array.prototype.forEach.call(box.children,function(b){b.classList.toggle('on',Number(b.getAttribute('data-m'))===n);b.setAttribute('aria-pressed',Number(b.getAttribute('data-m'))===n)})}
+  renderPlans=function(){
+    var p=couponPercent($('coupon').value);
+    Array.prototype.forEach.call(box.children,function(b){var n=Number(b.getAttribute('data-m'));b.lastChild.textContent=cut(plans[n],p)||'দাম জেনে নিন'});
+    $('coupon-msg').textContent=$('coupon').value.trim()?(p?'কুপন যোগ হয়েছে: '+bn(p)+'% ছাড়':'কুপনটি সঠিক নয় বা মেয়াদ শেষ'):'';
+  };
+  $('coupon').oninput=function(){renderPlans()};
+  [1,3,6,12].forEach(function(n){box.appendChild(el('button',{type:'button','class':'plan','data-m':n,onclick:function(){pick(n)}},[el('b',{text:names[n]}),el('span',{text:plans[n]||'দাম জেনে নিন'})]))});
+  pick(1);
+  $('payto').textContent=CFG.payinfo||'টাকা পাঠানোর আগে WhatsApp +'+(CFG.whatsapp||'')+' থেকে পেমেন্ট নম্বর জেনে নিন।';
+  $('order').hidden=false;
+  if(location.hash==='#order')setTimeout(function(){$('order').scrollIntoView()},300);
+  $('buy2').hidden=false;
+  $('buy2').onclick=goOrder;
+  $('oform').onsubmit=function(e){
+    e.preventDefault();
+    var f=this,btn_=f.querySelector('button[type=submit]'),msg=$('omsg'),v={};
+    Array.prototype.forEach.call(f.elements,function(x){if(x.name)v[x.name]=x.value.trim()});
+    btn_.disabled=true;msg.textContent='পাঠানো হচ্ছে...';
+    fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+      _subject:'প্রিমিয়াম অর্ডার: '+names[months]+' — '+v.email,_template:'table',_honey:v._honey,
+      'প্যাকেজ':names[months]+(plans[months]?' ('+cut(plans[months],couponPercent(v.coupon))+')':''),'কুপন':couponPercent(v.coupon)?clean(v.coupon)+' ('+couponPercent(v.coupon)+'%)':'নেই',name:v.name,email:v.email,'পেমেন্ট মাধ্যম':v.method,'যে নম্বর থেকে পাঠিয়েছেন':v.sender,'ট্রানজেকশন আইডি':v.trxid,'টাকার পরিমাণ':v.amount,'পেমেন্টের সময়':v.time.replace('T',' ')})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(String(d.success)!=='true')throw new Error(d.message);
+      f.reset();pick(1);renderPlans();msg.textContent='ধন্যবাদ! পেমেন্ট যাচাই করে আপনার ইমেইলে PIN পাঠানো হবে।';
+    }).catch(function(){msg.textContent='পাঠানো যায়নি। অনুগ্রহ করে তথ্যগুলো WhatsApp-এ দিন।'})
+    .then(function(){btn_.disabled=false});
+  };
+}
+function siteSetup(){
+  orderSetup();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-brand]'),function(b){b.onclick=openBrand});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-plans]'),function(b){b.onclick=function(){openPlans('')}});
+  $('b-save').onclick=saveBrand;
+  $('to-frames').onclick=function(){$('frames').scrollIntoView({behavior:'smooth'})};
+  $('b-close').onclick=function(){$('brandbox').hidden=true};
+  $('brandbox').onclick=function(e){if(e.target===this)this.hidden=true};
+  $('b-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){setLogo(r.result);brandForm()};r.readAsDataURL(f)};
+  $('b-remove').onclick=function(){store('nc_logo','');$('b-file').value='';brandForm()};
+  $('price2').textContent=CFG.price||'যোগাযোগ করুন';
+  var n=(CFG.whatsapp||'').replace(/\D/g,'');
+  $('support').hidden=!n;
+  if(n){$('s-num').textContent='+'+n;$('s-wa').href='https://wa.me/'+n;
+    $('s-copy').onclick=function(){var btn=this;if(navigator.clipboard)navigator.clipboard.writeText('+'+n).then(function(){btn.textContent='কপি হয়েছে ✓'})}}
+}
+function fromLink(){
+  var m=location.hash.match(/^#\/activate\/([^\/]+)(?:\/([A-Za-z0-9-]+))?$/);if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search+'#/');
+  var first='';try{first=decodeURIComponent(m[1])}catch(e){return}
+  $('code').value=first;$('pin').value=m[2]||'';openPlans('');activate();
+}
+function route(){
+  note('');fromLink();
+  var adm=/^#\/admin(\/|$)/.test(location.hash);document.body.classList.toggle('editing',adm||/^#\/editor\//.test(location.hash));if($('posts'))$('posts').hidden=adm||/^#\/editor\//.test(location.hash);if($('extra'))$('extra').hidden=$('posts').hidden;$('admin').hidden=!adm;if(adm)premPicker();
+  if(adm){tpl=null;$('home').hidden=true;$('editor').hidden=true;return}
+  var m=location.hash.match(/^#\/editor\/(.+)$/);
+  var item=m&&list.filter(function(i){return i.id===m[1]})[0];
+  if(item)open(item);else home();
+}
+function footer(){
+  var p=CFG.plans||{},n=(CFG.whatsapp||'').replace(/\D/g,''),names={1:'১ মাস',3:'৩ মাস',6:'৬ মাস',12:'১২ মাস'};
+  if($('fwa')&&n){$('fwa').href='https://wa.me/'+n;$('fwa').textContent='+'+n}
+  var t=[1,3,6,12].filter(function(m){return p[m]}).map(function(m){return names[m]+' '+p[m]}).join(' · ');
+  if($('fprices')&&t)$('fprices').textContent=t;
+}
+function start(){
+  footer();
+  if(!$('cv'))return;
+  cv=$('cv');ctx=cv.getContext('2d');
+  cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=function(){if(!drag)return;drag=null;guides={};draw();commit()};
+  $('undo').onclick=function(){step(-1)};$('redo').onclick=function(){step(1)};
+  $('share').onclick=share;$('save').onclick=saveDesign;$('load').onchange=openDesign;
+  siteSetup();
+  $('dl').onclick=download;
+  $('start').onclick=function(){$('search').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('reset').onclick=function(){if(!orig)return;var t=prepare(orig);$('size').value='';assets(t).then(function(){sel=null;tpl=t;panel();draw();commit()})};
+  $('t-text').onclick=function(){tab='text';if(tpl)panel()};
+  $('t-image').onclick=function(){tab='image';if(tpl)panel()};
+  $('t-color').onclick=function(){tab='color';if(tpl)panel()};
+  $('open-plans').onclick=$('badge').onclick=function(){openPlans()};
+  $('close').onclick=function(){$('modal').hidden=true};
+  $('modal').onclick=function(e){if(e.target===this)this.hidden=true};
+  $('logout').onclick=logout;$('activate').onclick=activate;$('a-make').onclick=makeLine;$('size').onchange=changeSize;$('bulk-go').onclick=bulk;$('bulk-text').oninput=bulkCount;$('bulk-demo').onclick=function(){$('bulk-text').value='ঢাকায় আজ ভারী বৃষ্টি\nপদ্মা সেতুতে যান চলাচল স্বাভাবিক\nনতুন শিক্ষাবর্ষ শুরু হচ্ছে জানুয়ারিতে';bulkCount()};$('a-pinmail').onclick=function(){sendPin(lastPin,this)};ledgerSetup();$('a-email').oninput=function(){$('a-pin').value=''};$('a-copy').onclick=copyLine;setInterval(function(){if(plan.premium)tick()},1000);
+  cv.oncontextmenu=function(e){e.preventDefault()};
+  $('price').textContent=CFG.price||'যোগাযোগ করুন';
+  if(CFG.whatsapp){$('buy').href='https://wa.me/'+CFG.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('আমি প্রিমিয়াম নিতে চাই। আমার ইমেইল: ');$('buy').hidden=false}
+  if(CFG.payinfo)$('payinfo').textContent=CFG.payinfo;
+  restorePlan();offerSetup();
+  var src=repoBase?getJSON(repoBase+'templates/index.json'):Promise.resolve(null);
+  var pl=loadPrem();
+  src.then(function(d){return pl.then(function(){return d})},function(err){return pl.then(function(){throw err})}).then(function(d){
+    list=d?d.templates:DEMO.map(function(t){return{id:t.id,name:t.name,category:t.category,data:t}});
+    addFrames();window.onhashchange=route;route();
+  }).catch(function(){
+    list=DEMO.map(function(t){return{id:t.id,name:t.name,category:t.category,data:t}});
+    addFrames();window.onhashchange=route;route();
+    note('GitHub থেকে টেমপ্লেট আনা যায়নি, তাই ডেমো টেমপ্লেট দেখানো হচ্ছে। NC_CONFIG মিলিয়ে দেখুন।');
+  });
+}
+start();
+})();
+
+(function(){
+var body=document.getElementById('postbody');if(!body)return;
+var $=function(i){return document.getElementById(i)},here=location.href.split(/[?#]/)[0];
+if($('readtime'))$('readtime').textContent=Math.max(1,Math.round(body.textContent.trim().split(/\s+/).length/180)).toLocaleString('bn-BD')+' মিনিটে পড়া যায়';
+if($('sh-fb')){
+  $('sh-fb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(here);
+  $('sh-wa').href='https://wa.me/?text='+encodeURIComponent(document.title+' '+here);
+  $('sh-copy').onclick=function(){var b=this;if(navigator.clipboard)navigator.clipboard.writeText(here).then(function(){b.textContent='কপি হয়েছে ✓'})};
+}
+var box=$('related');if(!box)return;
+fetch('/feeds/posts/summary?alt=json&max-results=7').then(function(r){return r.json()}).then(function(d){
+  var list=box.querySelector('.rel'),n=0;
+  (d.feed.entry||[]).forEach(function(en){
+    var link=(en.link||[]).filter(function(l){return l.rel==='alternate'})[0];
+    if(!link||n>=3||link.href.split('//')[1]===here.split('//')[1])return;
+    var a=document.createElement('a');a.href=link.href;a.className='post';
+    if(en.media$thumbnail){var im=document.createElement('img');im.src=en.media$thumbnail.url.replace(/\/s72[^\/]*\//,'/w480-h270-c/');im.alt='';im.className='thumb';a.appendChild(im)}
+    var h=document.createElement('h3');h.textContent=en.title.$t;a.appendChild(h);list.appendChild(a);n++;
+  });
+  box.hidden=!n;
+}).catch(function(){});
+})();

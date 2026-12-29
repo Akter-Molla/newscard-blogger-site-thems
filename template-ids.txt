@@ -1,0 +1,111 @@
+premium-list.json-এ বসানোর আইডি (আইডি — নাম — গ্রুপ)
+
+frame-newyear — শুভ নববর্ষ ২০২৭ — দিবস ও উৎসব
+frame-gold — সোনালি ক্লাসিক — সোনালি ক্লাসিক
+frame-polaroid — পোলারয়েড — পোলারয়েড
+frame-birthday — জন্মদিনের শুভেচ্ছা — জন্মদিন
+frame-love — ভালোবাসার ফ্রেম — ভালোবাসা
+frame-wedding — বিবাহ বার্ষিকী — বিবাহ বার্ষিকী
+frame-eid — ঈদ মোবারক — দিবস ও উৎসব
+frame-victory — বিজয় দিবস — দিবস ও উৎসব
+frame-ekushey — অমর একুশে — দিবস ও উৎসব
+frame-boishakh — পহেলা বৈশাখ — দিবস ও উৎসব
+frame-flower — ফুলের ফ্রেম — ফুলের ফ্রেম
+frame-profile — গোল প্রোফাইল ফ্রেম — কোলাজ ও প্রোফাইল
+frame-collage3 — তিন ছবির কোলাজ — কোলাজ ও প্রোফাইল
+frame-film — ফিল্ম স্ট্রিপ — কোলাজ ও প্রোফাইল
+frame-vote-green — নির্বাচনী পোস্টার — সবুজ — রাজনৈতিক
+frame-vote-red — নির্বাচনী পোস্টার — লাল — রাজনৈতিক
+frame-vote-blue — নির্বাচনী পোস্টার — নীল — রাজনৈতিক
+frame-greet — নেতার শুভেচ্ছা বার্তা — রাজনৈতিক
+frame-rally — জনসভার আমন্ত্রণ — রাজনৈতিক
+frame-congrats — নতুন কমিটিতে অভিনন্দন — রাজনৈতিক
+frame-leader — নেতা ও কর্মী — রাজনৈতিক
+frame-condole — শোক বার্তা — রাজনৈতিক
+frame-support — সমর্থন প্রোফাইল ফ্রেম — রাজনৈতিক
+frame-bday-blue — জন্মদিন — নীল — জন্মদিন
+frame-bday-gold — জন্মদিন — সোনালি — জন্মদিন
+frame-bday-pink — জন্মদিন — গোলাপি — জন্মদিন
+frame-anni-rose — বিবাহ বার্ষিকী — গোলাপ — বিবাহ বার্ষিকী
+frame-anni-ivory — বিবাহ বার্ষিকী — আইভরি — বিবাহ বার্ষিকী
+frame-anni-navy — বিবাহ বার্ষিকী — রাজকীয় — বিবাহ বার্ষিকী
+frame-anni-duo — বিবাহ বার্ষিকী — দুই ছবি — বিবাহ বার্ষিকী
+frame-heart-pink — গোলাপি হার্ট — ভালোবাসা
+frame-heart-black — কালো হার্ট — ভালোবাসা
+frame-heart-white — সাদা হার্ট — ভালোবাসা
+frame-heart-duo — দুই হৃদয় — ভালোবাসা
+frame-pola-dark — পোলারয়েড — কালো বোর্ড — পোলারয়েড
+frame-pola-blue — পোলারয়েড — আকাশি — পোলারয়েড
+frame-pola-pink — পোলারয়েড — গোলাপি — পোলারয়েড
+frame-pola-duo — দুটি পোলারয়েড — পোলারয়েড
+frame-gold-maroon — সোনালি — মেরুন — সোনালি ক্লাসিক
+frame-gold-emerald — সোনালি — পান্না — সোনালি ক্লাসিক
+frame-gold-black — সোনালি — কালো — সোনালি ক্লাসিক
+frame-flora-rose — ফুল — গোলাপ — ফুলের ফ্রেম
+frame-flora-sun — ফুল — সূর্যমুখী — ফুলের ফ্রেম
+frame-flora-lotus — ফুল — পদ্ম — ফুলের ফ্রেম
+frame-party-green — দলীয় পোস্টার — সবুজ — রাজনৈতিক
+frame-party-red — দলীয় পোস্টার — লাল — রাজনৈতিক
+frame-party-blue — দলীয় পোস্টার — নীল — রাজনৈতিক
+frame-three-leaders — তিন নেতার ব্যানার — রাজনৈতিক
+frame-founding — প্রতিষ্ঠাবার্ষিকী — রাজনৈতিক
+frame-tribute — শ্রদ্ধাঞ্জলি — রাজনৈতিক
+frame-member — দলীয় পরিচিতি কার্ড — রাজনৈতিক
+frame-winner — বিজয়ীকে অভিনন্দন — রাজনৈতিক
+frame-cover — ফেসবুক কভার — রাজনৈতিক
+court-navy — আদালত সংবাদ — সংবাদ
+breaking-red — ব্রেকিং নিউজ — সংবাদ
+quote-portrait — উক্তি কার্ড — উক্তি
+my-card — আমার কার্ড — সংবাদ
+full-photo — ফুল ফটো — সংবাদ
+white-frame — সাদা ফ্রেম — সংবাদ
+sports — খেলার খবর — খেলা
+obituary — শোক সংবাদ — বিশেষ
+greeting — শুভেচ্ছা কার্ড — বিশেষ
+versus — দুই পক্ষ — সংবাদ
+statement — বক্তব্য পাশাপাশি — উক্তি
+market — বাজার দর — তথ্য
+story — স্টোরি ব্রেকিং — সংবাদ
+notice — জরুরি বিজ্ঞপ্তি — তথ্য
+band-navy — নিচে শিরোনাম — নেভি — সংবাদ
+band-green — নিচে শিরোনাম — সবুজ — সংবাদ
+band-cream — নিচে শিরোনাম — ক্রিম — সংবাদ
+top-red — উপরে শিরোনাম — লাল — সংবাদ
+top-blue — উপরে শিরোনাম — নীল — সংবাদ
+top-dark — উপরে শিরোনাম — কালো — সংবাদ
+side-dark — পাশে শিরোনাম — কালো — সংবাদ
+side-teal — পাশে শিরোনাম — টিল — সংবাদ
+side-purple — পাশে শিরোনাম — বেগুনি — সংবাদ
+center-navy — মাঝের বক্স — নেভি — সংবাদ
+center-cream — মাঝের বক্স — ক্রিম — সংবাদ
+center-red — মাঝের বক্স — লাল — সংবাদ
+overlap-blue — ভাসমান বক্স — নীল — সংবাদ
+overlap-dark — ভাসমান বক্স — কালো — সংবাদ
+overlap-green — ভাসমান বক্স — সবুজ — সংবাদ
+round-purple — গোল ছবি — বেগুনি — বিশেষ
+round-teal — গোল ছবি — টিল — বিশেষ
+round-navy — গোল ছবি — নেভি — বিশেষ
+stacked-dark — দুই ছবি — কালো — সংবাদ
+stacked-red — দুই ছবি — লাল — সংবাদ
+stacked-blue — দুই ছবি — নীল — সংবাদ
+triple-navy — তিন ছবি — নেভি — সংবাদ
+triple-green — তিন ছবি — সবুজ — সংবাদ
+triple-cream — তিন ছবি — ক্রিম — সংবাদ
+ribbon-red — রিবন — লাল — সংবাদ
+ribbon-blue — রিবন — নীল — সংবাদ
+ribbon-dark — রিবন — কালো — সংবাদ
+quote-cream — ফ্রেম উক্তি — ক্রিম — উক্তি
+quote-navy — ফ্রেম উক্তি — নেভি — উক্তি
+quote-green — ফ্রেম উক্তি — সবুজ — উক্তি
+qphoto-dark — ছবিসহ উক্তি — কালো — উক্তি
+qphoto-teal — ছবিসহ উক্তি — টিল — উক্তি
+qphoto-purple — ছবিসহ উক্তি — বেগুনি — উক্তি
+stat-blue — বড় সংখ্যা — নীল — তথ্য
+stat-navy — বড় সংখ্যা — নেভি — তথ্য
+stat-red — বড় সংখ্যা — লাল — তথ্য
+story-purple — স্টোরি — বেগুনি — স্টোরি
+story-cream — স্টোরি — ক্রিম — স্টোরি
+story-green — স্টোরি — সবুজ — স্টোরি
+tall-teal — পোর্ট্রেট — টিল — সংবাদ
+tall-dark — পোর্ট্রেট — কালো — সংবাদ
+tall-red — পোর্ট্রেট — লাল — সংবাদ
