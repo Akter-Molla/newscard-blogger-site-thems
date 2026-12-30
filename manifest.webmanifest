@@ -1,0 +1,37 @@
+{
+ "name": "News Card Pro",
+ "short_name": "NewsCard",
+ "description": "বাংলা নিউজ ফটো কার্ড বানানোর অনলাইন টুল",
+ "lang": "bn",
+ "start_url": "https://newscardpro.blogspot.com/?source=pwa",
+ "scope": "https://newscardpro.blogspot.com/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#e11d48",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
