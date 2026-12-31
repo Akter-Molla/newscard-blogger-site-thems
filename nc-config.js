@@ -6,7 +6,7 @@ Object.assign(window.NC_CONFIG,{
   afterLimit:'watermark',
   price:'৳৯৯ / মাস',      // যেমন: '৳২০০ / মাস'
   whatsapp:'8801822922882',   // যেমন: '8801XXXXXXXXX'
-  contact:'aktericclgstore@gmail.com',   // কন্টাক্ট ফর্মের মেইল (FormSubmit)
+  contact:'akterpakizastore@gmail.com',   // কন্টাক্ট ফর্মের মেইল (FormSubmit)
   plans:{1:'৳৯৯',3:'৳১৯৯',6:'৳৩৯৯',12:'৳৭৯৯'},   // প্যাকেজের দাম, যেমন 3:'৳৫০০'
   payinfo:'নগদ: 01822922882\nবিকাশ: 01966986335\nরকেট: 019258934136'     // যেমন: 'বিকাশ/নগদ: 01XXXXXXXXX (Send Money)'
 });
