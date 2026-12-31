@@ -2786,7 +2786,7 @@ function newsBox(){
   [apply,clear].forEach(function(x){row2.appendChild(x)});
   var top=el('div',{'class':'newsrow'});top.appendChild(link);top.appendChild(go);
   [el('b',{text:'📰 খবরের লিংক দিয়ে কার্ড বানান'}),top,head,row,row2,msg,el('small',{text:'অন্যের খবরের ছবি ব্যবহারের আগে অনুমতি আছে কি না দেখে নিন।'})].forEach(function(x){newsEl.appendChild(x)});
-  var st=el('style',{text:'.newsbox{display:flex;flex-direction:column;gap:8px;border:2px solid #c1121f;border-radius:14px;padding:14px;margin:12px 0;box-sizing:border-box;width:100%}.newsbox .newsrow{display:flex;flex-wrap:wrap;gap:8px}.newsbox .newsrow input{flex:1 1 220px;min-width:0}.newsbox input[type=url],.newsbox textarea,.newsbox select{font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px;max-width:100%;box-sizing:border-box}.newsbox textarea{width:100%}.newsbox input[type=file]{max-width:100%}.newsbox .acts{margin:0;align-items:center}.newsbox p{margin:0}'});
+  var st=el('style',{text:'.newsbox{display:flex;flex-direction:column;gap:8px;border:2px solid #c1121f;border-radius:14px;padding:14px;margin:12px 0;box-sizing:border-box;width:100%}.newsbox .newsrow{display:flex;flex-wrap:wrap;gap:8px}.newsbox .newsrow input{flex:1 1 220px;min-width:0}.newsbox input[type=url],.newsbox textarea,.newsbox select{font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px;max-width:100%;box-sizing:border-box}.newsbox textarea{width:100%}.newsbox input[type=file]{max-width:100%;width:100%}.newsbox .acts label{max-width:100%;min-width:0}.newsbox .acts{margin:0;align-items:center}.newsbox p{margin:0}'});
   document.head.appendChild(st);
   newsEl.sync=function(){var n=newsData();if(n){head.value=n.title||'';mode.value=n.mode||'mine';credit.checked=!!n.credit}};
   newsEl.sync();
