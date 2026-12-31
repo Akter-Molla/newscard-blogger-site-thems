@@ -2981,6 +2981,8 @@ function mid(l){return{x:l.x+l.w/2,y:l.y+(l.h||l._h||l.size*1.35)/2}}
 function turn(p,l,dir){if(!l.rot)return p;var m=mid(l),a=dir*l.rot*Math.PI/180,x=p.x-m.x,y=p.y-m.y;return{x:m.x+x*Math.cos(a)-y*Math.sin(a),y:m.y+x*Math.sin(a)+y*Math.cos(a)}}
 function handle(){return 14*tpl.width/(cv.getBoundingClientRect().width||tpl.width)}
 function overLimit(){return !!CFG.limit&&!plan.premium&&used().length>=CFG.limit}
+function markedMax(){return CFG.freeMarked==null?10:Number(CFG.freeMarked)}
+function freeText(){var u=used().length;return u<CFG.limit?'ফ্রি বাকি: '+bn(CFG.limit-u):'জলছাপসহ বাকি: '+bn(Math.max(0,CFG.limit+markedMax()-u))}
 function marked(){return !!CFG.limit&&!plan.premium&&(overLimit()||isPrem(curItem))}
 function watermark(c,w,h){
   var text=CFG.watermark||'নিউজ কার্ড প্রো • যোগাযোগ 01822922882',s=Math.round(Math.min(w,h)/28),x,y,row=0;
@@ -3010,6 +3012,7 @@ function movable(l){return !l.locked&&l.type!=='rect'&&l.type!=='deco'}
 function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*tpl.width/r.width,y:(e.clientY-r.top)*tpl.height/r.height}}
 function down(e){
   var p=pos(e),h=handle(),cur=byId(sel);
+  if(tpl.custom&&stool==='draw'&&penMode==='pen'){penDot(p);return}
   if(tpl.custom&&stool==='draw'){
     var nl={id:'add'+Date.now(),added:true,type:'path',color:pen.color,width:pen.width};fitPath(nl,[[p.x,p.y]]);tpl.layers.push(nl);sel=null;
     drag={mode:'draw',l:nl,raw:[[p.x,p.y]]};cv.setPointerCapture(e.pointerId);draw();return;
@@ -3083,9 +3086,120 @@ function textField(l){
     actions(l)
   ]);
 }
+function replaceImage(l,d){
+  if(l.type==='logo'){setLogo(d);tpl.layers.forEach(function(x){if(x.type==='logo')setSrc(x,d)})}
+  else if(l.slot)slotImage(l.slot,d,function(x){setSrc(l,x)});
+  else setSrc(l,d);
+}
+function toolCss(){
+  if($('nc-tool-css'))return;
+  document.head.appendChild(el('style',{id:'nc-tool-css',text:'.nct{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(10,12,20,.75);display:flex;align-items:center;justify-content:center;padding:10px}.nct>div{background:#fff;color:#101828;border-radius:14px;padding:12px;max-width:640px;width:100%;max-height:100%;overflow:auto;text-align:center}.nct canvas{max-width:100%;touch-action:none;border-radius:6px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/18px 18px}.nct .acts{justify-content:center;margin-top:8px}.nct input[type=range]{width:200px;max-width:100%;vertical-align:middle}.nct p{font-size:14px;margin:6px 0}'}));
+}
+function toolBox(title){
+  toolCss();
+  var box=el('div'),wrap=el('div',{'class':'nct'},[box]);box.appendChild(el('h4',{text:title}));document.body.appendChild(wrap);
+  return{box:box,close:function(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap)}};
+}
+/* ছবিকে সর্বোচ্চ max পিক্সেলের ক্যানভাসে আনে */
+function toCanvas(im,max){
+  var k=Math.min(1,max/Math.max(im.width,im.height)),c=el('canvas',{width:Math.max(1,Math.round(im.width*k)),height:Math.max(1,Math.round(im.height*k))});
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c;
+}
+function withImage(l,fn){
+  if(!l.src){note('আগে ছবি যোগ করুন');return}
+  var t=tpl;loadImg(l.src).then(function(im){if(t!==tpl)return;if(!im){note('ছবিটি খোলা গেল না');return}fn(toCanvas(im,1400))});
+}
+function cropTool(l){
+  withImage(l,function(src){
+    var m=toolBox('✂️ ক্রপ: যে অংশ রাখবেন সেটি বেছে নিন'),c=el('canvas',{width:src.width,height:src.height}),x=c.getContext('2d');
+    var r={x:src.width*.08,y:src.height*.08,w:src.width*.84,h:src.height*.84},ratio=0,d=null;
+    c.style.maxHeight='55vh';
+    function paint(){
+      x.clearRect(0,0,c.width,c.height);x.drawImage(src,0,0);x.fillStyle='rgba(0,0,0,.55)';
+      x.fillRect(0,0,c.width,r.y);x.fillRect(0,r.y+r.h,c.width,c.height-r.y-r.h);x.fillRect(0,r.y,r.x,r.h);x.fillRect(r.x+r.w,r.y,c.width-r.x-r.w,r.h);
+      var u=c.width/(c.getBoundingClientRect().width||c.width);x.strokeStyle='#fff';x.lineWidth=2*u;x.strokeRect(r.x,r.y,r.w,r.h);x.fillStyle='#0a84ff';
+      [[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].forEach(function(q){x.fillRect(q[0]-8*u,q[1]-8*u,16*u,16*u)});
+    }
+    function at(e){var b=c.getBoundingClientRect();return{x:Math.max(0,Math.min(c.width,(e.clientX-b.left)*c.width/b.width)),y:Math.max(0,Math.min(c.height,(e.clientY-b.top)*c.height/b.height))}}
+    function fit(ax,ay,px,py){ /* স্থির কোনা (ax,ay) থেকে টানা বিন্দু পর্যন্ত */
+      var w=Math.abs(px-ax),h=Math.abs(py-ay),sx=px<ax?-1:1,sy=py<ay?-1:1;
+      if(ratio){if(w/(h||1)>ratio)w=h*ratio;else h=w/ratio}
+      r={x:sx<0?ax-w:ax,y:sy<0?ay-h:ay,w:w,h:h};
+    }
+    c.onpointerdown=function(e){
+      var p=at(e),u=c.width/c.getBoundingClientRect().width,near=26*u,corner=null;
+      [[r.x,r.y,r.x+r.w,r.y+r.h],[r.x+r.w,r.y,r.x,r.y+r.h],[r.x,r.y+r.h,r.x+r.w,r.y],[r.x+r.w,r.y+r.h,r.x,r.y]].forEach(function(q){if(!corner&&Math.abs(p.x-q[0])<near&&Math.abs(p.y-q[1])<near)corner=q});
+      d=corner?{ax:corner[2],ay:corner[3]}:p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h?{dx:p.x-r.x,dy:p.y-r.y}:{ax:p.x,ay:p.y};
+      c.setPointerCapture(e.pointerId);
+    };
+    c.onpointermove=function(e){
+      if(!d)return;var p=at(e);
+      if(d.dx!=null){r.x=Math.max(0,Math.min(c.width-r.w,p.x-d.dx));r.y=Math.max(0,Math.min(c.height-r.h,p.y-d.dy))}else fit(d.ax,d.ay,p.x,p.y);
+      paint();
+    };
+    c.onpointerup=c.onpointercancel=function(){d=null};
+    function preset(v){ratio=v;var w=c.width,h=c.height;if(v){if(w/h>v)w=h*v;else h=w/v}r={x:(c.width-w)/2,y:(c.height-h)/2,w:w,h:h};paint()}
+    m.box.appendChild(c);
+    m.box.appendChild(el('div',{'class':'acts'},[btn('যেমন খুশি',function(){ratio=0}),btn('১:১',function(){preset(1)}),btn('৪:৫',function(){preset(.8)}),btn('১৬:৯',function(){preset(16/9)}),btn('ফ্রেমের মাপে',function(){preset(l.w/l.h)})]));
+    m.box.appendChild(el('div',{'class':'acts'},[el('button',{type:'button','class':'btn primary',text:'ক্রপ করুন',onclick:function(){
+      if(r.w<8||r.h<8)return;var o=el('canvas',{width:Math.round(r.w),height:Math.round(r.h)});o.getContext('2d').drawImage(src,r.x,r.y,r.w,r.h,0,0,o.width,o.height);
+      m.close();replaceImage(l,o.toDataURL('image/png'));
+    }}),btn('বাতিল',m.close)]));
+    paint();
+  });
+}
+/* এক রঙের পটভূমি: চারপাশের কিনারা থেকে মিল থাকা রং মুছে দেয় */
+function eraseColor(src,tol){
+  var w=src.width,h=src.height,o=el('canvas',{width:w,height:h}),x=o.getContext('2d');x.drawImage(src,0,0);
+  var id=x.getImageData(0,0,w,h),a=id.data,edge=[],i;
+  for(i=0;i<w;i++){edge.push(i,(h-1)*w+i)}for(i=1;i<h-1;i++){edge.push(i*w,i*w+w-1)}
+  var bg=[0,1,2].map(function(k){var v=edge.map(function(p){return a[p*4+k]}).sort(function(m,n){return m-n});return v[v.length>>1]});
+  function near(p){var q=p*4,r=a[q]-bg[0],g=a[q+1]-bg[1],b=a[q+2]-bg[2];return a[q+3]<10||Math.sqrt(r*r+g*g+b*b)<=tol}
+  var seen=new Uint8Array(w*h),st=[];
+  function push(p){if(!seen[p]){seen[p]=1;if(near(p))st.push(p)}}
+  edge.forEach(push);
+  while(st.length){var p=st.pop(),px=p%w;a[p*4+3]=0;if(px>0)push(p-1);if(px<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}
+  x.putImageData(id,0,0);return o;
+}
+/* মানুষের ছবি: MediaPipe (ব্রাউজারেই চলে, ছবি কোথাও আপলোড হয় না) */
+var segmenter=null;
+function person(src){
+  var base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  if(!segmenter)segmenter=(CFG.segmenter?CFG.segmenter():import(base+'/vision_bundle.mjs').then(function(v){
+    return v.FilesetResolver.forVisionTasks(base+'/wasm').then(function(f){return v.ImageSegmenter.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false})});
+  })).catch(function(e){segmenter=null;throw e});
+  return segmenter.then(function(seg){
+    var res=seg.segment(src),mask=res.confidenceMasks[res.confidenceMasks.length-1],v=mask.getAsFloat32Array(),mw=mask.width,mh=mask.height;
+    var o=el('canvas',{width:src.width,height:src.height}),x=o.getContext('2d');x.drawImage(src,0,0);
+    var id=x.getImageData(0,0,o.width,o.height),a=id.data;
+    for(var y=0;y<o.height;y++)for(var i=0;i<o.width;i++){
+      var q=Math.floor(y*mh/o.height)*mw+Math.floor(i*mw/o.width),k=Math.max(0,Math.min(1,(v[q]-.3)/.4));
+      a[(y*o.width+i)*4+3]*=k;
+    }
+    x.putImageData(id,0,0);if(res.close)res.close();return o;
+  });
+}
+function bgTool(l){
+  withImage(l,function(src){
+    var m=toolBox('🪄 ব্যাকগ্রাউন্ড মুছুন'),view=el('canvas',{width:src.width,height:src.height}),msg=el('p',{role:'status',text:'ছবির ধরন বেছে নিন'}),out=null,tol=40;
+    view.style.maxHeight='50vh';
+    function show(c){var x=view.getContext('2d');x.clearRect(0,0,view.width,view.height);x.drawImage(c,0,0)}
+    function color_(){out=eraseColor(src,tol);show(out);msg.textContent='কম বা বেশি মুছতে স্লাইডার টানুন'}
+    var sl=el('input',{type:'range',min:5,max:140,value:tol,onchange:function(){tol=Number(this.value);color_()}});
+    m.box.appendChild(view);m.box.appendChild(msg);
+    m.box.appendChild(el('div',{'class':'acts'},[btn('👤 মানুষের ছবি (অটো)',function(){
+      msg.textContent='কাজ চলছে… প্রথমবার একটু সময় লাগে';
+      person(src).then(function(c){out=c;show(c);msg.textContent='হয়ে গেছে'}).catch(function(){msg.textContent='অটো টুলটি লোড হলো না। ইন্টারনেট দেখে আবার চেষ্টা করুন।'});
+    }),btn('🎨 এক রঙের পটভূমি / লোগো',color_)]));
+    var lab=el('p',{text:'মোছার মাত্রা '});lab.appendChild(sl);m.box.appendChild(lab);
+    m.box.appendChild(el('div',{'class':'acts'},[el('button',{type:'button','class':'btn primary',text:'বসান',onclick:function(){if(!out){msg.textContent='আগে উপরের একটি বোতাম চাপুন';return}m.close();replaceImage(l,out.toDataURL('image/png'))}}),btn('বাতিল',m.close)]));
+    show(src);
+  });
+}
 function imageField(l){
   var isLogo=l.type==='logo';
-  var kids=[filePick(function(d){if(isLogo){setLogo(d);tpl.layers.forEach(function(x){if(x.type==='logo')setSrc(x,d)})}else if(l.slot)slotImage(l.slot,d,function(x){setSrc(l,x)});else setSrc(l,d)})];
+  var tools=el('div',{'class':'acts'},[btn('✂️ ক্রপ',function(){cropTool(l)}),btn('🪄 ব্যাকগ্রাউন্ড মুছুন',function(){bgTool(l)})]);
+  var kids=[tools,filePick(function(d){if(isLogo){setLogo(d);tpl.layers.forEach(function(x){if(x.type==='logo')setSrc(x,d)})}else if(l.slot)slotImage(l.slot,d,function(x){setSrc(l,x)});else setSrc(l,d)})];
   if(!isLogo)kids.push(
     check('পুরো ছবি দেখাও (কাটবে না)',l.fit==='contain',function(v){l.fit=v?'contain':'cover';l.zoom=1;l.px=0;l.py=0;panel();draw();commit()}),
     range('জুম',.2,3,.01,l.zoom,function(v){l.zoom=v}),range('ডানে-বামে',-100,100,1,l.px,function(v){l.px=v}),range('উপরে-নিচে',-100,100,1,l.py,function(v){l.py=v}),
@@ -3175,7 +3289,7 @@ function tick(){
   var badge=$('badge'),left=$('left'),ms=plan.premium?Date.parse(plan.expires+'T23:59:59+06:00')-Date.now():0;
   if(plan.premium&&ms<=0){plan.premium=false;approved={};showPlan();account('আপনার প্রিমিয়ামের মেয়াদ শেষ হয়েছে।');return}
   left.hidden=!plan.premium;
-  if(!plan.premium){badge.textContent='ফ্রি বাকি: '+bn(Math.max(0,CFG.limit-used().length));return}
+  if(!plan.premium){badge.textContent=freeText();return}
   var s=Math.floor(ms/1000),d=Math.floor(s/86400),clock=bn(Math.floor(s%86400/3600),2)+':'+bn(Math.floor(s%3600/60),2)+':'+bn(s%60,2);
   badge.textContent='★ '+(d?bn(d)+' দিন বাকি':clock);
   left.textContent='সময় বাকি: '+(d?bn(d)+' দিন ':'')+clock;
@@ -3186,7 +3300,19 @@ function hash(email,code){
   return crypto.subtle.digest('SHA-256',data).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')});
 }
 // GitHub-এর premium.txt: প্রতি লাইনে "হ্যাশ মেয়াদ"
+function deviceId(){
+  var d=store('nc_device');
+  if(!d){d=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)),function(x){return('0'+x.toString(16)).slice(-2)}).join('');store('nc_device',d)}
+  return d;
+}
+function license(action,email,code){
+  return fetch(CFG.licenseUrl+'?action='+action+'&email='+encodeURIComponent(email)+'&pin='+encodeURIComponent(code)+'&device='+deviceId(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
 function lookup(email,code){
+  if(CFG.licenseUrl){
+    if(!email)return Promise.resolve({found:false,active:false});
+    return license('login',email,code).then(function(d){return{found:!!d.ok||d.reason==='expired'||d.reason==='device',expires:d.expires||'',active:!!d.ok,reason:d.reason}});
+  }
   if(!repoBase)return Promise.reject(new Error('repo'));
   return Promise.all([Promise.all([hash('',code),hash(email||'',code)]),fetch(repoBase+'premium.txt',{cache:'no-cache'}).then(function(r){if(r.status===404)return '';if(!r.ok)throw new Error(r.status);return r.text()})]).then(function(a){
     var found='';
@@ -3208,11 +3334,11 @@ function activate(){
   if(isMail&&!pin){account('আপনার ৪ সংখ্যার PIN লিখুন');$('pin').focus();return}
   account('যাচাই হচ্ছে...');
   lookup(mail,code).then(function(r){
-    if(!r.active){account(r.found?'মেয়াদ শেষ হয়ে গেছে।':'ইমেইল বা PIN মেলেনি। সদ্য চালু হলে ৫ মিনিট পরে চেষ্টা করুন।');return}
+    if(!r.active){account(r.reason==='device'?'এই অ্যাকাউন্ট আগে থেকেই ২টি ডিভাইসে চালু আছে। একটিতে লগআউট করে আবার চেষ্টা করুন।':r.reason==='locked'?'অনেকবার ভুল PIN দেওয়া হয়েছে। ৬ ঘণ্টা পরে চেষ্টা করুন।':r.found?'মেয়াদ শেষ হয়ে গেছে।':'ইমেইল বা PIN মেলেনি। সদ্য চালু হলে ৫ মিনিট পরে চেষ্টা করুন।');return}
     store('nc_email',mail);store('nc_code',code);expired=false;plan.premium=true;plan.expires=r.expires;showPlan();account('প্রিমিয়াম চালু হয়েছে।');
   }).catch(function(){account('যাচাই করা যায়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন।')});
 }
-function logout(){store('nc_email','');store('nc_code','');expired=false;plan.premium=false;approved={};showPlan();account('')}
+function logout(){if(CFG.licenseUrl&&store('nc_code'))license('logout',store('nc_email'),store('nc_code')).catch(function(){note('সার্ভারে লগআউট জানানো যায়নি, তাই ডিভাইসটি এখনো গোনা হতে পারে।')});store('nc_email','');store('nc_code','');expired=false;plan.premium=false;approved={};showPlan();account('')}
 function restorePlan(){
   showPlan();
   var mail=store('nc_email'),code=store('nc_code');
@@ -3222,8 +3348,8 @@ function gate(done){
   if(!CFG.limit||plan.premium)return done();
   if(isPrem(curItem)){openPlans('👑 এটি প্রিমিয়াম টেমপ্লেট। ডাউনলোড করতে প্রিমিয়াম নিন।');return}
   var u=used();
-  if(u.length>=CFG.limit&&CFG.afterLimit==='watermark')return done();
-  if(u.length>=CFG.limit){openPlans('আপনার ফ্রি '+CFG.limit.toLocaleString('bn-BD')+'টি ডাউনলোড শেষ হয়েছে। আনলিমিটেড ব্যবহারে প্রিমিয়াম নিন।');return}
+  var max=CFG.limit+(CFG.afterLimit==='watermark'?markedMax():0);
+  if(u.length>=max){openPlans('আপনার ফ্রি '+bn(max)+'টি ডাউনলোড শেষ হয়েছে। আনলিমিটেড ব্যবহারে প্রিমিয়াম নিন।');return}
   u.push(cardId()+'-'+Date.now().toString(36));store('nc_used',JSON.stringify(u));showPlan();
   done();
 }
@@ -3338,7 +3464,7 @@ function makeLine(){
   if(!pin)pin=pins[mail]||String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
   if(!/^\d{4}$/.test(pin)){$('a-msg').textContent='PIN ঠিক ৪ সংখ্যার হতে হবে';return}
   pins[mail]=pin;store('nc_pins',JSON.stringify(pins));$('a-pin').value=pin;
-  hash(mail,pin).then(function(h){$('a-line').value=h+' '+date;record(mail,pin,date,h+' '+date);sendCode(mail,date,pin)});
+  hash(mail,pin).then(function(h){var line=CFG.licenseUrl?[mail,pin,date].join('\t'):h+' '+date;$('a-line').value=line;record(mail,pin,date,line);sendCode(mail,date,pin)});
 }
 function download(){var t=$('format').value;output(t,function(b){gate(function(){saveFile(b,'newscard-'+Date.now()+(t==='image/png'?'.png':'.jpg'))})})}
 function share(){output('image/png',function(b){
@@ -3518,9 +3644,30 @@ function toolOf(l){return l.type==='text'?'text':l.type==='path'?'draw':l.type==
 function layerName(l){return l.type==='text'?'লেখা: '+String(l.text).slice(0,18):l.type==='vector'?vectorName(l.shape):l.type==='path'?'হাতে আঁকা দাগ':(l.label||'ছবি')}
 function drawPath(c,l){
   c.strokeStyle=l.color;c.lineWidth=l.width;c.lineCap=c.lineJoin='round';c.beginPath();
-  l.pts.forEach(function(q,i){c[i?'lineTo':'moveTo'](l.x+q[0]*l.w,l.y+q[1]*l.h)});
-  if(l.pts.length===1)c.lineTo(l.x+l.pts[0][0]*l.w+.1,l.y+l.pts[0][1]*l.h);
-  c.stroke();
+  var P=l.pts.map(function(q){return[l.x+q[0]*l.w,l.y+q[1]*l.h]}),n=P.length;
+  if(l.smooth&&n>2){ /* ফোঁটাগুলোর মধ্য দিয়ে মসৃণ বাঁক */
+    var at=function(i){return l.closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))]};
+    c.moveTo(P[0][0],P[0][1]);
+    for(var i=0;i<(l.closed?n:n-1);i++){var a=at(i-1),b=at(i),d=at(i+1),e=at(i+2);c.bezierCurveTo(b[0]+(d[0]-a[0])/6,b[1]+(d[1]-a[1])/6,d[0]-(e[0]-b[0])/6,d[1]-(e[1]-b[1])/6,d[0],d[1])}
+  }else{
+    P.forEach(function(q,i){c[i?'lineTo':'moveTo'](q[0],q[1])});
+    if(n===1)c.lineTo(P[0][0]+.1,P[0][1]);
+  }
+  if(l.closed)c.closePath();
+  if(l.filled&&n>2){c.fillStyle=l.fillColor||'#ffd166';c.fill()}
+  if(!l.noLine)c.stroke();
+}
+var penMode='brush',penPath=null;
+function penDot(p){
+  if(!penPath||tpl.layers.indexOf(penPath)<0){penPath={id:'add'+Date.now(),added:true,type:'path',pen:true,smooth:false,color:pen.color,width:pen.width,raw:[]};tpl.layers.push(penPath)}
+  penPath.raw=penPath.raw.concat([[p.x,p.y]]);fitPath(penPath,penPath.raw);sel=null;panel();draw();
+}
+function penEnd(close){
+  if(!penPath)return;var l=penPath;penPath=null;
+  if(tpl.layers.indexOf(l)<0)return;
+  if(l.raw.length<2){removeLayer(l);return}
+  delete l.raw;if(close){l.closed=true;l.filled=true;l.fillColor=l.fillColor||'#ffd166'}
+  sel=l.id;panel();draw();commit();
 }
 function fitPath(l,raw){
   var xs=raw.map(function(q){return q[0]}),ys=raw.map(function(q){return q[1]});
@@ -3535,8 +3682,9 @@ function alignBar(l){
     btn('🔒 লক',function(){l.locked=true;sel=null;stool='layers';panel();draw();commit()})]);
 }
 function pathField(l){
-  return field(l,'হাতে আঁকা দাগ',[color('রং',l.color,function(v){l.color=v}),range('মোটা',2,60,1,l.width,function(v){l.width=v}),
-    range('ঘোরান',-180,180,1,l.rot||0,function(v){l.rot=v}),range('স্বচ্ছতা',.1,1,.05,l.opacity==null?1:l.opacity,function(v){l.opacity=v}),actions(l)]);
+  var extra=l.pen?[check('মসৃণ বাঁক',l.smooth,function(v){l.smooth=v}),check('মুখ বন্ধ আকৃতি',l.closed,function(v){l.closed=v}),check('ভেতরে রং',l.filled,function(v){l.filled=v}),color('ভেতরের রং',l.fillColor||'#ffd166',function(v){l.fillColor=v;l.filled=true}),check('দাগ লুকান',l.noLine,function(v){l.noLine=v})]:[];
+  return field(l,l.pen?'পেন দিয়ে আঁকা':'হাতে আঁকা দাগ',extra.concat([color('রং',l.color,function(v){l.color=v}),range('মোটা',1,60,1,l.width,function(v){l.width=v}),
+    range('ঘোরান',-180,180,1,l.rot||0,function(v){l.rot=v}),range('স্বচ্ছতা',.1,1,.05,l.opacity==null?1:l.opacity,function(v){l.opacity=v}),actions(l)]));
 }
 function layersBox(){
   var rows=tpl.layers.slice().reverse().map(function(l){
@@ -3588,7 +3736,7 @@ function placeNews(n){
 }
 function studioPanel(p){
   p.appendChild(el('div',{'class':'toolbar'},TOOLS.map(function(t){
-    var b=el('button',{type:'button','class':'tool'+(stool===t[0]?' on':''),onclick:function(){stool=t[0];if(stool==='draw')sel=null;panel();draw()}},[el('i',{text:t[1]}),el('span',{text:t[2]})]);return b;
+    var b=el('button',{type:'button','class':'tool'+(stool===t[0]?' on':''),onclick:function(){penEnd();stool=t[0];if(stool==='draw')sel=null;panel();draw()}},[el('i',{text:t[1]}),el('span',{text:t[2]})]);return b;
   })));
   cv.style.cursor=stool==='draw'?'crosshair':'';
   if(stool==='text')p.appendChild(studioNews());
@@ -3597,7 +3745,9 @@ function studioPanel(p){
   if(stool==='shape')p.appendChild(vectorBox()[0]);
   if(stool==='icon')p.appendChild(vectorBox()[1]);
   if(stool==='sticker')extraFields(p);
-  if(stool==='draw')p.appendChild(el('div',{'class':'field'},[el('h4',{text:'ক্যানভাসে আঙুল বা মাউস টেনে আঁকুন'}),color('কলমের রং',pen.color,function(v){pen.color=v}),range('মোটা',2,60,1,pen.width,function(v){pen.width=v})]));
+  if(stool==='draw')p.appendChild(el('div',{'class':'acts'},[['brush','🖌️ তুলি'],['pen','✒️ পেন টুল']].map(function(o){var b=btn(o[1],function(){penEnd();penMode=o[0];panel();draw()});if(penMode===o[0])b.classList.add('on');return b})));
+  if(stool==='draw'&&penMode==='pen')p.appendChild(el('div',{'class':'acts'},[btn('✔ শেষ করুন',function(){penEnd()}),btn('⬠ বন্ধ করে রং দিন',function(){penEnd(true)}),btn('↶ শেষ ফোঁটা মুছুন',function(){if(!penPath)return;penPath.raw.pop();if(!penPath.raw.length){var l=penPath;penPath=null;removeLayer(l);return}fitPath(penPath,penPath.raw);draw()})]));
+  if(stool==='draw')p.appendChild(el('div',{'class':'field'},[el('h4',{text:penMode==='pen'?'ক্যানভাসে একটি একটি করে ফোঁটা দিন, তারপর “শেষ করুন”':'ক্যানভাসে আঙুল বা মাউস টেনে আঁকুন'}),color('কলমের রং',pen.color,function(v){pen.color=v}),range('মোটা',2,60,1,pen.width,function(v){pen.width=v})]));
   if(stool==='bg'){colorFields(p);customTools(p)}
   if(stool==='layers')p.appendChild(layersBox());
   tpl.layers.forEach(function(l){
