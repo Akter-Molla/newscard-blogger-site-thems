@@ -1,10 +1,12 @@
 /* সাইটের সেটিংস: দাম, নম্বর, ফ্রি সীমা। বদলে Commit করলেই হবে। */
 Object.assign(window.NC_CONFIG,{
   limit:3,       // ফ্রি কার্ডের সংখ্যা
+  freeMarked:10, // ফ্রি সীমার পরে জলছাপসহ আর কয়টি
+  licenseUrl:'', // ২ ডিভাইস সীমার জন্য Google Apps Script-এর /exec লিংক
   afterLimit:'watermark',
   price:'৳৯৯ / মাস',      // যেমন: '৳২০০ / মাস'
   whatsapp:'8801822922882',   // যেমন: '8801XXXXXXXXX'
-  contact:'aktermolla24@gmail.com',   // কন্টাক্ট ফর্মের মেইল (FormSubmit)
+  contact:'aktericclgstore@gmail.com',   // কন্টাক্ট ফর্মের মেইল (FormSubmit)
   plans:{1:'৳৯৯',3:'৳১৯৯',6:'৳৩৯৯',12:'৳৭৯৯'},   // প্যাকেজের দাম, যেমন 3:'৳৫০০'
   payinfo:'নগদ: 01822922882\nবিকাশ: 01966986335\nরকেট: 019258934136'     // যেমন: 'বিকাশ/নগদ: 01XXXXXXXXX (Send Money)'
 });
