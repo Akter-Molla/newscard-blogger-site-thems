@@ -3545,11 +3545,48 @@ function layersBox(){
   return el('div',{'class':'field'},[el('h4',{text:'লেয়ার (উপরেরটি সামনে)'})].concat(rows.length?rows:[el('p',{'class':'hint',text:'এখনো কিছু যোগ করা হয়নি'})]));
 }
 function addText(text,size,weight){addLayer({type:'text',label:'লেখা',text:text,x:Math.round(tpl.width*.1),y:Math.round(tpl.height*.4),w:Math.round(tpl.width*.8),size:size,color:'#111827',weight:weight,font:'Hind Siliguri'})}
+/* ডিজাইন স্টুডিওতে লিংক থেকে শিরোনাম */
+var sn={link:'',msg:'',photo:false,logo:'none',busy:false};
+function studioNews(){
+  function say(t){sn.msg=t;if(tpl&&tpl.custom&&stool==='text')panel()}
+  function chk(){var c=el('input',{type:'checkbox',onchange:function(){sn.photo=c.checked}});c.checked=sn.photo;var l=el('label');l.appendChild(c);l.appendChild(document.createTextNode(' খবরের ছবিও আনো'));return l}
+  var inp=el('input',{type:'url',placeholder:'খবরের লিংক পেস্ট করুন',oninput:function(){sn.link=this.value}});inp.value=sn.link;
+  var sel2=el('select',{onchange:function(){sn.logo=this.value}},[['none','লোগো ছাড়া'],['mine','আমার লোগো'],['news','খবরের সাইটের লোগো']].map(function(o){return el('option',{value:o[0],text:o[1]})}));sel2.value=sn.logo;
+  var go=el('button',{type:'button','class':'btn primary small',text:sn.busy?'আনা হচ্ছে…':'শিরোনাম আনুন',onclick:function(){
+    var u=sn.link.trim(),target=tpl;
+    if(!/^https?:\/\/\S+\.\S+/i.test(u)){say('সঠিক লিংক দিন');return}
+    sn.busy=true;say('খবর আনা হচ্ছে…');
+    newsFetch(u).then(function(n){
+      sn.busy=false;
+      if(!tpl||!tpl.custom||tpl.width!==target.width||tpl.height!==target.height){sn.msg='';return}
+      var miss=placeNews(n);say('✅ বসানো হয়েছে। টেনে সরাতে বা লেখা বদলাতে পারবেন।'+miss);
+    }).catch(function(e){sn.busy=false;say(e instanceof TypeError?'সংযোগ হলো না। “+ বড় শিরোনাম” দিয়ে নিজে লিখুন।':(e.message||'').replace('নিচের ঘরে লিখে বসান','“+ বড় শিরোনাম” দিয়ে লিখুন'))});
+  }});
+  if(sn.busy)go.disabled=true;
+  return el('div',{'class':'field'},[el('h4',{text:'📰 লিংক থেকে শিরোনাম'}),inp,el('div',{'class':'acts'},[go,sel2,chk()]),el('p',{role:'status',text:sn.msg})]);
+}
+function placeNews(n){
+  var W=tpl.width,H=tpl.height,m=Math.min(W,H),miss='';
+  function find(k){return tpl.layers.filter(function(l){return l.news===k})[0]}
+  function put(k,o,back){var l=find(k);if(l){l.src=o.src;return l}o.news=k;o.added=true;o.id='news-'+k+'-'+Date.now();if(back)tpl.layers.unshift(o);else tpl.layers.push(o);return o}
+  var photo=sn.photo&&n.image;
+  if(sn.photo&&!n.image)miss+=' (ছবি পাওয়া যায়নি)';
+  if(photo)put('photo',{type:'image',label:'খবরের ছবি',src:n.image,x:0,y:0,w:W,h:Math.round(H*.6),zoom:1,px:0,py:0},true);
+  var t=find('head');
+  if(t)t.text=n.title;
+  else{t={type:'text',news:'head',added:true,id:'news-head-'+Date.now(),label:'শিরোনাম',text:n.title,x:Math.round(W*.07),y:Math.round(H*(photo?.64:.3)),w:Math.round(W*.86),h:Math.round(H*(photo?.3:.4)),size:Math.round(m*.065),color:'#111827',weight:700,font:'Hind Siliguri'};tpl.layers.push(t)}
+  var src=sn.logo==='mine'?logo():sn.logo==='news'?n.logo:'';
+  if(sn.logo!=='none'&&!src)miss+=sn.logo==='mine'?' (আগে “নাম ও লোগো” থেকে লোগো দিন)':' (ওই সাইটের লোগো পাওয়া যায়নি)';
+  if(src){var d=Math.round(m*.14);put('logo',{type:'image',label:'লোগো',src:src,fit:'contain',x:W-d-30,y:30,w:d,h:d,zoom:1,px:0,py:0})}
+  sel=t.id;var cur=tpl;assets(cur).then(function(){if(tpl===cur){panel();draw();commit()}});
+  return miss;
+}
 function studioPanel(p){
   p.appendChild(el('div',{'class':'toolbar'},TOOLS.map(function(t){
     var b=el('button',{type:'button','class':'tool'+(stool===t[0]?' on':''),onclick:function(){stool=t[0];if(stool==='draw')sel=null;panel();draw()}},[el('i',{text:t[1]}),el('span',{text:t[2]})]);return b;
   })));
   cv.style.cursor=stool==='draw'?'crosshair':'';
+  if(stool==='text')p.appendChild(studioNews());
   if(stool==='text')p.appendChild(el('div',{'class':'acts'},[btn('+ বড় শিরোনাম',function(){addText('বড় শিরোনাম',90,700)}),btn('+ উপশিরোনাম',function(){addText('উপশিরোনাম',56,700)}),btn('+ সাধারণ লেখা',function(){addText('এখানে লিখুন',38,500)})]));
   if(stool==='image')p.appendChild(el('div',{'class':'field'},[el('h4',{text:'+ ছবি যোগ করুন'}),filePick(function(d){addLayer({type:'image',label:'ছবি',src:d,fit:'contain',x:Math.round(tpl.width*.2),y:Math.round(tpl.height*.2),w:Math.round(tpl.width*.6),h:Math.round(tpl.width*.6),zoom:1,px:0,py:0})})]));
   if(stool==='shape')p.appendChild(vectorBox()[0]);
