@@ -2849,7 +2849,10 @@ function drawImageLayer(c,l){
   if(l.circle){c.beginPath();c.ellipse(l.x+l.w/2,l.y+l.h/2,l.w/2,l.h/2,0,0,Math.PI*2);c.clip()}else if(l.shape==='heart'){heart(c,l);c.clip()}else{rrect(c,l.x,l.y,l.w,l.h,l.radius);c.clip()}
   if(im){
     var contain=l.fit==='contain'||l.type==='logo';
-    var s=(contain?Math.min:Math.max)(l.w/im.width,l.h/im.height)*(l.zoom||1),w=im.width*s,h=im.height*s;
+    var fit=(contain?Math.min:Math.max)(l.w/im.width,l.h/im.height);
+    /* গোল ফ্রেমে পুরো ছবি দেখাতে কোনাগুলোও বৃত্তের ভেতরে রাখতে হয় */
+    if(l.type==='image'&&l.fit==='contain'&&(l.circle||(l.radius&&l.radius>=Math.min(l.w,l.h)/2-2)))fit=Math.min(l.w,l.h)/Math.sqrt(im.width*im.width+im.height*im.height);
+    var s=fit*(l.zoom||1),w=im.width*s,h=im.height*s;
     var x=l.x+(l.w-w)/2+(l.px||0)/100*Math.abs(w-l.w)/2,y=l.y+(l.h-h)/2+(l.py||0)/100*Math.abs(h-l.h)/2;
     if('filter' in c)c.filter='brightness('+(l.bright||100)+'%) contrast('+(l.contrast||100)+'%) grayscale('+(l.gray||0)+'%)';
     if(l.flip){c.translate(2*x+w,0);c.scale(-1,1)}
@@ -3084,11 +3087,13 @@ function imageField(l){
   var isLogo=l.type==='logo';
   var kids=[filePick(function(d){if(isLogo){setLogo(d);tpl.layers.forEach(function(x){if(x.type==='logo')setSrc(x,d)})}else if(l.slot)slotImage(l.slot,d,function(x){setSrc(l,x)});else setSrc(l,d)})];
   if(!isLogo)kids.push(
-    range('জুম',1,3,.01,l.zoom,function(v){l.zoom=v}),range('ডানে-বামে',-100,100,1,l.px,function(v){l.px=v}),range('উপরে-নিচে',-100,100,1,l.py,function(v){l.py=v}),
+    check('পুরো ছবি দেখাও (কাটবে না)',l.fit==='contain',function(v){l.fit=v?'contain':'cover';l.zoom=1;l.px=0;l.py=0;panel();draw();commit()}),
+    range('জুম',.2,3,.01,l.zoom,function(v){l.zoom=v}),range('ডানে-বামে',-100,100,1,l.px,function(v){l.px=v}),range('উপরে-নিচে',-100,100,1,l.py,function(v){l.py=v}),
     range('উজ্জ্বলতা',50,150,1,l.bright||100,function(v){l.bright=v}),range('কনট্রাস্ট',50,150,1,l.contrast||100,function(v){l.contrast=v}),
     range('সাদাকালো',0,100,1,l.gray||0,function(v){l.gray=v}),check('উল্টান',l.flip,function(v){l.flip=v}),
     range('কোনা গোল',0,200,1,l.radius||0,function(v){l.radius=v}));
   else kids.push(btn('সেভ করা লোগো মুছুন',function(){try{localStorage.removeItem('nc_logo')}catch(e){}tpl.layers.forEach(function(x){if(x.type==='logo')x.src=''});draw();commit()}));
+  if(isLogo)kids.push(range('ছোট-বড়',.2,2,.01,l.zoom||1,function(v){tpl.layers.forEach(function(x){if(x.type==='logo')x.zoom=v})}));
   if(isLogo)kids.push(select('স্টাইল',LOGO_STYLES,l.style||'',function(v){tpl.layers.forEach(function(x){if(x.type==='logo')x.style=v});panel();draw();commit()}));
   if(isLogo&&l.style==='ring')kids.push(color('বর্ডারের রং',l.styleColor||'#e11d48',function(v){l.styleColor=v}));
   kids.push(range('ঘোরান',-180,180,1,l.rot||0,function(v){l.rot=v}),range('স্বচ্ছতা',.1,1,.05,l.opacity==null?1:l.opacity,function(v){l.opacity=v}),actions(l));
