@@ -3390,6 +3390,10 @@ function home(){
   if(cats.length>1)[''].concat(cats).forEach(function(c){bar.appendChild(el('button',{type:'button','class':'btn small','data-c':c,text:c||'সব',onclick:function(){cat=c;show()}}))});
   $('search').oninput=show;show();
   $('search').parentNode.insertBefore(newsBox(),$('search'));
+  [['featured',['frame-newyear','frame-victory-day','frame-party-green','frame-birthday']],['popular',['frame-pol-news-red','frame-statement','frame-vote-symbol','frame-demand']]].forEach(function(r){
+    var box=$(r[0]);if(!box)return;box.textContent='';
+    r[1].forEach(function(id){var it=list.filter(function(i){return i.id===id})[0];if(it)box.appendChild(tile(it))});
+  });
   var fr=list.filter(function(i){return i.category===FRAME_CAT}),groups=[],fb=$('fcats');fb.textContent='';
   fr.forEach(function(i){var g=i.group||(i.data&&i.data.group)||'অন্যান্য';i.group=g;if(groups.indexOf(g)<0)groups.push(g)});
   groups.sort(function(a,b){return rank(a)-rank(b)});
