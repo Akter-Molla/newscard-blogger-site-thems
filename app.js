@@ -3355,9 +3355,20 @@ function gate(done){
 }
 function openPlans(msg){$('modal').hidden=false;account(msg||'')}
 var lastPin=null;
+/* মেইল পাঠানো: web3key থাকলে Web3Forms, না থাকলে FormSubmit */
+function sendMail(data){
+  if(!CFG.web3key)return fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json()});
+  var f=new FormData();f.append('access_key',CFG.web3key);
+  Object.keys(data).forEach(function(k){if(k==='_subject')f.append('subject',data[k]);else if(k==='_honey'){if(data[k])f.append('botcheck','1')}else if(k.charAt(0)!=='_')f.append(k,data[k])});
+  return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{Accept:'application/json'},body:f}).then(function(r){return r.json()});
+}
 function sendPin(r,button){
   var msg=$('a-msg');if(!r||!CFG.contact){msg.textContent='আগে অ্যাক্টিভেশন তৈরি করুন';return}
   var link=location.origin+location.pathname+'#/activate/'+encodeURIComponent(r.mail)+'/'+r.pin;
+  if(CFG.web3key){ /* Web3Forms-এর ফ্রি প্ল্যানে গ্রাহককে কপি পাঠানো যায় না, তাই ইমেইল অ্যাপ */
+    location.href='mailto:'+r.mail+'?subject='+encodeURIComponent('আপনার প্রিমিয়াম PIN')+'&body='+encodeURIComponent('PIN: '+r.pin+'\nমেয়াদ: '+r.date+' পর্যন্ত\nচালু করার লিংক: '+link);
+    msg.textContent='ইমেইল অ্যাপে বার্তা তৈরি হয়েছে, Send চাপুন।';return;
+  }
   button.disabled=true;msg.textContent=r.mail+' ঠিকানায় PIN যাচ্ছে...';
   fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
     _subject:'আপনার প্রিমিয়াম PIN',_cc:r.mail,_template:'table','ইমেইল':r.mail,'PIN':r.pin,'মেয়াদ':r.date+' পর্যন্ত','চালু করার লিংক':link,'নিয়ম':'লিংকে চাপুন, অথবা সাইটের প্রিমিয়াম বাটনে ইমেইল ও PIN দিন।'})})
@@ -3582,13 +3593,17 @@ function orderSetup(){
     var f=this,btn_=f.querySelector('button[type=submit]'),msg=$('omsg'),v={};
     Array.prototype.forEach.call(f.elements,function(x){if(x.name)v[x.name]=x.value.trim()});
     btn_.disabled=true;msg.textContent='পাঠানো হচ্ছে...';
-    fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+    sendMail({
       _subject:'প্রিমিয়াম অর্ডার: '+names[months]+' — '+v.email,_template:'table',_honey:v._honey,
-      'প্যাকেজ':names[months]+(plans[months]?' ('+cut(plans[months],couponPercent(v.coupon))+')':''),'কুপন':couponPercent(v.coupon)?clean(v.coupon)+' ('+couponPercent(v.coupon)+'%)':'নেই',name:v.name,email:v.email,'পেমেন্ট মাধ্যম':v.method,'যে নম্বর থেকে পাঠিয়েছেন':v.sender,'ট্রানজেকশন আইডি':v.trxid,'টাকার পরিমাণ':v.amount,'পেমেন্টের সময়':v.time.replace('T',' ')})})
-    .then(function(r){return r.json()}).then(function(d){
+      'প্যাকেজ':names[months]+(plans[months]?' ('+cut(plans[months],couponPercent(v.coupon))+')':''),'কুপন':couponPercent(v.coupon)?clean(v.coupon)+' ('+couponPercent(v.coupon)+'%)':'নেই',name:v.name,email:v.email,'পেমেন্ট মাধ্যম':v.method,'যে নম্বর থেকে পাঠিয়েছেন':v.sender,'ট্রানজেকশন আইডি':v.trxid,'টাকার পরিমাণ':v.amount,'পেমেন্টের সময়':v.time.replace('T',' ')})
+    .then(function(d){
       if(String(d.success)!=='true')throw new Error(d.message);
       f.reset();pick(1);renderPlans();msg.textContent='ধন্যবাদ! পেমেন্ট যাচাই করে আপনার ইমেইলে PIN পাঠানো হবে।';
-    }).catch(function(e){msg.textContent='পাঠানো যায়নি। অনুগ্রহ করে তথ্যগুলো WhatsApp-এ দিন।'+(e&&e.message?' (সার্ভারের বার্তা: '+e.message+')':'')})
+    }).catch(function(err){
+      msg.textContent='ফর্ম থেকে পাঠানো গেল না'+(err&&err.message?' (সার্ভারের বার্তা: '+err.message+')':'')+'। নিচের বোতামে চেপে একই তথ্য WhatsApp-এ পাঠান। ';
+      var text='প্রিমিয়াম অর্ডার\nপ্যাকেজ: '+names[months]+'\nনাম: '+v.name+'\nইমেইল: '+v.email+'\nমাধ্যম: '+v.method+'\nযে নম্বর থেকে: '+v.sender+'\nট্রানজেকশন আইডি: '+v.trxid+'\nটাকা: '+v.amount+'\nসময়: '+v.time+(v.coupon?'\nকুপন: '+v.coupon:'');
+      msg.appendChild(el('a',{'class':'btn primary',href:'https://wa.me/'+(CFG.whatsapp||'8801822922882')+'?text='+encodeURIComponent(text),target:'_blank',rel:'noopener',text:'WhatsApp-এ পাঠান'}));
+    })
     .then(function(){btn_.disabled=false});
   };
 }
