@@ -3365,10 +3365,26 @@ function gate(done){
   u.push(cardId()+'-'+Date.now().toString(36));store('nc_used',JSON.stringify(u));showPlan();
   done();
 }
+window.ncSendMail=sendMail;   // চ্যাটবটও একই পথে মেইল পাঠায়
 function openPlans(msg){$('modal').hidden=false;account(msg||'')}
 var lastPin=null;
 /* মেইল পাঠানো: web3key থাকলে Web3Forms, না থাকলে FormSubmit */
 function sendMail(data){
+  // EmailJS: nc-config.js-এ formTemplate থাকলে সব ফর্মের মেইল EmailJS দিয়ে আপনার কাছে আসে
+  var ej=CFG.emailjs||{};
+  if(ej.service&&ej.formTemplate&&ej.publicKey){
+    if(data._honey)return Promise.resolve({success:'true'});
+    var name='',email='',lines=[];
+    Object.keys(data).forEach(function(k){
+      if(k.charAt(0)==='_')return;
+      if(k==='name')name=data[k];if(k==='email')email=data[k];
+      lines.push(k+': '+data[k]);
+    });
+    return fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      service_id:ej.service,template_id:ej.formTemplate,user_id:ej.publicKey,
+      template_params:{subject:data._subject||'News Card Pro',name:name,email:email,message:lines.join('\n')}})})
+    .then(function(r){return r.text().then(function(t){return r.ok?{success:'true'}:{success:'false',message:t}})});
+  }
   if(!CFG.web3key)return fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json()});
   var f=new FormData();f.append('access_key',CFG.web3key);
   Object.keys(data).forEach(function(k){if(k==='_subject')f.append('subject',data[k]);else if(k==='_honey'){if(data[k])f.append('botcheck','1')}else if(k.charAt(0)!=='_')f.append(k,data[k])});
