@@ -3574,6 +3574,21 @@ function upcoming(){
   var quick=document.querySelector('.quick');
   if(quick&&!quick.querySelector('[data-go="days-sec"]'))quick.insertBefore(el('button',{type:'button','data-go':'days-sec',text:'আসন্ন দিবস'}),quick.firstElementChild);
 }
+/* ---------- নতুন ডিজাইন ---------- */
+// nc-config.js-এর fresh:{'টেমপ্লেট-id':'যোগ করার তারিখ'} থেকে আসে, ১৪ দিন পর নিজে সরে যায়
+function freshDesigns(){
+  var old=$('fresh-sec');if(old)old.remove();
+  var f=CFG.fresh||{},now=Date.now();
+  var items=Object.keys(f).filter(function(id){var age=now-Date.parse(f[id]+'T00:00:00+06:00');return age>=0&&age<14*864e5})
+    .sort(function(a,b){return f[b].localeCompare(f[a])})
+    .map(function(id){return list.filter(function(i){return i.id===id})[0]}).filter(Boolean).slice(0,8);
+  var before=$('popular-sec');if(!items.length||!before)return;
+  if(!$('fresh-css'))document.head.appendChild(el('style',{id:'fresh-css',text:'#fresh-sec{scroll-margin-top:90px}#fresh-sec .card:after{content:"নতুন";position:absolute;top:8px;right:8px;background:#059669;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}'}));
+  var grid=el('div',{'class':'grid featured'},items.map(function(i){return tile(i)}));
+  before.parentNode.insertBefore(el('section',{id:'fresh-sec'},[el('h2',{'class':'sec',text:'নতুন ডিজাইন'}),grid]),before);
+  var quick=document.querySelector('.quick');
+  if(quick&&!quick.querySelector('[data-go="fresh-sec"]'))quick.insertBefore(el('button',{type:'button','data-go':'fresh-sec',text:'নতুন ডিজাইন'}),quick.firstElementChild);
+}
 function home(){
   var news=list.filter(function(i){return i.category!==FRAME_CAT});
   $('total').textContent=news.length.toLocaleString('bn-BD');
@@ -3593,7 +3608,7 @@ function home(){
     var box=$(r[0]);if(!box)return;box.textContent='';
     r[1].forEach(function(id){var it=list.filter(function(i){return i.id===id})[0];if(it)box.appendChild(tile(it))});
   });
-  upcoming();
+  upcoming();freshDesigns();
   var fr=list.filter(function(i){return i.category===FRAME_CAT}),groups=[],fb=$('fcats');fb.textContent='';
   fr.forEach(function(i){var g=i.group||(i.data&&i.data.group)||'অন্যান্য';i.group=g;if(groups.indexOf(g)<0)groups.push(g)});
   groups.sort(function(a,b){return rank(a)-rank(b)});
