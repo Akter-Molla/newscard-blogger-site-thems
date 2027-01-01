@@ -6,7 +6,7 @@ Object.assign(window.NC_CONFIG,{
   // স্বচ্ছ PNG ফ্রেম থাকলে যোগ করুন: frame:'org/shibir.png' (1080×1350)
   // লোগো আগে থেকে বসাতে: logo:'org/shibir-logo.png'
   orgs:[
-    {id:'shibir',name:'বাংলাদেশ ইসলামী ছাত্রশিবির',event:'সদস্য সম্মেলন ২০২৭',colors:['#0b6b47','#033222','#ffd166']}
+    {id:'shibir',name:'বাংলাদেশ ইসলামী ছাত্রশিবির',event:'সদস্য সম্মেলন ২০২৭',logo:'org/shibir-logo.png',colors:['#0b6b47','#033222','#ffd166']}
   ],
   limit:3,       // ফ্রি কার্ডের সংখ্যা
   freeMarked:10, // ফ্রি সীমার পরে জলছাপসহ আর কয়টি
