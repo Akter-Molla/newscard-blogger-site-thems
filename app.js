@@ -2336,7 +2336,7 @@ function bnDate(){return new Date().toLocaleDateString('bn-BD',{day:'numeric',mo
 function brand(){try{return JSON.parse(store('nc_brand'))||{}}catch(e){return {}}}
 /* ---------- photo frames ---------- */
 var FRAME_CAT='ফটো ফ্রেম',fgroup='';
-var FRAME_ORDER=['রাজনৈতিক','জন্মদিন','বিবাহ বার্ষিকী','ভালোবাসা','পোলারয়েড','সোনালি ক্লাসিক','ফুলের ফ্রেম','দিবস ও উৎসব','কোলাজ ও প্রোফাইল'];
+var FRAME_ORDER=['সংগঠন','রাজনৈতিক','জন্মদিন','বিবাহ বার্ষিকী','ভালোবাসা','পোলারয়েড','সোনালি ক্লাসিক','ফুলের ফ্রেম','দিবস ও উৎসব','কোলাজ ও প্রোফাইল'];
 function frames(){
   function R(x,y,w,h,fill,o){var l={type:'rect',x:x,y:y,w:w,h:h,fill:fill,locked:true,fixed:true};for(var k in o||{})l[k]=o[k];return l}
   function B(x,y,w,h,width,color,o){var l=R(x,y,w,h,color,o);l.border={width:width,color:color};delete l.fixed;return l}
@@ -2386,6 +2386,18 @@ function frames(){
   var out=[];
   function add(group,f){f.group=group;out.push(f)}
   var H=1350;
+  /* সংগঠনের ফ্রেম: nc-config.js-এর orgs থেকে। frame দিলে সেই স্বচ্ছ PNG ছবির উপরে বসে */
+  (CFG.orgs||[]).forEach(function(o){
+    var c=o.colors||['#0b6b47','#033222','#ffd166'],layers;
+    if(o.frame)layers=[me(0,0,S,H),{type:'image',src:o.frame,x:0,y:0,w:S,h:H,zoom:1,px:0,py:0,locked:true,fixed:true}];
+    else layers=[BG(S,H,90,c[0],c[1]),R(0,0,S,18,c[2]),
+      P(470,45,140,140,{slot:'org-'+o.id,label:'সংগঠনের লোগো',fit:'contain',src:o.logo||''}),
+      T(o.name,205,58,'#ffffff',{label:'সংগঠন',h:80}),T(o.event,295,88,c[2],{label:'অনুষ্ঠান',h:120}),
+      R(233,443,614,614,c[2],{radius:307}),me(245,455,590,590,{circle:true}),
+      nm(1085,66,'#ffffff'),T('পদবি ও শাখা',1175,38,c[2],{label:'পদবি',slot:'mypost'}),
+      R(0,1260,S,90,c[2]),T('তারিখ ও স্থান লিখুন',1280,36,c[1],{label:'তারিখ ও স্থান',h:60})];
+    var f=F('org-'+o.id,o.name+' — '+o.event,S,H,c[1],layers);f.org=true;add('সংগঠন',f);
+  });
   /* রাজনৈতিক: কোনো দলের নাম বা প্রতীক নেই, ব্যবহারকারী নিজে দেবেন */
   [['green','সবুজ','#06603f','#022b1c','#e11d2e'],['red','লাল','#a50f1d','#4a050b','#0b6b47'],['blue','নীল','#12408c','#071b3d','#e8a317']].forEach(function(c){
     add('রাজনৈতিক',F('vote-'+c[0],'নির্বাচনী পোস্টার — '+c[1],S,H,c[3],[BG(S,H,90,c[2],c[3]),R(0,0,S,170,c[4],{label:'ফিতার রং',fixed:false}),
@@ -3625,7 +3637,21 @@ function home(){
 }
 function addFrames(){var have=list.map(function(i){return i.id});list=list.concat(frames().filter(function(t){return have.indexOf(t.id)<0}).map(function(t){return{id:t.id,name:t.name,category:FRAME_CAT,group:t.group,data:t}}))}
 function load(item){return item.data?Promise.resolve(item.data):getJSON(url(item.file))}
+function orgBar(item){
+  var old=$('orgbar');if(old)old.remove();
+  if(!(item.data&&item.data.org))return;
+  var link=location.origin+location.pathname+'#/editor/'+item.id,bar=$('editor').querySelector('.bar');
+  var copy=el('button',{type:'button','class':'btn small',text:'লিংক কপি',onclick:function(){
+    var b=this;if(!navigator.clipboard){b.textContent='কপি করা গেল না';return}
+    navigator.clipboard.writeText(link).then(function(){b.textContent='কপি হয়েছে ✓'},function(){b.textContent='কপি করা গেল না'});
+  }});
+  bar.parentNode.insertBefore(el('div',{'class':'msg',id:'orgbar'},[
+    el('p',{text:'আপনার ছবি ও নাম দিন, তারপর ডাউনলোড করুন। সদস্যদের এই ফ্রেমের লিংক পাঠান:'}),
+    el('div',{'class':'acts'},[copy,el('a',{'class':'btn small',target:'_blank',rel:'noopener',href:'https://wa.me/?text='+encodeURIComponent(item.name+' ফ্রেমে ছবি বসান: '+link),text:'WhatsApp'})])
+  ]),bar.nextSibling);
+}
 function open(item){
+  orgBar(item);
   $('home').hidden=true;$('editor').hidden=false;$('title').textContent=item.name;tpl=null;sel=null;tab=item.category===FRAME_CAT?'image':'text';curItem=item;$('size').value='';$('bulk-msg').textContent='';$('bulk-text').value='';bulkCount();
   $('fields').textContent='';ctx.clearRect(0,0,cv.width,cv.height);
   if(item.data&&item.data.custom){if(newsEl&&newsEl.parentNode)newsEl.parentNode.removeChild(newsEl)}else $('fields').parentNode.insertBefore(newsBox(),$('fields'));
