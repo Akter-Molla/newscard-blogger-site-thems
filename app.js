@@ -3377,7 +3377,20 @@ function sendMail(data){
 function sendPin(r,button){
   var msg=$('a-msg');if(!r||!CFG.contact){msg.textContent='আগে অ্যাক্টিভেশন তৈরি করুন';return}
   var link=location.origin+location.pathname+'#/activate/'+encodeURIComponent(r.mail)+'/'+r.pin;
-  // PIN সবসময় FormSubmit দিয়ে যায়, কারণ এতে গ্রাহককে CC দেওয়া যায়
+  // অ্যাডমিন লিংক #/admin/SERVICE_ID/TEMPLATE_ID/PUBLIC_KEY হলে EmailJS দিয়ে যায় (আইডি কোডে রাখা হয় না)
+  var ej=location.hash.match(/^#\/admin\/(service_[^\/]+)\/(template_[^\/]+)\/([^\/]+)/);
+  if(ej){
+    button.disabled=true;msg.textContent=r.mail+' ঠিকানায় PIN যাচ্ছে...';
+    fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      service_id:ej[1],template_id:ej[2],user_id:ej[3],
+      template_params:{to_email:r.mail,cc_email:CFG.contact,pin:r.pin,expiry:r.date,link:link}})})
+    .then(function(x){return x.text().then(function(t){if(!x.ok)throw new Error(t)})})
+    .then(function(){msg.textContent=r.mail+' ঠিকানায় PIN পাঠানো হয়েছে।'})
+    .catch(function(e){msg.textContent='PIN পাঠানো যায়নি: '+(e.message||'')})
+    .then(function(){button.disabled=false});
+    return;
+  }
+  // অন্যথায় FormSubmit
   button.disabled=true;msg.textContent=r.mail+' ঠিকানায় PIN যাচ্ছে...';
   fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
     _subject:'আপনার প্রিমিয়াম PIN',_cc:r.mail,_template:'table','ইমেইল':r.mail,'PIN':r.pin,'মেয়াদ':r.date+' পর্যন্ত','চালু করার লিংক':link,'নিয়ম':'লিংকে চাপুন, অথবা সাইটের প্রিমিয়াম বাটনে ইমেইল ও PIN দিন।'})})
