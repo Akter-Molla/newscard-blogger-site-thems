@@ -2,6 +2,7 @@
 Object.assign(window.NC_CONFIG,{
   limit:3,       // ফ্রি কার্ডের সংখ্যা
   freeMarked:10, // ফ্রি সীমার পরে জলছাপসহ আর কয়টি
+  web3key:'0b2afe7a-83f2-402a-8efb-bd35b1e9d067',   // web3forms.com থেকে পাওয়া Access Key (মেইল যাওয়ার জন্য)
   licenseUrl:'', // ২ ডিভাইস সীমার জন্য Google Apps Script-এর /exec লিংক
   afterLimit:'watermark',
   price:'৳৯৯ / মাস',      // যেমন: '৳২০০ / মাস'
