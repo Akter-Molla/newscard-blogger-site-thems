@@ -3377,10 +3377,7 @@ function sendMail(data){
 function sendPin(r,button){
   var msg=$('a-msg');if(!r||!CFG.contact){msg.textContent='আগে অ্যাক্টিভেশন তৈরি করুন';return}
   var link=location.origin+location.pathname+'#/activate/'+encodeURIComponent(r.mail)+'/'+r.pin;
-  if(CFG.web3key){ /* Web3Forms-এর ফ্রি প্ল্যানে গ্রাহককে কপি পাঠানো যায় না, তাই ইমেইল অ্যাপ */
-    location.href='mailto:'+r.mail+'?subject='+encodeURIComponent('আপনার প্রিমিয়াম PIN')+'&body='+encodeURIComponent('PIN: '+r.pin+'\nমেয়াদ: '+r.date+' পর্যন্ত\nচালু করার লিংক: '+link);
-    msg.textContent='ইমেইল অ্যাপে বার্তা তৈরি হয়েছে, Send চাপুন।';return;
-  }
+  // PIN সবসময় FormSubmit দিয়ে যায়, কারণ এতে গ্রাহককে CC দেওয়া যায়
   button.disabled=true;msg.textContent=r.mail+' ঠিকানায় PIN যাচ্ছে...';
   fetch('https://formsubmit.co/ajax/'+CFG.contact,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
     _subject:'আপনার প্রিমিয়াম PIN',_cc:r.mail,_template:'table','ইমেইল':r.mail,'PIN':r.pin,'মেয়াদ':r.date+' পর্যন্ত','চালু করার লিংক':link,'নিয়ম':'লিংকে চাপুন, অথবা সাইটের প্রিমিয়াম বাটনে ইমেইল ও PIN দিন।'})})
