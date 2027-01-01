@@ -3588,7 +3588,7 @@ function orderSetup(){
     .then(function(r){return r.json()}).then(function(d){
       if(String(d.success)!=='true')throw new Error(d.message);
       f.reset();pick(1);renderPlans();msg.textContent='ধন্যবাদ! পেমেন্ট যাচাই করে আপনার ইমেইলে PIN পাঠানো হবে।';
-    }).catch(function(){msg.textContent='পাঠানো যায়নি। অনুগ্রহ করে তথ্যগুলো WhatsApp-এ দিন।'})
+    }).catch(function(e){msg.textContent='পাঠানো যায়নি। অনুগ্রহ করে তথ্যগুলো WhatsApp-এ দিন।'+(e&&e.message?' (সার্ভারের বার্তা: '+e.message+')':'')})
     .then(function(){btn_.disabled=false});
   };
 }
