@@ -3694,7 +3694,7 @@ function orderSetup(){
     btn_.disabled=true;msg.textContent='পাঠানো হচ্ছে...';
     sendMail({
       _subject:'প্রিমিয়াম অর্ডার: '+names[months]+' — '+v.email,_template:'table',_honey:v._honey,
-      'প্যাকেজ':names[months]+(plans[months]?' ('+cut(plans[months],couponPercent(v.coupon))+')':''),'কুপন':couponPercent(v.coupon)?clean(v.coupon)+' ('+couponPercent(v.coupon)+'%)':'নেই',name:v.name,email:v.email,'পেমেন্ট মাধ্যম':v.method,'যে নম্বর থেকে পাঠিয়েছেন':v.sender,'ট্রানজেকশন আইডি':v.trxid,'টাকার পরিমাণ':v.amount,'পেমেন্টের সময়':v.time.replace('T',' ')})
+      'Package':names[months]+(plans[months]?' ('+cut(plans[months],couponPercent(v.coupon))+')':''),'Coupon':couponPercent(v.coupon)?clean(v.coupon)+' ('+couponPercent(v.coupon)+'%)':'নেই',name:v.name,email:v.email,'Payment method':v.method,'Sender number':v.sender,'Transaction ID':v.trxid,'Amount':v.amount,'Payment time':v.time.replace('T',' ')})
     .then(function(d){
       if(String(d.success)!=='true')throw new Error(d.message);
       f.reset();pick(1);renderPlans();msg.textContent='ধন্যবাদ! পেমেন্ট যাচাই করে আপনার ইমেইলে PIN পাঠানো হবে।';
