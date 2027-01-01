@@ -3542,6 +3542,38 @@ function tile(item){
       if(!item.thumbnail)lazy(thumb,function(){load(item).then(function(raw){var t=prepare(raw);assets(t).then(function(){thumb.width=t.width/2;thumb.height=t.height/2;var c=thumb.getContext('2d');c.scale(.5,.5);render(c,t,.5)})}).catch(function(){})});
   return node;
 }
+/* ---------- আসন্ন দিবস ---------- */
+// [তারিখ, নাম, ফ্রেমের id, চাঁদ দেখার উপর নির্ভরশীল কি না]  nc-config.js-এ days:[...] দিলে সেটিই দেখাবে
+var DAYS=[
+  ['2027-02-09','পবিত্র রমজান শুরু','',1],
+  ['2027-02-21','শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস','frame-ekushey'],
+  ['2027-03-10','ঈদুল ফিতর','frame-eid',1],
+  ['2027-03-26','স্বাধীনতা ও জাতীয় দিবস','frame-victory-day'],
+  ['2027-04-14','পহেলা বৈশাখ','frame-boishakh'],
+  ['2027-05-17','ঈদুল আজহা','frame-eid',1],
+  ['2027-12-16','মহান বিজয় দিবস','frame-victory']
+];
+function upcoming(){
+  var old=$('days-sec');if(old)old.remove();
+  var now=Math.floor((Date.now()+216e5)/864e5);   // বাংলাদেশের আজকের তারিখ
+  var next=(CFG.days||DAYS).map(function(d){return{date:d[0],name:d[1],id:d[2],moon:d[3],left:Date.parse(d[0])/864e5-now}})
+    .filter(function(d){return d.left>=0}).sort(function(a,b){return a.left-b.left}).slice(0,4);
+  var before=$('popular-sec');if(!next.length||!before)return;
+  if(!$('days-css'))document.head.appendChild(el('style',{id:'days-css',text:'#days-sec{scroll-margin-top:90px}.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.day{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 10px}.day.soon{border-color:var(--brand);background:#fff1f2}.day b{font-size:30px;line-height:1.2;color:var(--brand)}.day strong{font-size:15px;line-height:1.4}.day small{color:#64748b}.day .btn{margin-top:auto;text-decoration:none;font-size:13px;padding:6px 12px}@media(max-width:800px){.days{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}'}));
+  var grid=el('div',{'class':'days'},next.map(function(d){
+    var item=list.filter(function(i){return i.id===d.id})[0];
+    return el('div',{'class':'day'+(d.left<=21?' soon':'')},[
+      el('b',{text:d.left?bn(d.left):'আজ'}),
+      el('small',{text:d.left?'দিন বাকি':'🎉'}),
+      el('strong',{text:d.name}),
+      el('small',{text:(d.moon?'আনুমানিক ':'')+new Date(d.date+'T12:00:00+06:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long',timeZone:'Asia/Dhaka'})}),
+      el('a',{'class':'btn'+(item?' primary':''),href:item?'#/editor/'+item.id:'#/studio',text:item?(isPrem(item)?'👑 ফ্রেম বানান':'ফ্রেম বানান'):'নিজে ডিজাইন করুন'})
+    ]);
+  }));
+  before.parentNode.insertBefore(el('section',{id:'days-sec'},[el('h2',{'class':'sec',text:'আসন্ন দিবস'}),grid]),before);
+  var quick=document.querySelector('.quick');
+  if(quick&&!quick.querySelector('[data-go="days-sec"]'))quick.insertBefore(el('button',{type:'button','data-go':'days-sec',text:'আসন্ন দিবস'}),quick.firstElementChild);
+}
 function home(){
   var news=list.filter(function(i){return i.category!==FRAME_CAT});
   $('total').textContent=news.length.toLocaleString('bn-BD');
@@ -3561,6 +3593,7 @@ function home(){
     var box=$(r[0]);if(!box)return;box.textContent='';
     r[1].forEach(function(id){var it=list.filter(function(i){return i.id===id})[0];if(it)box.appendChild(tile(it))});
   });
+  upcoming();
   var fr=list.filter(function(i){return i.category===FRAME_CAT}),groups=[],fb=$('fcats');fb.textContent='';
   fr.forEach(function(i){var g=i.group||(i.data&&i.data.group)||'অন্যান্য';i.group=g;if(groups.indexOf(g)<0)groups.push(g)});
   groups.sort(function(a,b){return rank(a)-rank(b)});
