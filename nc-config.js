@@ -18,7 +18,7 @@ Object.assign(window.NC_CONFIG,{
     {id:'odhikar',name:'বাংলাদেশ ছাত্র অধিকার পরিষদ',event:'শুভেচ্ছা ও অভিনন্দন',logo:'org/odhikar.png',colors:['#12408c','#071b3d','#ffd166']}
   ],
   // EmailJS: অর্ডার, কন্টাক্ট ও চ্যাটবটের মেইল। formTemplate-এ দ্বিতীয় টেমপ্লেটের আইডি বসান
- emailjs:{service:'service_ovw06wt',formTemplate:'অর্ডার_টেমপ্লেটের_আইডি',publicKey:'_VcXtrbGkqcueCYyZ'},
+  emailjs:{service:'service_ud0m7x8',formTemplate:'template_0ocqlmg',publicKey:'_VcXtrbGkqcueCYyZ'},
   limit:3,       // ফ্রি কার্ডের সংখ্যা
   freeMarked:10, // ফ্রি সীমার পরে জলছাপসহ আর কয়টি
   web3key:'0b2afe7a-83f2-402a-8efb-bd35b1e9d067',   // web3forms.com থেকে পাওয়া Access Key (মেইল যাওয়ার জন্য)
