@@ -3477,7 +3477,32 @@ function makeLine(){
   pins[mail]=pin;store('nc_pins',JSON.stringify(pins));$('a-pin').value=pin;
   hash(mail,pin).then(function(h){var line=CFG.licenseUrl?[mail,pin,date].join('\t'):h+' '+date;$('a-line').value=line;record(mail,pin,date,line);sendCode(mail,date,pin)});
 }
-function download(){var t=$('format').value;output(t,function(b){gate(function(){saveFile(b,'newscard-'+Date.now()+(t==='image/png'?'.png':'.jpg'))})})}
+/* ---------- ডাউনলোডের পর শেয়ার বক্স ---------- */
+function shareBox(){
+  var old=$('sharebox');if(old)old.remove();
+  if(!curItem)return;
+  var custom=!!(curItem.data&&curItem.data.custom),link=location.origin+location.pathname+(custom?'#/studio':'#/editor/'+encodeURIComponent(curItem.id));
+  var text='আমি এখানে ফটো কার্ড বানালাম। আপনিও বানান:';
+  function close(){box.remove();window.removeEventListener('hashchange',close)}
+  function out(label,href){return el('a',{'class':'btn',href:href,target:'_blank',rel:'noopener',text:label})}
+  var copy=el('button',{type:'button','class':'btn',text:'লিংক কপি',onclick:function(){
+    var b=this;function done(t){b.textContent=t}
+    if(!navigator.clipboard)return done('কপি করা গেল না');
+    navigator.clipboard.writeText(link).then(function(){done('কপি হয়েছে ✓')},function(){done('কপি করা গেল না')});
+  }});
+  var box=el('div',{'class':'modal',id:'sharebox',onclick:function(e){if(e.target===this)close()}},[el('div',{'class':'box',role:'dialog','aria-label':'শেয়ার করুন'},[
+    el('button',{type:'button','class':'x',text:'×','aria-label':'বন্ধ করুন',onclick:close}),
+    el('h2',{text:'ডাউনলোড শুরু হয়েছে 🎉'}),
+    el('p',{text:custom?'বন্ধুদেরও এই টুলটি পাঠান।':'বন্ধুদেরও এই ডিজাইনটি পাঠান। লিংকে চাপলে সরাসরি এটিই খুলবে।'}),
+    el('div',{'class':'acts',style:'justify-content:center;margin-top:14px'},[
+      out('WhatsApp','https://wa.me/?text='+encodeURIComponent(text+' '+link)),
+      out('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link)),
+      copy
+    ])
+  ])]);
+  document.body.appendChild(box);window.addEventListener('hashchange',close);
+}
+function download(){var t=$('format').value;output(t,function(b){gate(function(){saveFile(b,'newscard-'+Date.now()+(t==='image/png'?'.png':'.jpg'));shareBox()})})}
 function share(){output('image/png',function(b){
   var f=new File([b],'newscard.png',{type:'image/png'});
   if(!(navigator.canShare&&navigator.canShare({files:[f]}))){note('এই ব্রাউজারে শেয়ার করা যায় না, ডাউনলোড বাটন ব্যবহার করুন');return}
