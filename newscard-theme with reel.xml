@@ -1,0 +1,2013 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' lang='bn' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta charset='UTF-8'/>
+<meta content='width=device-width,initial-scale=1' name='viewport'/>
+<b:if cond='data:view.isHomepage'><title><data:blog.title/></title><b:else/><title><data:view.title/> - <data:blog.title/></title></b:if>
+<b:include data='blog' name='all-head-content'/>
+<meta expr:content='data:view.isHomepage ? data:blog.title : data:view.title' property='og:title'/>
+<meta expr:content='data:view.url.canonical' property='og:url'/>
+<meta content='website' property='og:type'/>
+<b:if cond='data:view.description'><meta expr:content='data:view.description' property='og:description'/></b:if>
+<b:if cond='data:view.featuredImage'><meta expr:content='data:view.featuredImage' property='og:image'/><meta expr:content='data:view.featuredImage' name='twitter:image'/><b:else/><meta content='https://cdn.jsdelivr.net/gh/Akter-Molla/newscard-blogger-site-thems@main/share.png' property='og:image'/><meta content='https://cdn.jsdelivr.net/gh/Akter-Molla/newscard-blogger-site-thems@main/share.png' name='twitter:image'/></b:if>
+<meta expr:content='data:blog.title' property='og:site_name'/>
+<meta content='bn_BD' property='og:locale'/>
+<b:if cond='data:view.isHomepage and !data:view.description'><meta content='বাংলা ও ইংরেজি নিউজ ফটো কার্ড বানান অনলাইনে। টেমপ্লেট বাছুন, শিরোনাম ও ছবি দিন, ডাউনলোড করুন।' name='description'/><meta content='বাংলা ও ইংরেজি নিউজ ফটো কার্ড বানান অনলাইনে। টেমপ্লেট বাছুন, শিরোনাম ও ছবি দিন, ডাউনলোড করুন।' property='og:description'/></b:if>
+<link href='https://cdn.jsdelivr.net/gh/Akter-Molla/newscard-blogger-site-thems@main/manifest.webmanifest' rel='manifest'/>
+<meta content='#e11d48' name='theme-color'/>
+<link href='https://cdn.jsdelivr.net/gh/Akter-Molla/newscard-blogger-site-thems@main/icon-192.png' rel='apple-touch-icon'/>
+<meta content='yes' name='mobile-web-app-capable'/>
+<meta content='summary_large_image' name='twitter:card'/>
+<b:if cond='data:view.isHomepage'><script type='application/ld+json'>{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;WebApplication&quot;,&quot;name&quot;:&quot;<data:blog.title.jsonEscaped/>&quot;,&quot;url&quot;:&quot;<data:blog.homepageUrl.jsonEscaped/>&quot;,&quot;applicationCategory&quot;:&quot;DesignApplication&quot;,&quot;operatingSystem&quot;:&quot;Web&quot;,&quot;inLanguage&quot;:&quot;bn&quot;}</script></b:if>
+<link href='https://fonts.googleapis.com' rel='preconnect'/>
+<link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
+<link href='https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&amp;display=swap' rel='stylesheet'/>
+<script>
+//<![CDATA[
+(function(){
+var GA_ID='';  // Google Analytics চালু করতে এখানে Measurement ID বসান, যেমন 'G-XXXXXXXXXX'
+if(!GA_ID||/^#\/(activate|admin)/.test(location.hash))return;  // PIN-সহ লিংক পাঠানো হবে না
+var t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(t);
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+gtag('js',new Date());gtag('config',GA_ID,{page_location:location.origin+location.pathname+location.search});
+})();
+//]]>
+</script>
+<b:skin><![CDATA[
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;background:#f2f4f7;color:#1c2230;line-height:1.5}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid #e3e7ee}
+.top a{color:inherit;text-decoration:none;font-weight:700;font-size:19px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.btn{font:inherit;border:1px solid #d3d9e3;background:#fff;color:#1c2230;border-radius:8px;padding:8px 14px;cursor:pointer;display:inline-block}
+.btn.primary{background:#c8102e;border-color:#c8102e;color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:14px}
+.card{background:#fff;border:1px solid #e3e7ee;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card canvas,.card img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#e9ecf2}
+.card span{display:block;padding:10px 12px;font-weight:600}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.stage{position:sticky;top:70px;text-align:center}
+#cv{max-width:100%;max-height:calc(100vh - 150px);box-shadow:0 6px 24px rgba(0,0,0,.15);touch-action:none;background:#fff}
+.hint{font-size:13px;color:#667;margin-top:8px}
+.panel{background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs .btn{flex:1}
+.tabs .btn.on{background:#1c2230;color:#fff}
+.field{border:1px solid #e8ebf1;border-radius:10px;padding:10px;margin-bottom:10px}
+.field.sel{border-color:#c8102e;box-shadow:0 0 0 2px rgba(200,16,46,.15)}
+.field h4{font-size:14px;margin-bottom:6px}
+.field textarea,.field select,.field input[type=text],.field input[type=url]{width:100%;font:inherit;padding:7px 9px;border:1px solid #d3d9e3;border-radius:7px;background:#fff;color:inherit}
+.row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.row>label{width:78px;flex:none}
+.row input[type=range]{flex:1;min-width:0}
+.row input[type=color]{width:44px;height:30px;border:0;background:none}
+.msg{padding:10px 14px;background:#fff7e0;border:1px solid #f0d58a;border-radius:8px;margin-bottom:12px;font-size:14px}
+.foot{font-size:13px;color:#667;text-align:center;padding:24px 16px}
+[hidden]{display:none!important}
+@media(max-width:800px){.editor{grid-template-columns:1fr}.stage{top:58px;z-index:2;background:#f2f4f7;padding-bottom:6px}#cv{max-height:45vh}.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.btn.small{padding:5px 10px;font-size:13px}.btn:disabled{opacity:.4;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.acts .btn.on{background:#1c2230;color:#fff}
+.tools{margin:0 0 12px}.tools select{font:inherit;font-size:13px;border:1px solid #d3d9e3;border-radius:8px;padding:4px 8px;background:#fff}
+#search{width:100%;font:inherit;padding:9px 12px;margin-top:10px;border:1px solid #d3d9e3;border-radius:8px}
+.ad{max-width:1100px;margin:0 auto;padding:0 16px;text-align:center;overflow:hidden}
+.ad .widget{margin:20px 0}.ad img,.ad iframe{max-width:100%}
+
+:root{--brand:#d3122f;--ink:#101828;--line:#e4e7ec;--soft:#f6f7f9}
+body{background:var(--soft);color:var(--ink)}
+.top{padding:0;box-shadow:0 1px 8px rgba(16,24,40,.06)}.top .in{width:100%;max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;gap:10px}
+.top .brand{display:flex;align-items:center;gap:10px;font-size:17px;min-width:0}.mark{background:var(--brand);color:#fff;border-radius:9px;padding:5px 8px;font-size:14px}
+.top nav{display:flex;gap:8px;align-items:center;flex:none}
+.pill{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:5px 12px;cursor:pointer}.pill.gold{background:#fef0c7;border-color:#f5b301}
+.wrap{max-width:1160px}
+.btn{border-radius:10px;transition:box-shadow .15s,transform .15s}.btn:hover:not(:disabled){box-shadow:0 2px 8px rgba(16,24,40,.12)}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.hero{background:linear-gradient(135deg,#101828,#3a0b18 60%,#a30f26);color:#fff;border-radius:18px;padding:38px 24px;text-align:center;margin-bottom:14px}
+.hero h1{font-size:clamp(22px,4.5vw,38px);line-height:1.3}.hero p{opacity:.85;margin-top:8px}.hero .stat{display:inline-block;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 16px;margin-top:14px;opacity:1}
+#search{padding:12px 16px;border-radius:12px;background:#fff}
+#cats .btn{border-radius:99px}
+.card{border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.08);transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(16,24,40,.14)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}.bar a{text-decoration:none}
+.panel{border-radius:14px}
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.6);z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.box{position:relative;background:#fff;border-radius:18px;padding:22px;width:100%;max-width:560px;text-align:center;margin:auto}
+.x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:28px;cursor:pointer;color:#667}
+.warn{color:var(--brand);font-weight:600;margin:6px 0}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.plan{border:1px solid var(--line);border-radius:14px;padding:14px}.plan.pro{border:2px solid var(--brand)}
+.amt{font-size:24px;font-weight:700;margin:4px 0}.plan ul{list-style:none;font-size:14px;margin-bottom:10px}.plan li{padding:3px 0}.plan a{text-decoration:none}
+.keyrow{display:flex;gap:8px}.keyrow input{flex:1;min-width:0;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;text-transform:uppercase}
+.foot{background:#101828;color:#cbd2dd;margin-top:30px}
+@media(max-width:520px){.plans{grid-template-columns:1fr}.hero{padding:26px 16px}.top .brand{font-size:15px}}
+.login{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
+.form,.admin{display:flex;flex-direction:column;gap:10px;width:100%}.admin{max-width:480px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;border:1px solid var(--line)}
+.form input,.admin input,.admin textarea{display:block;width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.admin label{font-size:14px}
+.count{font-size:20px;font-weight:700;color:var(--brand)}
+
+.lead{text-align:center;margin:-4px 0 16px;color:#64748b}#frames{scroll-margin-top:80px}
+.fcats{justify-content:center;margin-bottom:14px}
+.ledger{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;text-align:left}.ledger input{display:block;width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:10px;margin:6px 0}.cust{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;display:grid;gap:4px;word-break:break-all;font-size:14px;background:#fff}.cust span{word-break:normal}.cust.soon7{background:#fffbeb;border-color:#f59e0b}.cust.over{background:#fff1f2;border-color:#e11d48}
+.contact form{max-width:520px;margin:0 auto;display:grid;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.contact input,.contact select,.contact textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}.contact .honey{display:none}#cmsg{text-align:center}#contact{scroll-margin-top:80px;margin-bottom:24px}
+.plans-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.plan{font:inherit;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 4px;display:grid}.plan span{font-size:12px;color:#64748b}.plan.on{border-color:#e11d48;background:#fff1f2}#order{scroll-margin-top:80px;margin-bottom:24px}#omsg{text-align:center}@media(max-width:420px){.plans-pick{grid-template-columns:repeat(2,1fr)}}
+.card{position:relative}.crown{position:absolute;top:8px;left:8px;background:#111827;color:#fde68a;border-radius:99px;padding:2px 10px;font-size:12px;font-style:normal;font-weight:700}.remind,.offer{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:14px}.remind[hidden],.offer[hidden]{display:none}.offer{background:#ecfdf5;border-color:#34d399}.offer b{border:2px dashed #059669;border-radius:8px;padding:2px 10px}.bulk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}.bulk summary{font-weight:700;cursor:pointer}.bulk textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}#coupon-msg{font-size:13px;text-align:center}#size{max-width:100%}
+.notice{background:#fffbeb;border:1px solid #fbbf24;border-radius:12px;padding:10px 14px}
+#pp-list{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;margin-bottom:8px}.ledger .pp-row{display:flex;gap:8px;align-items:center;padding:5px}.ledger .pp-row input{width:auto;margin:0}.pp-row span{flex:1}.pp-row small{color:#64748b}.bulk ol{padding-left:22px;margin:8px 0}.bulk p{margin:6px 0}
+
+.brand a,.brand img{display:flex;align-items:center;gap:10px}.brand img{max-height:44px;max-width:180px;width:auto}.brand a{font-weight:700;font-size:17px}
+.top .right{display:flex;align-items:center;gap:14px;min-width:0}.menu ul{display:flex;gap:16px;list-style:none;overflow-x:auto;white-space:nowrap}.menu a{font-size:15px;font-weight:600}.menu h3{display:none}
+.content{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}#posts{flex:1 1 560px;min-width:0}aside{flex:0 1 300px}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;overflow-wrap:anywhere}.post a{color:inherit;text-decoration:none}.post-body{margin-top:12px}.post-body img,.area img,.area iframe{max-width:100%;height:auto}.pager{display:flex;gap:8px;margin-top:14px}
+.area .widget{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1160px;margin:0 auto 16px;text-align:left}.col ul{list-style:none}.foot a{color:inherit}
+@media(max-width:700px){.top .in{flex-wrap:wrap}.top .right{display:contents}.menu{order:3;width:100%;min-width:0}}
+
+.layout{max-width:1540px;margin:0 auto;display:flex;flex-direction:column}.layout>.wrap{width:100%;min-width:0}
+.rail{order:1;width:100%;text-align:center;padding:0 16px;overflow:hidden}.rail .widget{margin:12px 0}.rail img,.rail iframe{max-width:100%}body.editing .rail{display:none}
+@media(min-width:1280px){body:not(.editing) .layout:has(.rail .widget){display:grid;grid-template-columns:180px minmax(0,1fr) 180px;align-items:start}.rail{position:sticky;top:76px;padding:16px 10px}.layout:has(.rail .widget) .rail{grid-row:1}.layout:has(.rail .widget) .left{grid-column:1}.layout:has(.rail .widget) .wrap{grid-column:2;grid-row:1}.layout:has(.rail .widget) .right.rail{grid-column:3}}
+body.editing .rail.right{display:none}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;text-align:left;padding:48px 40px;border-radius:24px;background:radial-gradient(circle at 85% 15%,rgba(255,90,110,.45),transparent 45%),linear-gradient(135deg,#0b1020,#2b0a17 60%,#8f0e24);overflow:hidden}
+.hero h1{font-size:clamp(26px,3.6vw,44px);margin-top:12px}.hero h1 em{font-style:normal;color:#ffd166}.chip{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 14px;font-size:13px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px}.btn.big{padding:13px 26px;font-size:17px}.hero .stat{margin:0}.hero ul{display:flex;flex-wrap:wrap;gap:16px;list-style:none;margin-top:18px;font-size:14px;opacity:.85}
+.art{position:relative;height:280px}.mock{position:absolute;width:170px;height:214px;border-radius:14px;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:10px}.mock i{display:block;height:120px;border-radius:8px;background:linear-gradient(135deg,#cbd5e1,#64748b)}.mock b{display:block;height:11px;border-radius:6px;background:#fff;opacity:.9;margin-top:13px}.mock b+b{width:65%}
+.m1{left:4%;top:45px;transform:rotate(-10deg);background:#0d1b33}.m1 b{background:#f5c542}.m2{right:4%;top:45px;transform:rotate(10deg);background:#07362b}.m2 b{background:#7ee081}.m3{left:50%;margin-left:-85px;top:20px;background:#b80f24}
+.foot{text-align:left;padding:36px 16px 18px;border-top:4px solid var(--brand)}.col h3,.col h2{font-size:15px;color:#fff;margin-bottom:8px}.col li{padding:3px 0}.flogo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;text-decoration:none;margin-bottom:8px}
+.base{max-width:1160px;margin:0 auto;border-top:1px solid rgba(255,255,255,.12);padding-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:30px 20px;text-align:center}.cta,.hero ul{justify-content:center}.art{display:none}}
+
+.foot{text-align:center;padding:24px 16px 16px}.frow{max-width:1160px;margin:0 auto;padding:10px 0}.frow+.frow{border-top:1px solid rgba(255,255,255,.12)}
+.frow .flogo{justify-content:center;margin-bottom:4px}.frow.base{display:block;font-size:13px}.flinks ul{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;list-style:none}.flinks h3{display:none}
+#chatbot .widget{margin:0}#chatbot .widget>h2,#chatbot .widget>h3{display:none}
+
+:root{--brand:#e11d48;--ink:#0f172a;--line:#e2e8f0;--soft:#f8fafc}
+.top{background:rgba(255,255,255,.92);backdrop-filter:blur(10px)}.mark{background:linear-gradient(135deg,#e11d48,#9f1239)}
+.btn.primary{background:linear-gradient(135deg,#e11d48,#be123c);border-color:#be123c}.btn{font-weight:600}
+.sec{text-align:center;font-size:clamp(21px,3vw,30px);margin:40px 0 16px;line-height:1.35}.sec:after{content:'';display:block;width:54px;height:4px;border-radius:4px;background:var(--brand);margin:8px auto 0}
+.strip,.brandcta,.support{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-radius:18px;padding:18px 22px;margin:16px 0}
+.strip{background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(15,23,42,.06)}.strip strong{display:block;font-size:18px}.strip span{font-size:22px;font-weight:700;color:var(--brand)}.strip .acts,.support .acts{margin:0}
+.brandcta{background:linear-gradient(135deg,#fff1f2,#fff7ed);border:1px solid #fecdd3}.brandcta h2,.support h2{font-size:20px}
+.about{text-align:center;max-width:760px;margin:0 auto}
+.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}.steps li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.steps li:before{content:counter(s,bengali);display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;margin-bottom:8px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.features>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .15s,box-shadow .15s}.features>div:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.1)}.features i{font-style:normal;font-size:28px}
+.support{background:#0f172a;color:#fff;margin-top:36px}a.btn{text-decoration:none}
+.legal{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:18px 22px;font-size:14px}.soon{text-align:center;padding:26px 10px 6px;color:#64748b}
+#b-preview{max-height:80px;max-width:100%;align-self:center;background:#e2e8f0;border-radius:8px;padding:6px}
+.content.home{display:block}.content.home #posts .Blog{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.content.home #posts .widget{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.content.home .post{margin:0}.content.home .post h2{font-size:17px}.thumb{width:100%;height:auto;border-radius:10px;margin-bottom:8px;display:block}.pager{grid-column:1/-1;justify-content:center}
+@media(max-width:600px){.top nav .btn{padding:5px 8px;font-size:12px}.strip,.brandcta,.support{text-align:center;justify-content:center}}
+
+.compare{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}.compare th,.compare td{padding:12px;border-bottom:1px solid var(--line);text-align:center}.compare th{background:#0f172a;color:#fff}.compare td:first-child{text-align:left}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}.faq summary{font-weight:700;cursor:pointer}.faq p{margin-top:8px}
+.content:not(.home){margin-top:8px}.single{padding:26px;font-size:17px}.single h1{font-size:clamp(23px,3.5vw,34px);line-height:1.35;margin:8px 0}.crumb{font-size:13px;color:#64748b}.meta{font-size:14px;color:#64748b}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tags a{background:#fff1f2;color:#be123c;border-radius:99px;padding:2px 12px;font-size:13px}
+.post-body{line-height:1.85}.post-body p,.post-body ul,.post-body ol{margin-bottom:14px}.post-body ul,.post-body ol{padding-left:22px}.post-body a{color:var(--brand);text-decoration:underline}.post-body table{max-width:100%;display:block;overflow-x:auto}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:16px;margin-top:20px}.promo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff1f2;border-radius:14px;padding:14px 18px;margin-top:16px}
+.post .promo a.btn{color:#fff}.post .share a.btn{text-decoration:none}.rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.rel a{margin:0;display:block}.rel h3{font-size:16px}.more{display:inline-block;margin-top:8px;color:var(--brand)!important;font-weight:600}.empty{text-align:center;color:#64748b;grid-column:1/-1}
+
+.foot{text-align:left;padding:36px 16px 16px}.fcols{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding-bottom:22px}.fcol h2{font-size:16px;color:#fff;margin-bottom:10px}.fcol p{margin-bottom:8px}.fcol .flogo{justify-content:flex-start;margin-bottom:10px}.fcol .flinks ul{display:block}.fcol .flinks li{padding:4px 0}.frow.base{text-align:center;border-top:1px solid rgba(255,255,255,.12)}
+@media(max-width:700px){.fcols{grid-template-columns:1fr;text-align:center}.fcol .flogo{justify-content:center}}
+.brand img.sitelogo{height:60px;width:auto;max-height:none;max-width:52vw;object-fit:contain}
+.footlogo{width:220px;max-width:100%;height:auto;background:#fff;border-radius:14px;padding:8px}
+@media(max-width:520px){.brand img.sitelogo{height:46px}}
+
+.season{display:flex;gap:18px;align-items:center;margin:16px 0;padding:18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#111,#3b0a0a 70%,#8f0e24)}
+.season #season-thumb{width:160px;flex:none}.season .card{width:100%;color:#1c2230}.season .card span{text-align:center}
+.season canvas,.season img{width:100%;height:auto;display:block;border-radius:10px}
+.season h2{font-size:22px}.season p{margin:6px 0 12px;opacity:.85}
+.copy-pay{margin-left:8px}
+#payto,#payinfo{white-space:pre-line}.payrow{display:block;margin:6px 0;font-weight:700;color:var(--ink)}
+@media(max-width:520px){.season{flex-direction:column;text-align:center}}
+.sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.size{display:grid;justify-items:center;gap:2px;padding:14px 8px;background:#fff;border:2px dashed var(--line);border-radius:14px;color:inherit;text-decoration:none;text-align:center}
+.size:hover{border-color:var(--brand)}.size i{font-style:normal;font-size:26px}.size span{font-size:12px;color:#64748b}
+.own{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.own input{width:130px;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+@media(max-width:520px){.sizes{grid-template-columns:repeat(2,1fr)}.own input{width:40%}.own button{width:100%}}
+/* ===== মোবাইল ===== */
+html{-webkit-text-size-adjust:100%}
+body{overflow-wrap:break-word}
+@media(max-width:700px){
+.top .in{padding:8px 12px;gap:6px}
+.brand{flex:1 1 auto}
+.brand img.sitelogo{height:40px;max-width:36vw}
+.top nav{gap:5px;margin-left:auto}
+.top nav .btn,.top nav .pill{padding:6px 8px;font-size:12px;white-space:nowrap}
+.menu ul{gap:4px}.menu a{display:block;padding:5px 10px}
+.wrap{padding:12px}
+input,select,textarea{font-size:16px!important}
+#cats,#fcats,.tools{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px;scrollbar-width:none}
+#cats>*,#fcats>*,.tools>*{flex:none;white-space:nowrap}
+#grid:not(.all)>.card:nth-child(n+7),#fgrid:not(.all)>.card:nth-child(n+7){display:none}
+.more-btn{display:block;width:100%;margin-top:14px;padding:12px}
+.more-btn[hidden]{display:none}
+.card span{padding:8px 10px;font-size:14px}
+.stage{top:var(--top,96px)}
+#cv{max-height:40vh}
+.row input[type=range]{height:30px}
+.compare th,.compare td{padding:9px 6px;font-size:14px}
+.foot a{display:inline-block;padding:3px 0}
+}
+@media(max-width:370px){
+.top nav{width:100%;order:2;justify-content:center;margin:0}
+.brand{flex:1 1 100%;justify-content:center}
+.brand img.sitelogo{max-width:60vw}
+.grid{gap:8px}
+}
+
+.quick{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
+.quick button,.quick a{font:inherit;font-weight:600;font-size:14px;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--ink);text-decoration:none;cursor:pointer}
+.quick em{font-style:normal;font-size:11px;background:var(--brand);color:#fff;border-radius:999px;padding:1px 6px}
+.quick{justify-content:safe center}
+.ribbon{display:block;text-align:center;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(90deg,#0b6b47,#c8102e);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.wrap .hero{display:block;text-align:center;color:var(--ink);background:linear-gradient(180deg,#fff0f2,#fff);border:1px solid #f6d5da;border-radius:24px;padding:34px 18px 20px}
+.wrap .hero h1{font-size:clamp(25px,4vw,42px);line-height:1.35;margin-top:12px;color:var(--ink)}.wrap .hero h1 em{font-style:normal;color:var(--brand);background:none;-webkit-text-fill-color:currentColor}
+.wrap .hero p{color:#475467}.wrap .hero .chip{background:#fff;border:1px solid #f6d5da;color:var(--brand)}
+.wrap .hero .cta{justify-content:center;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}.wrap .hero .cta .btn{min-width:150px;background:#fff;color:var(--ink);border:1px solid #d0d5dd}.wrap .hero .cta .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.wrap .hero .count{font-size:13px;margin-top:10px}.wrap .hero .count b{color:var(--brand)}
+.grid.featured,#popular{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+.featured .card,#popular .card{text-align:center}.featured .card span,#popular .card span{font-size:14px;padding:8px}
+.makeown{text-align:center;background:#101828;color:#fff;border-radius:20px;padding:30px 18px;margin:36px 0}.makeown .acts{justify-content:center;margin-top:14px}.makeown a.btn{text-decoration:none}
+.pays{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}.pays b{background:#fff;color:#101828;border:1px solid #d0d5dd;border-radius:8px;padding:3px 12px;font-size:13px}
+@media(max-width:700px){.grid.featured,#popular{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+
+.hx{position:relative;overflow:hidden;color:#fff;border-radius:28px;padding:44px 40px 24px;margin-bottom:14px;background:radial-gradient(600px 360px at 90% 0,rgba(255,71,104,.55),transparent 70%),radial-gradient(500px 340px at 0 100%,rgba(16,185,129,.35),transparent 70%),linear-gradient(135deg,#150b2e,#3b0d2e 55%,#12122b);box-shadow:0 18px 44px rgba(59,13,46,.28)}
+.hx:before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hx-top{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:center}
+.hx-chip{display:inline-block;font-size:14px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 14px}
+.hx h1{font-size:clamp(28px,4.2vw,50px);line-height:1.32;margin:16px 0 10px;color:#fff}
+.hx h1 em{display:block;font-style:normal;color:#ffb547;background:linear-gradient(90deg,#ffd166,#ff7a59 50%,#ff5d8f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.04em 0}
+.hx p{font-size:17px;color:#e6dff0}
+.hx-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hx .hx-cta .btn{font-size:17px;font-weight:700;border-radius:999px;padding:13px 30px;min-width:150px;transition:transform .15s,box-shadow .15s}
+.hx .hx-cta .btn:hover{transform:translateY(-2px)}
+.hx .hx-go{border:0;color:#fff;background:linear-gradient(90deg,#ff3d5e,#ff8a3d);box-shadow:0 10px 24px rgba(255,75,80,.45)}
+.hx .hx-all{color:#fff;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.55)}
+.hx-pills{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0}.hx-pills li{font-size:13px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px}.hx-pills b{color:#ffd166;margin-right:2px}
+.hx-art{position:relative;height:290px;width:100%;max-width:340px;justify-self:center}
+.hx-card{position:absolute;left:50%;top:26px;width:170px;height:228px;margin-left:-85px;border-radius:16px;padding:10px;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.hx-card i{display:block;border-radius:10px;height:140px;background:linear-gradient(160deg,#ffd6de,#ffb4a2)}
+.hx-card b{display:block;height:9px;border-radius:5px;background:#d9dde5;margin-top:12px}.hx-card b+b{width:60%}
+.hx-card.c1{transform:translateX(-74px) rotate(-13deg)}.hx-card.c1 i{background:linear-gradient(160deg,#a7f3d0,#34d399)}
+.hx-card.c2{transform:translateX(74px) rotate(13deg)}.hx-card.c2 i{background:linear-gradient(160deg,#c7d2fe,#818cf8)}
+.hx-card.c3{top:14px;height:254px;text-align:center;background:linear-gradient(165deg,#c8102e,#6d0a1c);border:3px solid #ffd166}
+.hx-card.c3 i{width:112px;height:112px;margin:0 auto;border-radius:50%;border:4px solid #ffd166;background:radial-gradient(circle at 50% 34%,#fff 0 18px,transparent 19px),radial-gradient(ellipse 80px 52px at 50% 100%,#fff 0 68%,transparent 70%),#e9c9cf}
+.hx-card.c3 span{display:block;font-size:12px;color:#ffe9b0;margin:6px 0 8px}.hx-card.c3 strong{display:block;font-size:22px;color:#ffd166;margin-top:8px}.hx-card.c3 small{color:#fff;font-size:16px;letter-spacing:3px}
+.hx-float{position:absolute;background:#fff;color:#101828;font-weight:700;font-size:20px;border-radius:14px;padding:6px 11px;box-shadow:0 10px 24px rgba(0,0,0,.3);animation:hxf 4s ease-in-out infinite}
+.hx-float.f1{left:0;top:6px}.hx-float.f2{right:0;top:30px;animation-delay:-1.3s}.hx-float.f3{right:6px;bottom:8px;font-size:14px;animation-delay:-2.6s}
+@keyframes hxf{50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){.hx-float{animation:none}}
+.hx .featured{position:relative;margin-top:28px}.hx .featured .card{color:var(--ink);border:0;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+@media(max-width:800px){.hx{padding:28px 14px 16px;border-radius:22px;text-align:center}.hx-top{grid-template-columns:1fr;gap:6px}.hx-cta,.hx-pills{justify-content:center}.hx .hx-cta .btn{flex:1;min-width:130px;padding:12px 14px}.hx-art{height:232px;max-width:300px;margin:14px auto 0;transform:scale(.82);transform-origin:top center;margin-bottom:-34px}}
+/* ===== ভিডিও স্লাইড ===== */
+.vsec .widget{margin:0}.vsec .widget>h2{text-align:center;font-size:clamp(21px,3vw,30px);margin:40px 0 16px}
+.vsec ul{list-style:none}
+.vwrap{position:relative}
+.vtrack{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:4px}.vtrack::-webkit-scrollbar{display:none}
+.vtrack>li{flex:0 0 calc((100% - 28px)/3);scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vbox{position:relative;aspect-ratio:16/9;background:#0f172a}
+.vbox iframe,.vbox img,.vbox button{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.vbox img{object-fit:cover}.vbox button{background:transparent;cursor:pointer}
+.vbox button:after{content:'▶';position:absolute;top:50%;left:50%;width:58px;height:42px;margin:-21px 0 0 -29px;border-radius:12px;background:var(--brand);color:#fff;font-size:18px;line-height:42px}
+.vtitle{display:block;padding:10px 12px;font-weight:600;font-size:15px}
+.varrow{position:absolute;top:38%;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.varrow.prev{left:-8px}.varrow.next{right:-8px}.varrow[hidden]{display:none}
+@media(max-width:900px){.vtrack>li{flex-basis:calc((100% - 14px)/2)}}
+@media(max-width:560px){.vtrack>li{flex-basis:88%}}
+/* ===== ছোট হোম পেজ ===== */
+.moreinfo{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.moreinfo>summary{font-weight:700;cursor:pointer;min-height:32px}
+#grid:not(.all)>.card:nth-child(n+13),#fgrid:not(.all)>.card:nth-child(n+13){display:none}
+.more-btn{display:block;width:100%;margin-top:14px;padding:12px}.more-btn[hidden]{display:none}
+@media(max-width:700px){
+.hx{padding:18px 14px}.hx h1{margin:10px 0}.hx-art,.hx .featured,.hx p,.hx-pills{display:none}.hx-cta{margin-top:12px}
+}
+]]></b:skin>
+<b:template-skin><![CDATA[
+body#layout .top,body#layout .rail,body#layout .stage{position:static!important;backdrop-filter:none!important}
+body#layout .top .in,body#layout .top .right,body#layout .layout{display:block!important}
+body#layout .menu{order:0;width:100%}
+body#layout .menu h3{display:block}
+body#layout .rail,body#layout .ad{overflow:visible!important}
+body#layout .hero,body#layout .modal,body#layout .fab{display:none!important}
+body#layout #editor{display:block!important}
+]]></b:template-skin>
+</head>
+<body>
+<header class='top'><div class='in'>
+<b:section class='brand' id='header' maxwidgets='1' name='Logo / Site name' showaddelement='no'>
+  <b:widget id='Header1' locked='false' title='News Card Pro (Header)' type='Header' version='2' visible='true'>
+    <b:widget-settings>
+      <b:widget-setting name='displayUrl'>https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjiUE_e5YvGXu2dc3lfN1P1-r0Z1siZwcSp875kNQrA97BwpX2u9Mnb4KEAgTuIjE0oxGzgUsepv6brIrEZjUMQ-vmga_HuXJItGNyc1fPQq7MlPTnAlKsugBngI9LzG7e392stnCrHkYSO7eEedhOjUrPGiijb9F1i0_n_ZXs9dW0dhIlOn7alpKJFYrW2/s1536/NewsCardPro%20Bengali%20Photo%20Card%20Banner.png</b:widget-setting>
+      <b:widget-setting name='displayHeight'>1024</b:widget-setting>
+      <b:widget-setting name='sectionWidth'>-1</b:widget-setting>
+      <b:widget-setting name='useImage'>true</b:widget-setting>
+      <b:widget-setting name='shrinkToFit'>false</b:widget-setting>
+      <b:widget-setting name='imagePlacement'>BEHIND</b:widget-setting>
+      <b:widget-setting name='displayWidth'>1536</b:widget-setting>
+    </b:widget-settings>
+    <b:includable id='main'><a expr:href='data:blog.homepageUrl'><b:if cond='data:sourceUrl'><img class='sitelogo' expr:alt='data:blog.title' height='272' src='https://cdn.jsdelivr.net/gh/Akter-Molla/newscard-blogger-site-thems@main/logo.png' width='600'/><b:else/><span class='mark'>NC</span><span><data:blog.title/></span></b:if></a></b:includable>
+    <b:includable id='behindImageStyle'>
+    <b:if cond='data:sourceUrl'>
+      <b:include cond='data:this.image' data='{                    image: data:this.image,                    selector: &quot;.header-widget&quot;                  }' name='responsiveImageStyle'/>
+      <b:with value='data:shrinkToFit ? &quot;100%&quot; : &quot;cover&quot;' var='backgroundSize'>
+      <style type='text/css'>
+        .header-widget {
+          background-position: <data:blog.locale.languageAlignment/>;
+          background-repeat: no-repeat;
+          background-size: <data:backgroundSize/>;
+        }
+      </style>
+      </b:with>
+    </b:if>
+  </b:includable>
+    <b:includable id='description'>
+    <p>
+      <data:this.description/>
+    </p>
+  </b:includable>
+    <b:includable id='image'>
+    <a class='header-image-wrapper' expr:href='data:blog.homepageUrl'>
+      <b:with value='data:shrinkToFit ? &quot;header-widget-img-shrink-to-fit&quot;: &quot;&quot;' var='imageClass'>
+      <b:include data='{                                                 image: data:image,                                                 imageClass: data:imageClass,                                                 altText: data:blog.title.escaped,                                                 originalWidth: data:width,                                                 originalHeight: data:height                                               }' name='responsiveImage'/>
+      </b:with>
+    </a>
+  </b:includable>
+    <b:includable id='shrinkToFitStyle'>
+    <style type='text/css'>
+      .header-widget-img-shrink-to-fit {
+        max-width: 100%;
+        height: auto;
+        object-fit: scale-down;
+      }
+    </style>
+  </b:includable>
+    <b:includable id='title'>
+    <h1>
+      <b:tag cond='data:view.url != data:blog.homepageUrl' expr:href='data:blog.homepageUrl' name='a'>
+        <data:title/>
+      </b:tag>
+    </h1>
+  </b:includable>
+  </b:widget>
+</b:section>
+<div class='right'><b:section class='menu' id='menu' name='Menu' showaddelement='yes'>
+  <b:widget id='LinkList1' locked='false' title='' type='LinkList' version='2' visible='true'>
+    <b:widget-settings>
+      <b:widget-setting name='sorting'>NONE</b:widget-setting>
+      <b:widget-setting name='text-1'>য&#2507;গ&#2494;য&#2507;গ</b:widget-setting>
+      <b:widget-setting name='link-1'>https://newscardpro.blogspot.com/p/contactus.html</b:widget-setting>
+      <b:widget-setting name='text-0'>হ&#2507;ম</b:widget-setting>
+      <b:widget-setting name='link-0'>/</b:widget-setting>
+    </b:widget-settings>
+    <b:includable id='main'><b:if cond='data:title'><h3><data:title/></h3></b:if><ul><b:loop values='data:links' var='link'><li><a expr:href='data:link.target'><data:link.name/></a></li></b:loop></ul></b:includable>
+    <b:includable id='content'>
+ <div class='widget-content'>
+   <ul>
+     <b:loop values='data:links' var='link'>
+       <li><a expr:href='data:link.target'><data:link.name/></a></li>
+     </b:loop>
+   </ul>
+ </div>
+</b:includable>
+  </b:widget>
+</b:section>
+<b:if cond='data:view.isHomepage'><nav><button class='btn small' data-brand='1' type='button'>ন&#2494;ম ও ল&#2507;গ&#2507;</button><button class='pill' hidden='hidden' id='badge' type='button'/><button class='btn primary small' id='open-plans' type='button'>&#9733; প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম</button></nav></b:if></div>
+</div></header>
+<b:section class='ad' id='ad-top' name='Ad - Header' showaddelement='yes'/>
+<div class='layout'>
+<b:if cond='data:view.isHomepage'><b:section class='rail left' id='ad-left' name='Ad - Left side' showaddelement='yes'/></b:if>
+<main class='wrap'>
+<b:if cond='data:view.isHomepage'>
+<div class='msg' hidden='hidden' id='msg'/>
+<section id='home'><div class='notice remind' hidden='hidden' id='remind'><span id='remind-text'/><button class='btn primary small' id='remind-btn' type='button'>র&#2495;ন&#2495;উ কর&#2497;ন</button></div><div class='notice offer' hidden='hidden' id='offer'><span id='offer-text'/><b id='offer-code'/><button class='btn primary small' id='offer-btn' type='button'>অফ&#2494;র ন&#2495;ন</button></div>
+<nav aria-label='বিভাগ' class='quick'>
+<button data-go='popular-sec' type='button'>জনপ&#2509;র&#2495;য&#2492; ড&#2495;জ&#2494;ইন</button><button data-go='fgrid' type='button'>ফট&#2507; ফ&#2509;র&#2503;ম</button><button data-go='grid' type='button'>ন&#2495;উজ ক&#2494;র&#2509;ড <em>নত&#2497;ন</em></button><a href='#/studio'>ন&#2495;জ&#2503; ড&#2495;জ&#2494;ইন</a><button data-go='make-own' type='button'>আপন&#2494;র ফ&#2509;র&#2503;ম দ&#2495;ন</button>
+</nav>
+<a class='ribbon' href='#/editor/frame-newyear' id='ribbon'>🎉 শ&#2497;ভ নববর&#2509;ষ ২০২৭: শ&#2497;ভ&#2503;চ&#2509;ছ&#2494; ক&#2494;র&#2509;ড ব&#2494;ন&#2494;ন &#8594;</a>
+<button hidden='hidden' id='ncp-install' class='btn' style='margin:0 0 14px;width:100%' type='button'>📲 অ&#2509;য&#2494;প ইনস&#2509;টল কর&#2497;ন</button>
+<div class='hx'>
+<div class='hx-top'>
+<div class='hx-text'><span class='hx-chip'>&#10024; এক ক&#2509;ল&#2495;ক&#2503; ফ&#2509;র&#2503;ম ও ক&#2494;র&#2509;ড</span>
+<h1>আপন&#2494;র ছব&#2495; দ&#2495;য&#2492;&#2503; ব&#2494;ন&#2494;ন <em>পছন&#2509;দ&#2503;র ফট&#2507; ক&#2494;র&#2509;ড</em></h1>
+<p>ড&#2495;জ&#2494;ইন ব&#2503;ছ&#2503; ন&#2495;ন, ন&#2494;ম ও ছব&#2495; দ&#2495;ন, ড&#2494;উনল&#2507;ড কর&#2497;ন&#2404;</p>
+<div class='hx-cta'><button class='btn hx-go' id='start' type='button'>ত&#2504;র&#2495; কর&#2497;ন <span>&#8594;</span></button><button class='btn hx-all' id='to-frames' type='button'>সব দ&#2503;খ&#2497;ন</button></div>
+<ul class='hx-pills'><li><span class='stat'><b id='total'>0</b>ট&#2495; ন&#2495;উজ ট&#2503;মপ&#2509;ল&#2503;ট</span></li><li>&#10003; ব&#2494;&#2434;ল&#2494; ফন&#2509;ট</li><li>&#10003; HD ড&#2494;উনল&#2507;ড</li></ul></div>
+<div aria-hidden='true' class='hx-art'>
+<div class='hx-card c1'><i/><b/><b/></div>
+<div class='hx-card c2'><i/><b/><b/></div>
+<div class='hx-card c3'><span>আপন&#2494;র ছব&#2495;</span><i/><strong>শ&#2497;ভ নববর&#2509;ষ</strong><small>২০২৭</small></div>
+<div class='hx-float f1'>📸</div><div class='hx-float f2'>🎉</div><div class='hx-float f3'>&#11015;&#65039; HD</div>
+</div>
+</div>
+<div class='grid featured' id='featured'/>
+</div>
+
+<section id='popular-sec'><h2 class='sec'>ব&#2494;ছ&#2494;ই কর&#2494; ড&#2495;জ&#2494;ইন</h2><div class='grid' id='popular'/></section>
+<section class='season' hidden='hidden' id='season'><div id='season-thumb'/><div><h2 id='season-title'/><p id='season-left'/><button class='btn primary' id='season-go' type='button'>ফ&#2509;র&#2503;মট&#2495; ব&#2509;যবহ&#2494;র কর&#2497;ন</button></div></section>
+
+
+<h2 class='sec'>ন&#2495;উজ ফট&#2507; ক&#2494;র&#2509;ড ট&#2503;মপ&#2509;ল&#2503;ট</h2>
+<input id='search' placeholder='টেমপ্লেট খুঁজুন' type='search'/><div class='acts' id='cats'/><div class='grid' id='grid'/><b:section class='ad' id='ad-mid' name='Ad - Between templates and frames' showaddelement='yes'/><h2 class='sec' id='frames'>ফট&#2507; ফ&#2509;র&#2503;ম</h2><p class='lead'>ফ&#2509;র&#2503;ম ব&#2503;ছ&#2503; ন&#2495;ন, ন&#2495;জ&#2503;র ছব&#2495; দ&#2495;ন, ড&#2494;উনল&#2507;ড কর&#2497;ন&#2404;</p><div class='acts fcats' id='fcats'/><div class='grid' id='fgrid'/>
+<b:section class='ad' id='ad-home' name='Ad - Below templates' showaddelement='yes'/>
+<section class='studio' id='studio'><h2 class='sec'>ন&#2495;জ&#2503;র মত&#2507; ড&#2495;জ&#2494;ইন কর&#2497;ন</h2><p class='lead'>খ&#2494;ল&#2495; ক&#2509;য&#2494;নভ&#2494;স&#2503; ল&#2503;খ&#2494;, ছব&#2495;, শ&#2503;প, আইকন ও ব&#2509;য&#2494;কগ&#2509;র&#2494;উন&#2509;ড স&#2494;জ&#2494;ন&#2404;</p><div class='sizes'><a class='size' href='#/editor/custom-1080x1080'><i>&#11035;</i><b>বর&#2509;গ প&#2507;স&#2509;ট</b><span>1080 &#215; 1080</span></a><a class='size' href='#/editor/custom-1080x1350'><i>📱</i><b>লম&#2509;ব&#2494; প&#2507;স&#2509;ট</b><span>1080 &#215; 1350</span></a><a class='size' href='#/editor/custom-1080x1920'><i>📲</i><b>স&#2509;ট&#2507;র&#2495;</b><span>1080 &#215; 1920</span></a><a class='size' href='#/editor/custom-1200x630'><i>🔗</i><b>ফ&#2503;সব&#2497;ক ল&#2495;&#2434;ক</b><span>1200 &#215; 630</span></a><a class='size' href='#/editor/custom-1280x720'><i>&#9654;&#65039;</i><b>ইউট&#2495;উব থ&#2494;ম&#2509;বন&#2503;ইল</b><span>1280 &#215; 720</span></a><a class='size' href='#/editor/custom-1640x624'><i>🖼&#65039;</i><b>ফ&#2503;সব&#2497;ক কভ&#2494;র</b><span>1640 &#215; 624</span></a></div>
+<form class='own' id='own'><input aria-label='প্রস্থ' id='own-w' max='3000' min='200' placeholder='প্রস্থ (px)' required='required' type='number'/><span>&#215;</span><input aria-label='উচ্চতা' id='own-h' max='3000' min='200' placeholder='উচ্চতা (px)' required='required' type='number'/><button class='btn primary' type='submit'>ন&#2495;জ&#2503;র স&#2494;ইজ&#2503; শ&#2497;র&#2497;</button></form></section>
+<div id='video-sec'><b:section class='vsec' id='video-slides' maxwidgets='1' name='Video slides (YouTube / Drive)' showaddelement='yes'>
+  <b:widget id='LinkList3' locked='false' title='ভিডিও দেখুন' type='LinkList' version='2' visible='true'>
+    <b:widget-settings>
+      <b:widget-setting name='sorting'>NONE</b:widget-setting>
+      <b:widget-setting name='text-1'>আত&#2509;ন ন&#2495;য়ন&#2509;ত&#2509;রন</b:widget-setting>
+      <b:widget-setting name='link-1'>https://www.youtube.com/watch?v=vmpRna1qoO0</b:widget-setting>
+      <b:widget-setting name='text-0'>ট&#2495;উট&#2507;র&#2495;য&#2492;&#2494;ল | ক&#2494;র&#2509;ড ব&#2494;ন&#2494;ন&#2507;র ন&#2495;য&#2492;ম</b:widget-setting>
+      <b:widget-setting name='link-0'><![CDATA[https://www.youtube.com/watch?v=jtUyNztpgCo&t=7s]]></b:widget-setting>
+    </b:widget-settings>
+    <b:includable id='main'><b:if cond='data:links.any'><b:if cond='data:title'><h2><data:title/></h2></b:if><ul class='vlist'><b:loop values='data:links' var='link'><li><a expr:href='data:link.target' rel='noopener' target='_blank'><data:link.name/></a></li></b:loop></ul></b:if></b:includable>
+    <b:includable id='content'>
+ <div class='widget-content'>
+   <ul>
+     <b:loop values='data:links' var='link'>
+       <li><a expr:href='data:link.target'><data:link.name/></a></li>
+     </b:loop>
+   </ul>
+ </div>
+</b:includable>
+  </b:widget>
+</b:section></div>
+<div class='strip'>
+<div><strong>প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম: আনল&#2495;ম&#2495;ট&#2503;ড ড&#2494;উনল&#2507;ড</strong><span id='price2'/></div>
+<div class='acts'><button class='btn primary' data-plans='1' type='button'>ক&#2495;ন&#2497;ন / র&#2495;ন&#2495;উ কর&#2497;ন</button><button class='btn' data-plans='1' type='button'>ক&#2507;ড আছ&#2503;? চ&#2494;ল&#2497; কর&#2497;ন</button></div>
+</div>
+<div class='brandcta'><div><h2>একব&#2494;র স&#2503;ভ কর&#2497;ন, প&#2509;রত&#2495;ব&#2494;র ল&#2495;খত&#2503; হব&#2503; ন&#2494;</h2><p>প&#2503;জ ব&#2494; চ&#2509;য&#2494;ন&#2503;ল&#2503;র ন&#2494;ম, ওয&#2492;&#2503;বস&#2494;ইট ও ল&#2507;গ&#2507; স&#2503;ভ কর&#2503; র&#2494;খ&#2497;ন&#2404; সব ট&#2503;মপ&#2509;ল&#2503;ট&#2503; ন&#2495;জ&#2503; থ&#2503;ক&#2503; বস&#2503; য&#2494;ব&#2503;&#2404;</p></div><button class='btn primary big' data-brand='1' type='button'>ন&#2494;ম ও ল&#2507;গ&#2507; স&#2503;ট কর&#2497;ন</button></div>
+<b:section class='area' id='home-top' name='Home - Below hero' showaddelement='yes'/>
+<div class='makeown' id='make-own'><h2>আপন&#2494;র ন&#2495;জ&#2503;র ফ&#2509;র&#2503;ম এখ&#2494;ন&#2503; য&#2507;গ করত&#2503; চ&#2494;ন?</h2><p>দল, প&#2509;রত&#2495;ষ&#2509;ঠ&#2494;ন ব&#2494; অন&#2497;ষ&#2509;ঠ&#2494;ন&#2503;র ফ&#2509;র&#2503;ম&#2503;র জন&#2509;য আম&#2494;দ&#2503;র জ&#2494;ন&#2494;ন&#2404;</p>
+<div class='acts'><a class='btn' href='tel:+8801822922882'>📞 01822922882</a><a class='btn primary' href='https://wa.me/8801822922882' rel='noopener' target='_blank'>WhatsApp কর&#2497;ন</a><a class='btn' href='https://newscardpro.blogspot.com/p/contactus.html'>&#9993;&#65039; য&#2507;গ&#2494;য&#2507;গ ফর&#2509;ম</a></div></div>
+<details class='moreinfo'><summary>ব্যবহারের নিয়ম, ফিচার এবং ফ্রি ও প্রিমিয়ামের পার্থক্য</summary>
+<div class='about'><h2 class='sec'>ফ&#2509;র&#2495; ন&#2495;উজ ফট&#2507; ক&#2494;র&#2509;ড জ&#2503;ন&#2494;র&#2503;টর</h2><p>ব&#2494;&#2434;ল&#2494; ও ই&#2434;র&#2503;জ&#2495; স&#2434;ব&#2494;দ, খ&#2503;ল&#2494;, উক&#2509;ত&#2495;, শ&#2507;ক স&#2434;ব&#2494;দ ব&#2494; ব&#2495;জ&#2509;ঞপ&#2509;ত&#2495;র ক&#2494;র&#2509;ড ব&#2494;ন&#2494;ন সর&#2494;সর&#2495; ম&#2507;ব&#2494;ইল ব&#2494; কম&#2509;প&#2495;উট&#2494;র&#2503;র ব&#2509;র&#2494;উজ&#2494;র&#2503;&#2404; ক&#2507;ন&#2507; অ&#2509;য&#2494;প ইনস&#2509;টল করত&#2503; হয&#2492; ন&#2494;&#2404; শ&#2497;র&#2497; করত&#2503; অ&#2509;য&#2494;ক&#2494;উন&#2509;টও ল&#2494;গ&#2503; ন&#2494;&#2404;</p></div>
+<ol class='steps'><li><h3>ট&#2503;মপ&#2509;ল&#2503;ট ব&#2494;ছ&#2497;ন</h3><p>ক&#2509;য&#2494;ট&#2494;গর&#2495; ব&#2494; স&#2494;র&#2509;চ থ&#2503;ক&#2503; পছন&#2509;দ&#2503;র ড&#2495;জ&#2494;ইন খ&#2497;ল&#2497;ন&#2404;</p></li><li><h3>তথ&#2509;য দ&#2495;ন</h3><p>শ&#2495;র&#2507;ন&#2494;ম ল&#2495;খ&#2497;ন, ছব&#2495; ও ল&#2507;গ&#2507; য&#2507;গ কর&#2497;ন&#2404;</p></li><li><h3>ড&#2494;উনল&#2507;ড কর&#2497;ন</h3><p>PNG ব&#2494; JPG, চ&#2494;ইল&#2503; HD স&#2494;ইজ&#2503;&#2404;</p></li></ol>
+<h2 class='sec'>য&#2494; য&#2494; প&#2494;ব&#2503;ন</h2>
+<div class='features'>
+<div><i>🗞&#65039;</i><h3>ন&#2494;ন&#2494; ধরন&#2503;র ফ&#2509;র&#2503;ম</h3><p>স&#2434;ব&#2494;দ, খ&#2503;ল&#2494;, উক&#2509;ত&#2495;, তথ&#2509;য ও স&#2509;ট&#2507;র&#2495; স&#2494;ইজ&#2503;র আল&#2494;দ&#2494; ড&#2495;জ&#2494;ইন&#2404;</p></div>
+<div><i>&#9999;&#65039;</i><h3>সহজ এড&#2495;টর</h3><p>ল&#2503;খ&#2494;, ছব&#2495; ও ল&#2507;গ&#2507; সর&#2494;ন, ছ&#2507;ট-বড&#2492; কর&#2497;ন, ঘ&#2507;র&#2494;ন&#2404;</p></div>
+<div><i>🖼&#65039;</i><h3>HD ছব&#2495;</h3><p>ক&#2494;র&#2509;ড আপন&#2494;র ড&#2495;ভ&#2494;ইস&#2503;ই ত&#2504;র&#2495; হয&#2492;, ত&#2494;ই ড&#2494;উনল&#2507;ড দ&#2509;র&#2497;ত&#2404;</p></div>
+<div><i>💾</i><h3>ড&#2495;জ&#2494;ইন স&#2503;ভ</h3><p>অর&#2509;ধ&#2503;ক ক&#2494;জ র&#2503;খ&#2503; পর&#2503; আব&#2494;র খ&#2497;ল&#2503; শ&#2503;ষ কর&#2497;ন&#2404;</p></div>
+</div>
+<h2 class='sec'>ক&#2494;দ&#2503;র জন&#2509;য</h2>
+<div class='features'><div><i>📰</i><h3>অনল&#2494;ইন প&#2507;র&#2509;ট&#2494;ল</h3><p>প&#2509;রত&#2495;ট&#2495; খবর&#2503;র জন&#2509;য দ&#2509;র&#2497;ত ফট&#2507; ক&#2494;র&#2509;ড&#2404;</p></div><div><i>📱</i><h3>ফ&#2503;সব&#2497;ক প&#2503;জ</h3><p>শ&#2503;য&#2492;&#2494;র কর&#2494;র মত&#2507; পর&#2495;চ&#2509;ছন&#2509;ন প&#2507;স&#2509;ট&#2404;</p></div><div><i>🏫</i><h3>প&#2509;রত&#2495;ষ&#2509;ঠ&#2494;ন</h3><p>ব&#2495;জ&#2509;ঞপ&#2509;ত&#2495;, শ&#2497;ভ&#2503;চ&#2509;ছ&#2494; ও শ&#2507;ক ব&#2494;র&#2509;ত&#2494;&#2404;</p></div><div><i>🛍&#65039;</i><h3>ব&#2509;যবস&#2494;</h3><p>দ&#2494;ম&#2503;র ত&#2494;ল&#2495;ক&#2494; ও ঘ&#2507;ষণ&#2494;&#2404;</p></div></div>
+<h2 class='sec'>ফ&#2509;র&#2495; ও প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম</h2>
+<table class='compare'><tbody><tr><th>স&#2497;ব&#2495;ধ&#2494;</th><th>ফ&#2509;র&#2495;</th><th>প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম</th></tr><tr><td>স&#2494;ধ&#2494;রণ ট&#2503;মপ&#2509;ল&#2503;ট ও এড&#2495;ট&#2495;&#2434; ট&#2497;ল</td><td>&#10003;</td><td>&#10003;</td></tr><tr><td>👑 প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম ট&#2503;মপ&#2509;ল&#2503;ট</td><td>শ&#2497;ধ&#2497; প&#2509;র&#2495;ভ&#2495;উ</td><td>&#10003;</td></tr><tr><td>ব&#2494;ল&#2509;ক ক&#2494;র&#2509;ড</td><td>&#10007;</td><td>&#10003;</td></tr><tr><td>ক&#2494;র&#2509;ড ড&#2494;উনল&#2507;ড</td><td>৩ট&#2495; জলছ&#2494;প ছ&#2494;ড&#2492;&#2494; + ১০ট&#2495; জলছ&#2494;পসহ</td><td>আনল&#2495;ম&#2495;ট&#2503;ড</td></tr><tr><td>জলছ&#2494;প</td><td>৩ট&#2495;র পর&#2503;</td><td>ন&#2503;ই</td></tr><tr><td>ম&#2507;ব&#2494;ইল ও কম&#2509;প&#2495;উট&#2494;র&#2503; ব&#2509;যবহ&#2494;র</td><td>&#10003;</td><td>&#10003; ইম&#2503;ইল ও PIN দ&#2495;য&#2492;&#2503;</td></tr></tbody></table>
+</details>
+<b:section class='ad' id='ad-content' name='Ad - Before FAQ' showaddelement='yes'/><h2 class='sec'>স&#2494;ধ&#2494;রণ প&#2509;রশ&#2509;ন</h2>
+<div class='faq'><details><summary>প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম ক&#2496;ভ&#2494;ব&#2503; ক&#2495;নব?</summary><p>ট&#2494;ক&#2494; প&#2494;ঠ&#2495;য&#2492;&#2503; &quot;প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম ক&#2495;ন&#2497;ন&quot; ফর&#2509;ম&#2503; প&#2509;য&#2494;ক&#2503;জ, ইম&#2503;ইল, নম&#2509;বর, TrxID ও সময&#2492; দ&#2495;ন&#2404; য&#2494;চ&#2494;ই শ&#2503;ষ&#2503; ইম&#2503;ইল&#2503; PIN প&#2494;ব&#2503;ন&#2404;</p></details><details><summary>অন&#2509;য ফ&#2507;ন ব&#2494; কম&#2509;প&#2495;উট&#2494;র&#2503; চলব&#2503;?</summary><p>হ&#2509;য&#2494;&#2433;&#2404; প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম ব&#2494;টন&#2503; একই ইম&#2503;ইল ও PIN দ&#2495;ল&#2503;ই ম&#2503;য&#2492;&#2494;দ পর&#2509;যন&#2509;ত চলব&#2503;&#2404;</p></details><details><summary>ড&#2494;উনল&#2507;ড কর&#2494; ক&#2494;র&#2509;ড&#2503; জলছ&#2494;প থ&#2494;ক&#2503;?</summary><p>ফ&#2509;র&#2495;ত&#2503; প&#2509;রথম ৩ট&#2495;ত&#2503; জলছ&#2494;প থ&#2494;ক&#2503; ন&#2494;, পর&#2503;র ১০ট&#2495;ত&#2503; থ&#2494;ক&#2503;&#2404; প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম&#2503; ক&#2507;ন&#2507; জলছ&#2494;প ন&#2503;ই&#2404;</p></details><details><summary>আম&#2494;র ছব&#2495; ক&#2495; ক&#2507;থ&#2494;ও আপল&#2507;ড হয&#2492;?</summary><p>ন&#2494;&#2404; ক&#2494;র&#2509;ড আপন&#2494;র ব&#2509;র&#2494;উজ&#2494;র&#2503;ই ত&#2504;র&#2495; হয&#2492;&#2404;</p></details></div>
+<div class='contact' hidden='hidden' id='order'><h2 class='sec'>প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম ক&#2495;ন&#2497;ন</h2><p class='lead' id='payto'/><form id='oform'>
+<div class='plans-pick' id='plans'/>
+<input autocomplete='name' name='name' placeholder='আপনার নাম' required='required' type='text'/>
+<input autocomplete='email' name='email' placeholder='ইমেইল (এই ইমেইলে প্রিমিয়াম চালু হবে)' required='required' type='email'/>
+<select name='method'><option>ব&#2495;ক&#2494;শ</option><option>নগদ</option><option>রক&#2503;ট</option><option>অন&#2509;য&#2494;ন&#2509;য</option></select>
+<input inputmode='tel' name='sender' placeholder='যে নম্বর থেকে টাকা পাঠিয়েছেন' required='required' type='tel'/>
+<input name='trxid' placeholder='ট্রানজেকশন আইডি (TrxID)' required='required' type='text'/>
+<input inputmode='numeric' name='amount' placeholder='কত টাকা পাঠিয়েছেন' required='required' type='text'/>
+<label>ট&#2494;ক&#2494; প&#2494;ঠ&#2494;ন&#2507;র ত&#2494;র&#2495;খ ও সময&#2492;<input name='time' required='required' type='datetime-local'/></label>
+<input autocomplete='off' id='coupon' name='coupon' placeholder='কুপন কোড (থাকলে)' type='text'/><p id='coupon-msg'/>
+<input autocomplete='off' class='honey' name='_honey' tabindex='-1' type='text'/>
+<button class='btn primary' type='submit'>প&#2503;ম&#2503;ন&#2509;ট&#2503;র তথ&#2509;য প&#2494;ঠ&#2494;ন</button><p id='omsg' role='status'/></form></div>
+<div class='support' hidden='hidden' id='support'><div><h2>স&#2494;হ&#2494;য&#2509;য দরক&#2494;র?</h2><p>ক&#2503;ন&#2494;, র&#2495;ন&#2495;উ ব&#2494; ব&#2509;যবহ&#2494;র ন&#2495;য&#2492;&#2503; WhatsApp-এ ল&#2495;খ&#2497;ন: <b id='s-num'/></p></div><div class='acts'><a class='btn primary' id='s-wa' rel='noopener' target='_blank'>WhatsApp কর&#2497;ন</a><button class='btn' id='s-copy' type='button'>নম&#2509;বর কপ&#2495;</button></div></div>
+<div class='legal'><h2>দ&#2494;য&#2492;ম&#2497;ক&#2509;ত&#2495; ব&#2495;জ&#2509;ঞপ&#2509;ত&#2495;</h2><p>এই ট&#2497;ল শ&#2497;ধ&#2497; সৎ ও আইনসম&#2509;মত ক&#2494;জ&#2503;র জন&#2509;য&#2404; ভ&#2497;য&#2492;&#2494; খবর, গ&#2497;জব ব&#2494; অন&#2509;য প&#2509;রত&#2495;ষ&#2509;ঠ&#2494;ন&#2503;র ন&#2494;ম&#2503; ক&#2494;র&#2509;ড ব&#2494;ন&#2494;ন&#2507; য&#2494;ব&#2503; ন&#2494;&#2404; ত&#2504;র&#2495; কর&#2494; ক&#2494;র&#2509;ড&#2503;র সম&#2509;প&#2498;র&#2509;ণ দ&#2494;য&#2492; ব&#2509;যবহ&#2494;রক&#2494;র&#2496;র&#2404;</p></div>
+
+</section>
+<section hidden='hidden' id='editor'>
+<div class='bar'><a class='btn' href='#/'>&#8592; ট&#2503;মপ&#2509;ল&#2503;ট</a><strong id='title'/><span><button class='btn' id='reset' type='button'>র&#2495;স&#2503;ট</button> <button class='btn primary' id='dl' type='button'>ড&#2494;উনল&#2507;ড</button></span></div>
+<div class='acts tools'><button class='btn small' id='undo' type='button'>&#8630; আগ&#2503;র</button><button class='btn small' id='redo' type='button'>&#8631; পর&#2503;র</button>
+<select aria-label='সাইজ' id='size'><option value=''>আসল স&#2494;ইজ</option><option value='1080x1080'>বর&#2509;গ প&#2507;স&#2509;ট 1080&#215;1080</option><option value='1080x1350'>লম&#2509;ব&#2494; প&#2507;স&#2509;ট 1080&#215;1350</option><option value='1080x1920'>স&#2509;ট&#2507;র&#2495; 1080&#215;1920</option><option value='1200x630'>ফ&#2503;সব&#2497;ক ল&#2495;&#2434;ক 1200&#215;630</option><option value='1280x720'>ইউট&#2495;উব 1280&#215;720</option></select><select id='format'><option value='image/png'>PNG</option><option value='image/jpeg'>JPG</option></select><select id='scale'><option value='1'>স&#2494;ধ&#2494;রণ</option><option value='2'>HD (২ গ&#2497;ণ)</option></select>
+<button class='btn small' id='share' type='button'>শ&#2503;য&#2492;&#2494;র</button><button class='btn small' id='save' type='button'>ড&#2495;জ&#2494;ইন স&#2503;ভ</button><label class='btn small'>ড&#2495;জ&#2494;ইন খ&#2497;ল&#2497;ন<input accept='.json' hidden='hidden' id='load' type='file'/></label></div>
+<details class='bulk'><summary>📚 একস&#2494;থ&#2503; অন&#2503;ক ক&#2494;র&#2509;ড ব&#2494;ন&#2494;ন (প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম)</summary>
+<p>ধর&#2497;ন আজ ১০ট&#2495; খবর আছ&#2503;&#2404; ১০ ব&#2494;র ক&#2494;র&#2509;ড ন&#2494; ব&#2494;ন&#2495;য&#2492;&#2503; ১০ট&#2495; শ&#2495;র&#2507;ন&#2494;ম একব&#2494;র&#2503; ল&#2495;খ&#2503; দ&#2495;ন, ১০ট&#2495; ক&#2494;র&#2509;ড একস&#2494;থ&#2503; ত&#2504;র&#2495; হব&#2503;&#2404;</p>
+<ol><li>আগ&#2503; ছব&#2495;, ল&#2507;গ&#2507; ও র&#2434; ঠ&#2495;ক কর&#2497;ন&#2404; এগ&#2497;ল&#2507; সব ক&#2494;র&#2509;ড&#2503; একই থ&#2494;কব&#2503;&#2404;</li><li>ন&#2495;চ&#2503;র ঘর&#2503; <b>প&#2509;রত&#2495; ল&#2494;ইন&#2503; একট&#2495; খবর&#2503;র শ&#2495;র&#2507;ন&#2494;ম</b> ল&#2495;খ&#2497;ন&#2404;</li><li>ব&#2494;টন&#2503; চ&#2494;প&#2497;ন&#2404; সব ক&#2494;র&#2509;ড একট&#2495; ZIP ফ&#2494;ইল&#2503; ন&#2494;মব&#2503;, স&#2503;ট&#2495; খ&#2497;লল&#2503; ছব&#2495;গ&#2497;ল&#2507; প&#2494;ব&#2503;ন&#2404;</li></ol>
+<textarea id='bulk-text' placeholder='প্রথম খবরের শিরোনাম দ্বিতীয় খবরের শিরোনাম তৃতীয় খবরের শিরোনাম' rows='5'/>
+<p class='hint'>ক&#2494;র&#2509;ড&#2503; দ&#2497;ই ল&#2494;ইন&#2503;র ল&#2503;খ&#2494; থ&#2494;কল&#2503; এভ&#2494;ব&#2503; ল&#2495;খ&#2497;ন: বড&#2492; শ&#2495;র&#2507;ন&#2494;ম | ছ&#2507;ট ল&#2503;খ&#2494;</p>
+<div class='acts'><button class='btn small' id='bulk-demo' type='button'>উদ&#2494;হরণ বস&#2495;য&#2492;&#2503; দ&#2503;খ&#2497;ন</button><button class='btn primary' id='bulk-go' type='button'>সব ক&#2494;র&#2509;ড ড&#2494;উনল&#2507;ড কর&#2497;ন</button></div><p id='bulk-msg' role='status'/></details>
+<div class='editor'>
+<div class='stage'><canvas height='1080' id='cv' width='1080'/><p class='hint'>ল&#2503;খ&#2494; ব&#2494; ছব&#2495; ধর&#2503; সর&#2494;ন, ন&#2496;ল ক&#2507;ন&#2494; ট&#2503;ন&#2503; ছ&#2507;ট-বড&#2492; কর&#2497;ন</p></div>
+<div class='panel'><div class='tabs'><button class='btn' id='t-text' type='button'>ল&#2503;খ&#2494;</button><button class='btn' id='t-image' type='button'>ছব&#2495; ও শ&#2503;প</button><button class='btn' id='t-color' type='button'>র&#2434;</button></div><div id='fields'/></div>
+</div>
+<b:section class='ad' id='ad-editor' name='Ad - Below editor' showaddelement='yes'/>
+</section>
+<section class='admin' hidden='hidden' id='admin'><h2>প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম চ&#2494;ল&#2497; কর&#2497;ন</h2>
+<input id='a-email' placeholder='গ্রাহকের ইমেইল' type='email'/><label>ম&#2503;য&#2492;&#2494;দ শ&#2503;ষ&#2503;র ত&#2494;র&#2495;খ<input id='a-date' type='date'/></label><div class='acts'><button class='btn small' id='m1' type='button'>+১ ম&#2494;স</button><button class='btn small' id='m3' type='button'>+৩ ম&#2494;স</button><button class='btn small' id='m6' type='button'>+৬ ম&#2494;স</button><button class='btn small' id='m12' type='button'>+১ বছর</button></div><label>ন&#2507;ট (ট&#2494;ক&#2494;, TrxID)<input id='a-note' type='text'/></label><label>PIN (ফ&#2494;&#2433;ক&#2494; র&#2494;খল&#2503; ন&#2495;জ&#2503; ত&#2504;র&#2495; হব&#2503;)<input id='a-pin' inputmode='numeric' maxlength='4' type='text'/></label>
+<button class='btn primary' id='a-make' type='button'>ত&#2504;র&#2495; কর&#2497;ন</button><p id='a-msg'/>
+<label>premium.txt-এর ল&#2494;ইন<textarea id='a-line' readonly='readonly' rows='3'/></label><button class='btn primary' id='a-copy' type='button'>ল&#2494;ইন কপ&#2495; কর&#2497;ন</button>
+
+<div class='form' hidden='hidden' id='a-share'><label>গ&#2509;র&#2494;হক&#2503;র অ&#2509;য&#2494;ক&#2509;ট&#2495;ভ&#2503;শন ল&#2495;&#2434;ক<input id='a-link' onclick='this.select()' readonly='readonly' type='text'/></label><button class='btn primary' id='a-pinmail' type='button'>গ&#2509;র&#2494;হক&#2503;র ইম&#2503;ইল&#2503; PIN প&#2494;ঠ&#2494;ন</button><a class='btn primary' id='a-wa' rel='noopener' target='_blank'>WhatsApp-এ প&#2494;ঠ&#2494;ন</a></div>
+<a class='btn' hidden='hidden' id='a-mailto'>ইম&#2503;ইল অ&#2509;য&#2494;প থ&#2503;ক&#2503; প&#2494;ঠ&#2494;ন</a>
+<details class='ledger'><summary><b>👑 প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম ট&#2503;মপ&#2509;ল&#2503;ট ব&#2494;ছ&#2494;ই কর&#2497;ন (<span id='pp-count'>0</span>ট&#2495;)</b></summary><p class='hint'>য&#2503;গ&#2497;ল&#2507;ত&#2503; ট&#2495;ক দ&#2503;ব&#2503;ন স&#2503;গ&#2497;ল&#2507; শ&#2497;ধ&#2497; প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম গ&#2509;র&#2494;হক ড&#2494;উনল&#2507;ড করত&#2503; প&#2494;রব&#2503;ন&#2404;</p><input id='pp-search' placeholder='নাম বা গ্রুপ দিয়ে খুঁজুন' type='search'/><div id='pp-list'/><div class='acts'><button class='btn primary small' id='pp-save' type='button'>premium-list.json ন&#2494;ম&#2494;ন</button><button class='btn small' id='pp-none' type='button'>সব ট&#2495;ক ত&#2497;ল&#2497;ন</button></div><p id='pp-msg'/></details><div class='ledger'><h3>গ&#2509;র&#2494;হক ত&#2494;ল&#2495;ক&#2494; (<span id='a-count'>0</span>)</h3><input id='a-search' placeholder='ইমেইল বা নোট দিয়ে খুঁজুন' type='search'/><div class='acts'><button class='btn small' id='a-csv' type='button'>Excel (CSV) ন&#2494;ম&#2494;ন</button><button class='btn small' id='a-backup' type='button'>ব&#2509;য&#2494;কআপ ন&#2494;ম&#2494;ন</button></div><label>ব&#2509;য&#2494;কআপ থ&#2503;ক&#2503; ফ&#2503;রত আন&#2497;ন<input accept='.json' id='a-restore' type='file'/></label><div id='a-list'/></div></section>
+
+<div id='extra'><b:section class='area' id='home-content' name='Home - Text and widgets' showaddelement='yes'/></div>
+</b:if>
+<div expr:class='data:view.isHomepage ? &quot;content home&quot; : &quot;content&quot;'>
+<div id='posts'>
+<b:if cond='data:view.isHomepage'><h2 class='sec'>ব&#2509;লগ ও গ&#2494;ইড</h2></b:if>
+<b:if cond='data:view.isSingleItem'><b:section class='ad' id='ad-post-top' name='Ad - Above post' showaddelement='yes'/></b:if>
+<b:section class='blog' id='main-blog' name='Posts' showaddelement='yes'>
+  <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
+    <b:widget-settings>
+      <b:widget-setting name='showDateHeader'>false</b:widget-setting>
+      <b:widget-setting name='showShareButtons'>false</b:widget-setting>
+      <b:widget-setting name='showCommentLink'>true</b:widget-setting>
+      <b:widget-setting name='showAuthor'>true</b:widget-setting>
+      <b:widget-setting name='style.unittype'>TextAndImage</b:widget-setting>
+      <b:widget-setting name='reactionsLabel'/>
+      <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
+      <b:widget-setting name='style.layout'>1x1</b:widget-setting>
+      <b:widget-setting name='showLabels'>true</b:widget-setting>
+      <b:widget-setting name='showLocation'>true</b:widget-setting>
+      <b:widget-setting name='showTimestamp'>true</b:widget-setting>
+      <b:widget-setting name='postsPerAd'>1</b:widget-setting>
+      <b:widget-setting name='showBacklinks'>false</b:widget-setting>
+      <b:widget-setting name='showInlineAds'>false</b:widget-setting>
+      <b:widget-setting name='showReactions'>false</b:widget-setting>
+    </b:widget-settings>
+    <b:includable id='main'>
+<b:if cond='data:view.isHomepage and !data:posts.any'><p class='empty'>শ&#2495;গগ&#2495;রই নত&#2497;ন ল&#2503;খ&#2494; আসছ&#2503;&#2404;</p></b:if>
+<b:loop values='data:posts' var='post'>
+<b:if cond='data:view.isSingleItem'><article class='post single'>
+<nav class='crumb'><a expr:href='data:blog.homepageUrl'>হ&#2507;ম</a> &#8250; <span><data:post.title/></span></nav>
+<h1><data:post.title/></h1>
+<b:if cond='data:view.isPost'><p class='meta'><span><data:post.date/></span> &#183; <span><data:post.author.name/></span> &#183; <span id='readtime'/></p>
+<b:if cond='data:post.labels'><p class='tags'><b:loop values='data:post.labels' var='label'><a expr:href='data:label.url' rel='tag'><data:label.name/></a></b:loop></p></b:if></b:if>
+<div class='post-body' id='postbody'><data:post.body/></div>
+<b:if cond='data:view.isPost'><div class='share'><strong>শ&#2503;য&#2492;&#2494;র কর&#2497;ন:</strong><a class='btn small' id='sh-fb' rel='noopener' target='_blank'>Facebook</a><a class='btn small' id='sh-wa' rel='noopener' target='_blank'>WhatsApp</a><button class='btn small' id='sh-copy' type='button'>ল&#2495;&#2434;ক কপ&#2495;</button></div>
+<div class='promo'><p>ন&#2495;জ&#2503;র ন&#2495;উজ ক&#2494;র&#2509;ড ব&#2494;ন&#2495;য&#2492;&#2503; দ&#2503;খ&#2497;ন</p><a class='btn primary' expr:href='data:blog.homepageUrl'>ক&#2494;র&#2509;ড ব&#2494;ন&#2494;ন</a></div></b:if>
+</article>
+<b:if cond='data:view.isPost'><section hidden='hidden' id='related'><h2 class='sec'>আরও পড&#2492;&#2497;ন</h2><div class='rel'/></section></b:if>
+<b:else/><article class='post'><b:if cond='data:post.featuredImage'><a expr:href='data:post.url'><img class='thumb' expr:alt='data:post.title' expr:src='resizeImage(data:post.featuredImage, 480, &quot;16:9&quot;)' loading='lazy'/></a></b:if><h2><a expr:href='data:post.url'><data:post.title/></a></h2><p><b:eval expr='snippet(data:post.body, {length: 160})'/></p><a class='more' expr:href='data:post.url'>ব&#2495;স&#2509;ত&#2494;র&#2495;ত পড&#2492;&#2497;ন &#8594;</a></article></b:if>
+</b:loop>
+<b:if cond='data:view.isMultipleItems'><div class='pager'><b:if cond='data:newerPageUrl'><a class='btn' expr:href='data:newerPageUrl'>&#8592; নত&#2497;ন</a></b:if><b:if cond='data:olderPageUrl'><a class='btn' expr:href='data:olderPageUrl'>প&#2497;র&#2507;ন&#2507; &#8594;</a></b:if></div></b:if>
+</b:includable>
+    <b:includable id='aboutPostAuthor'>
+  <div class='author-name'>
+    <a class='g-profile' expr:href='data:post.author.profileUrl' rel='author' title='author profile'>
+      <span>
+        <data:post.author.name/>
+      </span>
+    </a>
+  </div>
+  <div>
+    <span class='author-desc'>
+      <data:post.author.aboutMe/>
+    </span>
+  </div>
+</b:includable>
+    <b:includable id='addComments'>
+  <a expr:href='data:post.commentsUrl' expr:onclick='data:post.commentsUrlOnclick'>
+    <b:message name='messages.postAComment'/>
+  </a>
+</b:includable>
+    <b:includable id='commentAuthorAvatar'>
+  <div class='avatar-image-container'>
+    <img class='author-avatar' expr:src='data:comment.authorAvatarSrc' height='35' width='35'/>
+  </div>
+</b:includable>
+    <b:includable id='commentDeleteIcon' var='comment'>
+  <span expr:class='&quot;item-control &quot; + data:comment.adminClass'>
+    <b:if cond='data:showCmtPopup'>
+      <div class='goog-toggle-button'>
+        <div class='goog-inline-block comment-action-icon'/>
+      </div>
+    <b:else/>
+      <a class='comment-delete' expr:href='data:comment.deleteUrl' expr:title='data:messages.deleteComment'>
+        <img src='https://resources.blogblog.com/img/icon_delete13.gif'/>
+      </a>
+    </b:if>
+  </span>
+</b:includable>
+    <b:includable id='commentForm' var='post'>
+  <div class='comment-form'>
+    <a name='comment-form'/>
+    <h4 id='comment-post-message'><data:messages.postAComment/></h4>
+    <b:if cond='data:this.messages.blogComment != &quot;&quot;'>
+      <p><data:this.messages.blogComment/></p>
+    </b:if>
+    <b:include data='post' name='commentFormIframeSrc'/>
+    <iframe allowtransparency='allowtransparency' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight ?: &quot;90px&quot;' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+    <data:post.cmtfpIframe/>
+    <script type='text/javascript'>
+      BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+    </script>
+  </div>
+</b:includable>
+    <b:includable id='commentFormIframeSrc' var='post'>
+  <a expr:href='data:post.commentFormIframeSrc' id='comment-editor-src'/>
+</b:includable>
+    <b:includable id='commentItem' var='comment'>
+  <div class='comment' expr:id='&quot;c&quot; + data:comment.id'>
+    <b:include cond='data:blog.enabledCommentProfileImages' name='commentAuthorAvatar'/>
+
+    <div class='comment-block'>
+      <div class='comment-author'>
+        <b:if cond='data:comment.authorUrl'>
+          <b:message name='messages.authorSaidWithLink'>
+            <b:param expr:value='data:comment.author' name='authorName'/>
+            <b:param expr:value='data:comment.authorUrl' name='authorUrl'/>
+          </b:message>
+        <b:else/>
+          <b:message name='messages.authorSaid'>
+            <b:param expr:value='data:comment.author' name='authorName'/>
+          </b:message>
+        </b:if>
+      </div>
+      <div expr:class='&quot;comment-body&quot; + (data:comment.isDeleted ? &quot; deleted&quot; : &quot;&quot;)'>
+        <data:comment.body/>
+      </div>
+      <div class='comment-footer'>
+        <span class='comment-timestamp'>
+          <a expr:href='data:comment.url' title='comment permalink'>
+            <data:comment.timestamp/>
+          </a>
+          <b:include data='comment' name='commentDeleteIcon'/>
+        </span>
+      </div>
+    </div>
+  </div>
+</b:includable>
+    <b:includable id='commentList' var='comments'>
+  <div id='comments-block'>
+    <b:loop values='data:comments' var='comment'>
+      <b:include data='comment' name='commentItem'/>
+    </b:loop>
+  </div>
+</b:includable>
+    <b:includable id='commentPicker' var='post'>
+  <b:if cond='data:post.showThreadedComments'>
+    <b:include data='post' name='threadedComments'/>
+  <b:else/>
+    <b:include data='post' name='comments'/>
+  </b:if>
+</b:includable>
+    <b:includable id='comments' var='post'>
+  <section expr:class='&quot;comments&quot; + (data:post.embedCommentForm ? &quot; embed&quot; : &quot;&quot;)' expr:data-num-comments='data:post.numberOfComments' id='comments'>
+    <a name='comments'/>
+    <b:if cond='data:post.allowComments'>
+
+      <b:include name='commentsTitle'/>
+
+      <div expr:id='data:widget.instanceId + &quot;_comments-block-wrapper&quot;'>
+        <b:include cond='data:post.comments' data='post.comments' name='commentList'/>
+      </div>
+
+      <b:if cond='data:post.commentPagingRequired'>
+        <div class='paging-control-container'>
+          <b:if cond='data:post.hasOlderLinks'>
+            <a expr:class='data:post.oldLinkClass' expr:href='data:post.oldestLinkUrl'>
+              <data:messages.oldest/>
+            </a>
+            <a expr:class='data:post.oldLinkClass' expr:href='data:post.olderLinkUrl'>
+              <data:messages.older/>
+            </a>
+          </b:if>
+
+          <span class='comment-range-text'>
+            <data:post.commentRangeText/>
+          </span>
+
+          <b:if cond='data:post.hasNewerLinks'>
+            <a expr:class='data:post.newLinkClass' expr:href='data:post.newerLinkUrl'>
+              <data:messages.newer/>
+            </a>
+            <a expr:class='data:post.newLinkClass' expr:href='data:post.newestLinkUrl'>
+              <data:messages.newest/>
+            </a>
+          </b:if>
+        </div>
+      </b:if>
+
+      <div class='footer'>
+        <b:if cond='data:post.embedCommentForm'>
+          <b:if cond='data:post.allowNewComments'>
+            <b:include data='post' name='commentForm'/>
+          <b:else/>
+            <data:post.noNewCommentsText/>
+          </b:if>
+        <b:else/>
+          <b:if cond='data:post.allowComments'>
+            <b:include data='post' name='addComments'/>
+          </b:if>
+        </b:if>
+      </div>
+    </b:if>
+    <b:if cond='data:showCmtPopup'>
+      <div id='comment-popup'>
+        <iframe allowtransparency='allowtransparency' frameborder='0' id='comment-actions' name='comment-actions' scrolling='no'>
+        </iframe>
+      </div>
+    </b:if>
+  </section>
+</b:includable>
+    <b:includable id='commentsTitle'>
+  <h3 class='title'><data:messages.comments/></h3>
+</b:includable>
+    <b:includable id='feedLinks'>
+  <b:if cond='!data:view.isPost'> <!-- Blog feed links -->
+    <b:if cond='data:feedLinks'>
+      <div class='blog-feeds'>
+        <b:include data='feedLinks' name='feedLinksBody'/>
+      </div>
+    </b:if>
+  <b:else/> <!--Post feed links -->
+    <div class='post-feeds'>
+      <b:loop values='data:posts' var='post'>
+        <b:if cond='data:post.allowComments and data:post.feedLinks'>
+          <b:include data='post.feedLinks' name='feedLinksBody'/>
+        </b:if>
+      </b:loop>
+    </div>
+  </b:if>
+</b:includable>
+    <b:includable id='feedLinksBody' var='links'>
+  <div class='feed-links'>
+  <data:messages.subscribeTo/>
+  <b:loop values='data:links' var='f'>
+     <a class='feed-link' expr:href='data:f.url' expr:type='data:f.mimeType' target='_blank'><data:f.name/> (<data:f.feedType/>)</a>
+  </b:loop>
+  </div>
+</b:includable>
+    <b:includable id='homePageLink'>
+  <a class='home-link' expr:href='data:blog.homepageUrl'>
+    <data:messages.home/>
+  </a>
+</b:includable>
+    <b:includable id='iframeComments' var='post'>
+  <!-- G+ comments, no longer available. The includable is retained for backwards-compatibility. -->
+</b:includable>
+    <b:includable id='inlineAd' var='post'>
+  <b:if cond='!data:view.isPreview'>
+    <b:if cond='data:this.adCode or data:this.adClientId or data:blog.adsenseClientId'>
+      <!-- Ad -->
+      <div class='inline-ad'>
+        <b:if cond='data:this.adCode != &quot;&quot;'>
+          <data:this.adCode/>
+        <b:else/>
+          <b:include cond='data:this.adClientId or data:blog.adsenseClientId' name='defaultAdUnit'/>
+        </b:if>
+      </div>
+    </b:if>
+  <b:else/>
+    <div class='inline-ad'>
+      <div class='inline-ad-placeholder'>
+        <span><b:message name='messages.adsGoHere'/></span>
+      </div>
+    </div>
+  </b:if>
+</b:includable>
+    <b:includable id='nextPageLink'>
+  <a class='blog-pager-older-link' expr:href='data:olderPageUrl' expr:id='data:widget.instanceId + &quot;_blog-pager-older-link&quot;' expr:title='data:messages.olderPosts'>
+    <data:messages.olderPosts/>
+  </a>
+</b:includable>
+    <b:includable id='post' var='post'>
+  <div class='post'>
+    <b:include data='post' name='postMeta'/>
+    <b:include data='post' name='postTitle'/>
+    <b:include name='headerByline'/>
+    <b:if cond='data:view.isSingleItem'>
+      <b:include data='post' name='postBody'/>
+    <b:else/>
+      <b:include data='post' name='postBodySnippet'/>
+      <b:include data='post' name='postJumpLink'/>
+    </b:if>
+    <b:include data='post' name='postFooter'/>
+  </div>
+</b:includable>
+    <b:includable id='postBody' var='post'>
+  <!-- If metaDescription is empty, use the post body as the schema.org description too, for G+/FB snippeting. -->
+  <div class='post-body entry-content float-container' expr:id='&quot;post-body-&quot; + data:post.id'>
+    <data:post.body/>
+  </div>
+</b:includable>
+    <b:includable id='postBodySnippet' var='post'>
+  <b:include data='post' name='postBody'/>
+</b:includable>
+    <b:includable id='postCommentsAndAd' var='post'>
+  <article class='post-outer-container'>
+    <!-- Post title and body -->
+    <div class='post-outer'>
+      <b:include data='post' name='post'/>
+    </div>
+
+    <!-- Comments -->
+    <b:include cond='data:view.isSingleItem' data='post' name='commentPicker'/>
+
+    <!-- Show ad inside post container, after comments, if single item. -->
+    <b:include cond='data:view.isSingleItem and data:post.includeAd' data='post' name='inlineAd'/>
+  </article>
+
+  <!-- Show ad outside post container (between posts) for feed pages. -->
+  <b:include cond='data:view.isMultipleItems and data:post.includeAd' data='post' name='inlineAd'/>
+</b:includable>
+    <b:includable id='postCommentsLink'>
+  <b:if cond='data:view.isMultipleItems'>
+    <span class='byline post-comment-link container'>
+      <b:include cond='data:post.commentSource != 1' name='commentsLink'/>
+    </span>
+  </b:if>
+</b:includable>
+    <b:includable id='postFooter' var='post'>
+  <div class='post-footer'>
+    <b:include name='footerBylines'/>
+    <b:include data='post' name='postFooterAuthorProfile'/>
+  </div>
+</b:includable>
+    <b:includable id='postFooterAuthorProfile' var='post'>
+  <b:if cond='data:post.author.aboutMe and data:view.isPost'>
+    <div class='author-profile'>
+      <b:if cond='data:post.author.authorPhoto.url'>
+        <img class='author-image' expr:src='data:post.author.authorPhoto.url' width='50px'/>
+        <div class='author-about'>
+          <b:include data='post' name='aboutPostAuthor'/>
+        </div>
+      <b:else/>
+        <b:include data='post' name='aboutPostAuthor'/>
+      </b:if>
+    </div>
+  </b:if>
+</b:includable>
+    <b:includable id='postHeader' var='post'>
+  <b:include name='headerByline'/>
+</b:includable>
+    <b:includable id='postMeta' var='post'>
+  <b:include data='post' name='postMetadataJSON'/>
+</b:includable>
+    <b:includable id='postPagination'>
+  <div class='blog-pager container' id='blog-pager'>
+    <b:include cond='data:newerPageUrl' name='previousPageLink'/>
+    <b:include cond='data:olderPageUrl' name='nextPageLink'/>
+    <b:include cond='data:view.url != data:blog.homepageUrl' name='homePageLink'/>
+  </div>
+</b:includable>
+    <b:includable id='postTitle' var='post'>
+  <a expr:name='data:post.id'/>
+  <b:if cond='data:post.title != &quot;&quot;'>
+    <h3 class='post-title entry-title'>
+      <b:if cond='data:post.link or (data:post.url and data:view.url != data:post.url)'>
+        <a expr:href='data:post.link ?: data:post.url'><data:post.title/></a>
+      <b:else/>
+        <data:post.title/>
+      </b:if>
+    </h3>
+  </b:if>
+</b:includable>
+    <b:includable id='previousPageLink'>
+  <a class='blog-pager-newer-link' expr:href='data:newerPageUrl' expr:id='data:widget.instanceId + &quot;_blog-pager-newer-link&quot;' expr:title='data:messages.newerPosts'>
+    <data:messages.newerPosts/>
+  </a>
+</b:includable>
+    <b:includable id='threadedCommentForm' var='post'>
+  <div class='comment-form'>
+    <a name='comment-form'/>
+    <h4 id='comment-post-message'><data:messages.postAComment/></h4>
+    <b:if cond='data:this.messages.blogComment != &quot;&quot;'>
+      <p><data:this.messages.blogComment/></p>
+    </b:if>
+    <b:include data='post' name='commentFormIframeSrc'/>
+    <iframe allowtransparency='allowtransparency' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight ?: &quot;90px&quot;' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+    <data:post.cmtfpIframe/>
+    <script type='text/javascript'>
+      BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+    </script>
+  </div>
+</b:includable>
+    <b:includable id='threadedCommentJs' var='post'>
+  <script async='async' expr:src='data:post.commentSrc' type='text/javascript'/>
+  <b:template-script inline='true' name='threaded_comments'/>
+  <script type='text/javascript'>
+    blogger.widgets.blog.initThreadedComments(
+        <data:post.commentJso/>,
+        <data:post.commentMsgs/>,
+        <data:post.commentConfig/>);
+  </script>
+</b:includable>
+    <b:includable id='threadedComments' var='post'>
+  <section class='comments threaded' expr:data-embed='data:post.embedCommentForm' expr:data-num-comments='data:post.numberOfComments' id='comments'>
+    <a name='comments'/>
+
+    <b:include name='commentsTitle'/>
+
+    <div class='comments-content'>
+      <b:if cond='data:post.embedCommentForm'>
+        <b:include data='post' name='threadedCommentJs'/>
+      </b:if>
+      <div id='comment-holder'>
+         <data:post.commentHtml/>
+      </div>
+    </div>
+
+    <p class='comment-footer'>
+      <b:if cond='data:post.allowNewComments'>
+        <b:include data='post' name='threadedCommentForm'/>
+      <b:else/>
+        <data:post.noNewCommentsText/>
+      </b:if>
+      <b:if cond='data:post.showManageComments'>
+        <b:include data='post' name='manageComments'/>
+      </b:if>
+    </p>
+
+    <b:if cond='data:showCmtPopup'>
+      <div id='comment-popup'>
+        <iframe allowtransparency='allowtransparency' frameborder='0' id='comment-actions' name='comment-actions' scrolling='no'>
+        </iframe>
+      </div>
+    </b:if>
+  </section>
+</b:includable>
+    <b:includable id='tooltipCss'>
+  <style>
+    .post-body a.b-tooltip-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .post-body a.b-tooltip-container .b-tooltip {
+      display: block !important;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translate(-20%, 1px);
+      visibility: hidden;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    .post-body a.b-tooltip-container .b-tooltip iframe {
+      width: 200px;
+      height: 198px;
+      max-width: none;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 1px 1px 3px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (hover: hover) {
+      .post-body a.b-tooltip-container:hover .b-tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+    }
+  </style>
+</b:includable>
+  </b:widget>
+</b:section>
+<b:if cond='data:view.isSingleItem'><b:section class='ad' id='ad-post-bottom' name='Ad - Below post' showaddelement='yes'/></b:if>
+</div>
+<b:if cond='!data:view.isHomepage'><aside><b:section class='area' id='sidebar' name='Sidebar' showaddelement='yes'/></aside></b:if>
+</div>
+</main>
+<b:if cond='data:view.isHomepage'><b:section class='rail right' id='ad-right' name='Ad - Right side' showaddelement='yes'/></b:if>
+</div>
+<b:if cond='data:view.isHomepage'><div class='modal' hidden='hidden' id='modal'><div class='box'>
+<button class='x' id='close' type='button'>&#215;</button><h2>আপন&#2494;র প&#2509;ল&#2509;য&#2494;ন ব&#2503;ছ&#2503; ন&#2495;ন</h2><p class='warn' id='planmsg'/>
+<div class='plans'>
+<div class='plan'><h3>ফ&#2509;র&#2495;</h3><div class='amt'>&#2547;০</div><ul><li>৩ট&#2495; জলছ&#2494;প ছ&#2494;ড&#2492;&#2494; + ১০ট&#2495; জলছ&#2494;পসহ</li><li>স&#2494;ধ&#2494;রণ ট&#2503;মপ&#2509;ল&#2503;ট</li><li>সব এড&#2495;ট&#2495;&#2434; ট&#2497;ল</li></ul></div>
+<div class='plan pro'><h3>প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম</h3><div class='amt' id='price'/><ul><li>আনল&#2495;ম&#2495;ট&#2503;ড ড&#2494;উনল&#2507;ড</li><li>আপন&#2494;র ইম&#2503;ইল&#2503; চ&#2494;ল&#2497; হব&#2503;</li><li>জলছ&#2494;প ন&#2503;ই</li><li>২ট&#2495; ড&#2495;ভ&#2494;ইস&#2503; ব&#2509;যবহ&#2494;র</li></ul><button class='btn primary' hidden='hidden' id='buy2' type='button'>প&#2503;ম&#2503;ন&#2509;ট&#2503;র তথ&#2509;য প&#2494;ঠ&#2494;ন</button><a class='btn primary' hidden='hidden' id='buy' rel='noopener' target='_blank'>WhatsApp-এ ক&#2495;ন&#2497;ন</a><p class='hint' id='payinfo'/></div>
+</div>
+<div class='login'><p id='who'/><p class='count' hidden='hidden' id='left'/><div class='form' id='loginform'><input autocomplete='off' id='code' placeholder='আপনার ইমেইল' type='text'/><input autocomplete='off' id='pin' inputmode='numeric' placeholder='৪ সংখ্যার PIN' type='text'/><button class='btn primary' id='activate' type='button'>চ&#2494;ল&#2497; কর&#2497;ন</button></div><button class='btn small' hidden='hidden' id='logout' type='button'>লগআউট</button></div>
+</div></div>
+<div class='modal' hidden='hidden' id='brandbox'><div class='box'><button class='x' id='b-close' type='button'>&#215;</button><h2>ন&#2494;ম ও ল&#2507;গ&#2507;</h2>
+<div class='form'><input id='b-name' maxlength='40' placeholder='পেজ বা চ্যানেলের নাম' type='text'/><input id='b-site' maxlength='60' placeholder='ওয়েবসাইট বা পেজ লিংক' type='text'/>
+<label>ল&#2507;গ&#2507; (PNG)<input accept='image/*' id='b-file' type='file'/></label><img alt='লোগো প্রিভিউ' hidden='hidden' id='b-preview'/><button class='btn small' id='b-remove' type='button'>ল&#2507;গ&#2507; ম&#2497;ছ&#2497;ন</button>
+<button class='btn primary' id='b-save' type='button'>স&#2503;ভ কর&#2497;ন</button></div><p class='hint'>শ&#2497;ধ&#2497; এই ব&#2509;র&#2494;উজ&#2494;র&#2503; স&#2503;ভ থ&#2494;কব&#2503;&#2404;</p></div></div>
+</b:if>
+<b:section class='ad' id='ad-bottom' name='Ad - Footer' showaddelement='yes'/>
+<footer class='foot'>
+<div class='fcols'>
+<div class='fcol'><a class='flogo' expr:href='data:blog.homepageUrl'><img class='footlogo' expr:alt='data:blog.title' height='272' loading='lazy' src='https://cdn.jsdelivr.net/gh/Akter-Molla/newscard-blogger-site-thems@main/logo.png' width='600'/></a><p>ব&#2494;&#2434;ল&#2494; ন&#2495;উজ ফট&#2507; ক&#2494;র&#2509;ড ব&#2494;ন&#2494;ন&#2507;র সহজ অনল&#2494;ইন ট&#2497;ল&#2404;</p><b:section id='footer-1' name='Footer column 1' showaddelement='yes'/></div>
+<div class='fcol'><h2>ল&#2495;&#2434;ক</h2><b:section class='flinks' id='footer-2' name='Footer column 2 - Links' showaddelement='yes'>
+<b:widget id='LinkList2' locked='false' title='প্রয়োজনীয় লিংক' type='LinkList' version='2' visible='true'>
+  <b:widget-settings>
+    <b:widget-setting name='link-3'>https://newscardpro.blogspot.com/p/refund-policy.html</b:widget-setting>
+    <b:widget-setting name='sorting'>NONE</b:widget-setting>
+    <b:widget-setting name='text-1'>প&#2509;র&#2494;ইভ&#2503;স&#2495; পল&#2495;স&#2495;</b:widget-setting>
+    <b:widget-setting name='link-1'>https://newscardpro.blogspot.com/p/privacy-policy.html</b:widget-setting>
+    <b:widget-setting name='text-0'>আম&#2494;দ&#2503;র সম&#2509;পর&#2509;ক&#2503;</b:widget-setting>
+    <b:widget-setting name='link-2'>https://newscardpro.blogspot.com/p/terms.html</b:widget-setting>
+    <b:widget-setting name='text-3'>র&#2495;ফ&#2494;ন&#2509;ড পল&#2495;স&#2495;</b:widget-setting>
+    <b:widget-setting name='link-0'>https://newscardpro.blogspot.com/p/about.html</b:widget-setting>
+    <b:widget-setting name='text-2'>ব&#2509;যবহ&#2494;র&#2503;র শর&#2509;ত</b:widget-setting>
+  </b:widget-settings>
+  <b:includable id='main'><b:if cond='data:title'><h3><data:title/></h3></b:if><ul><b:loop values='data:links' var='link'><li><a expr:href='data:link.target'><data:link.name/></a></li></b:loop></ul></b:includable>
+  <b:includable id='content'>
+ <div class='widget-content'>
+   <ul>
+     <b:loop values='data:links' var='link'>
+       <li><a expr:href='data:link.target'><data:link.name/></a></li>
+     </b:loop>
+   </ul>
+ </div>
+</b:includable>
+</b:widget>
+</b:section></div>
+<div class='fcol'><h2>য&#2507;গ&#2494;য&#2507;গ ও প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম</h2><p>WhatsApp: <a href='https://wa.me/8801822922882' id='fwa' rel='noopener' target='_blank'>+8801822922882</a></p><p id='fprices'>১ ম&#2494;স &#2547;৯৯ &#183; ৩ ম&#2494;স &#2547;১৯৯<br/>৬ ম&#2494;স &#2547;৩৯৯ &#183; ১২ ম&#2494;স &#2547;৭৯৯</p><p><a expr:href='data:blog.homepageUrl + &quot;#order&quot;'>প&#2509;র&#2495;ম&#2495;য&#2492;&#2494;ম ক&#2495;ন&#2497;ন &#8594;</a></p><b:section id='footer-3' name='Footer column 3' showaddelement='yes'/></div>
+</div>
+<div class='pays'><span>প&#2503;ম&#2503;ন&#2509;ট:</span><b>ব&#2495;ক&#2494;শ</b><b>নগদ</b><b>রক&#2503;ট</b></div>
+<div class='frow base'><p>&#169; <data:blog.title/> &#183; ভ&#2497;য&#2492;&#2494; খবর ব&#2494; গ&#2497;জব ত&#2504;র&#2495; করব&#2503;ন ন&#2494;&#2404; ক&#2494;র&#2509;ড&#2503;র দ&#2494;য&#2492; ব&#2509;যবহ&#2494;রক&#2494;র&#2496;র&#2404;</p></div>
+</footer>
+<b:section id='chatbot' name='Chatbot / Help' showaddelement='yes'>
+  <b:widget id='HTML2' locked='false' title='' type='HTML' visible='true'>
+    <b:widget-settings>
+      <b:widget-setting name='content'><![CDATA[<!-- News Card Pro চ্যাটবট — Blogger: Layout > Add a Gadget > HTML/JavaScript -->
+<div id="ncp-chatbot"></div>
+<script>
+//<![CDATA[
+(function () {
+  "use strict";
+
+  /* ========= তথ্য বদলাতে হলে শুধু এই অংশ এডিট করুন ========= */
+  var AI_URL = "";   // AI চালু করতে Cloudflare Worker-এর লিংক এখানে বসান
+  var SITE = "https://newscardpro.blogspot.com";
+  var WHATSAPP = "8801822922882";
+  var EMAIL = "aktericclgstore@gmail.com";
+
+  var UI = {
+    bn: { title: "News Card Pro সহায়ক", ph: "আপনার প্রশ্ন লিখুন...", send: "পাঠান", other: "EN",
+      hello: "আসসালামু আলাইকুম! আমি News Card Pro সহায়ক। কী জানতে চান?",
+      none: "এটা আমি নিশ্চিত জানি না। আমাদের WhatsApp-এ জিজ্ঞেস করুন।", posts: "এই পোস্টগুলো দেখতে পারেন:", view: "পোস্ট দেখুন",
+      make: "কার্ড বানান", order: "প্রিমিয়াম কিনুন", wa: "WhatsApp-এ চ্যাট করুন", guide: "গাইডলাইন", cpage: "যোগাযোগ পেজ" },
+    en: { title: "News Card Pro Assistant", ph: "Type your question...", send: "Send", other: "বাংলা",
+      hello: "Hello! I'm the News Card Pro assistant. How can I help you?",
+      none: "I'm not sure about that. Please ask us on WhatsApp.", posts: "These posts may help:", view: "View post",
+      make: "Make a card", order: "Buy Premium", wa: "Chat on WhatsApp", guide: "Guideline", cpage: "Contact page" }
+  };
+
+  // bn/en = [বাটনের লেখা, উত্তর], k = যেসব শব্দে এই উত্তর আসবে, l = লিংক
+  var PRICES = [[1, 99], [3, 199], [6, 399], [12, 799]];   // [মাস, টাকা]
+  var X = {
+    bn: { best: "কোন প্যাকেজ ভালো?", ticket: "PIN সমস্যা জানান", morning: "সুপ্রভাত", noon: "শুভ দুপুর", evening: "শুভ সন্ধ্যা", night: "শুভ রাত্রি",
+      tip: "সাহায্য লাগবে? 👋", cancel: "বাতিল", cancelled: "বাতিল করা হলো।", more: "আরও জানুন:", mic: "বলে লিখুন", clear: "চ্যাট মুছুন",
+      steps: ["কোন প্যাকেজ কিনেছেন? (যেমন: ৩ মাস)", "ফর্মে কোন ইমেইল দিয়েছিলেন?", "ট্রানজেকশন আইডি লিখুন।"],
+      badMail: "ইমেইলটি ঠিক মনে হচ্ছে না। আবার লিখুন।", ready: "মেসেজ তৈরি। নিচের বাটন চেপে WhatsApp-এ পাঠান:", sendWa: "WhatsApp-এ পাঠান",
+      msg: ["আমি PIN পাইনি।", "প্যাকেজ", "ইমেইল", "ট্রানজেকশন আইডি"] },
+    en: { best: "Which plan is best?", ticket: "Report a PIN problem", morning: "Good morning", noon: "Good afternoon", evening: "Good evening", night: "Hello",
+      tip: "Need help? 👋", cancel: "Cancel", cancelled: "Cancelled.", more: "Related:", mic: "Speak", clear: "Clear chat",
+      steps: ["Which package did you buy? (e.g. 3 months)", "Which email did you put in the form?", "Type the transaction ID."],
+      badMail: "That email doesn't look right. Please type it again.", ready: "Your message is ready. Tap to send it on WhatsApp:", sendWa: "Send on WhatsApp",
+      msg: ["I have not received my PIN.", "Package", "Email", "Transaction ID"] }
+  };
+  var Y = {
+    bn: { intro: "চ্যাট শুরু করতে আপনার নাম ও ইমেইল দিন।", name: "আপনার নাম", mail: "আপনার ইমেইল", start: "চ্যাট শুরু করুন",
+      note: "নাম ও ইমেইল আপনার ব্রাউজারেই থাকে। সাপোর্টে মেসেজ পাঠালে তখন সাথে যায়।", errName: "অন্তত ২ অক্ষরের নাম লিখুন।", errMail: "সঠিক ইমেইল লিখুন।",
+      support: "সাপোর্টে পাঠান", save: "চ্যাট ডাউনলোড", change: "নাম বদলান", use: "এটাই ব্যবহার করুন:",
+      msg: ["আমার সাহায্য দরকার।", "নাম", "ইমেইল", "আমার প্রশ্ন"], you: "আপনি", bot: "সহায়ক" },
+    en: { intro: "Enter your name and email to start chatting.", name: "Your name", mail: "Your email", start: "Start chat",
+      note: "Your name and email stay in your browser. They are included only when you send a message to support.", errName: "Enter a name of at least 2 characters.", errMail: "Enter a valid email.",
+      support: "Send to support", save: "Download chat", change: "Change name", use: "Use this:",
+      msg: ["I need help.", "Name", "Email", "My questions"], you: "You", bot: "Assistant" }
+  };
+
+  // কোন উত্তরের পরে কোন প্রশ্নগুলো সাজেস্ট হবে
+  var NEXT = { about: ["how","price"], how: ["features","plan"], features: ["plan","how"], price: ["best","pay"],
+    plan: ["price","pay"], pay: ["pin","price"], pin: ["ticket","contact"], privacy: ["how","rules"], contact: ["mail","ticket"] };
+
+  var TOPICS = [
+    { id: "about", k: ["সাইট","ওয়েবসাইট","about","website","news card","নিউজ কার্ড","ki site","কি কাজ","কী কাজ","what is"], l: ["make"],
+      bn: ["সাইটটি কী?", "News Card Pro একটি ফ্রি অনলাইন টুল। এখানে বাংলা ও ইংরেজি নিউজ ফটোকার্ড, হেডলাইন ব্যানার ও সোশ্যাল মিডিয়া পোস্ট বানানো যায়। ব্রাউজারেই চলে, অ্যাপ বা অ্যাকাউন্ট লাগে না।"],
+      en: ["What is this site?", "News Card Pro is a free online tool for making Bengali and English news photo cards, headline banners and social media posts. It runs in your browser, with no app or account."] },
+    { id: "how", k: ["বানাব","বানাবো","বানানো","বানাতে","তৈরি","make","create","kivabe","banabo","banano","গাইড","guide"], l: ["make","guide"],
+      bn: ["কার্ড কীভাবে বানাব?", "৩টি ধাপ:\n১. ক্যাটাগরি থেকে বা সার্চ করে টেমপ্লেট বাছুন।\n২. হেডলাইন লিখুন, ছবি ও লোগো যোগ করুন।\n৩. PNG বা JPG হিসেবে ডাউনলোড করুন।"],
+      en: ["How do I make a card?", "3 steps:\n1. Pick a template by category or search.\n2. Write the headline, add your photo and logo.\n3. Download as PNG or JPG."] },
+    { id: "features", k: ["ফিচার","feature","টেমপ্লেট","template","ফ্রেম","frame","লোগো","logo","ডিজাইন","design","স্টোরি","story","খেলা","sports","উক্তি","quote","সেভ","save"], l: ["make"],
+      bn: ["কী কী ফিচার আছে?", "• নিউজ, খেলা, উক্তি, তথ্য ও স্টোরি সাইজের ফ্রেম\n• লেখা, ছবি ও লোগো এডিটর\n• HD PNG/JPG ডাউনলোড\n• ডিজাইন সেভ করা\n• প্রিমিয়ামে নাম ও লোগো সেভ রাখা"],
+      en: ["Features", "• News, sports, quote, info and story size frames\n• Text, image and logo editor\n• HD PNG/JPG download\n• Save designs\n• Saved name and logo for premium users"] },
+    { id: "price", k: ["দাম","মূল্য","টাকা","খরচ","প্যাকেজ","price","pricing","cost","how much","package","taka","dam koto","koto taka","মাস","month","বছর","year"], l: ["order"],
+      bn: ["দাম কত?", "প্রিমিয়াম প্যাকেজ:\n• ১ মাস — ৳৯৯\n• ৩ মাস — ৳১৯৯\n• ৬ মাস — ৳৩৯৯\n• ১২ মাস — ৳৭৯৯"],
+      en: ["Pricing", "Premium packages:\n• 1 month — ৳99\n• 3 months — ৳199\n• 6 months — ৳399\n• 12 months — ৳799"] },
+    { id: "plan", k: ["ফ্রি","free","প্রিমিয়াম","premium","ওয়াটারমার্ক","watermark","জলছাপ","আনলিমিটেড","unlimited","বাল্ক","bulk","ডাউনলোড","download","পার্থক্য"], l: ["order"],
+      bn: ["ফ্রি ও প্রিমিয়াম", "ফ্রি: ৩টি কার্ড জলছাপ ছাড়া ও আরও ১০টি জলছাপসহ, সাধারণ টেমপ্লেট ও এডিটিং টুল। প্রিমিয়াম টেমপ্লেট শুধু দেখা যায়।\n\nপ্রিমিয়াম: আনলিমিটেড ডাউনলোড, বাল্ক কার্ড, সব প্রিমিয়াম টেমপ্লেট, ওয়াটারমার্ক নেই।"],
+      en: ["Free vs Premium", "Free: 3 clean downloads plus 10 watermarked ones, standard templates and editing tools; premium templates are preview only.\n\nPremium: unlimited downloads, bulk cards, all premium templates, no watermark."] },
+    { id: "pay", k: ["পেমেন্ট","payment","pay","বিকাশ","bkash","নগদ","nagad","রকেট","rocket","কিনব","কিনবো","কিনতে","buy","purchase","kinbo","অর্ডার","order","ট্রানজেকশন","transaction"], l: ["order"],
+      bn: ["পেমেন্ট করব কীভাবে?", "১. টাকা পাঠান:\nনগদ: 01822922882\nবিকাশ: 01966986335\nরকেট: 019258934136\n২. \"প্রিমিয়াম কিনুন\" ফর্মে প্যাকেজ, ইমেইল, নম্বর, ট্রানজেকশন আইডি ও সময় দিন।\n৩. যাচাইয়ের পর ইমেইলে PIN পাবেন।"],
+      en: ["How to pay?", "1. Send the money to:\nNagad: 01822922882\nbKash: 01966986335\nRocket: 019258934136\n2. In the \"Buy Premium\" form, give the package, email, number, transaction ID and time.\n3. After verification you get a PIN by email."] },
+    { id: "pin", k: ["pin","পিন","অ্যাক্টিভ","একটিভ","active","activate","চালু","লগইন","login"], l: ["wa"],
+      bn: ["PIN পাইনি", "প্রিমিয়াম চালু হয় ইমেইল ও PIN দিয়ে। পেমেন্ট যাচাইয়ের পর PIN ইমেইলে যায়। না পেলে Spam ফোল্ডার দেখুন, তারপর ট্রানজেকশন আইডিসহ WhatsApp-এ জানান।"],
+      en: ["No PIN yet", "Premium is activated with your email and PIN. The PIN is emailed after payment is verified. Check Spam, then message us on WhatsApp with your transaction ID."] },
+    { id: "privacy", k: ["নিরাপদ","প্রাইভেসি","privacy","আপলোড","upload","গোপন","safe","অ্যাপ","app","অ্যাকাউন্ট","account","মোবাইল","mobile"],
+      bn: ["ছবি কি নিরাপদ?", "আপনার ছবি সার্ভারে আপলোড হয় না। টুলটি ব্রাউজারেই চলে, কোনো অ্যাপ বা অ্যাকাউন্ট লাগে না।"],
+      en: ["Is my photo safe?", "Your photos are not uploaded. The tool runs in your browser and needs no app or account."] },
+    { id: "rules", k: ["শর্ত","ভুয়া","গুজব","fake","আইন","rules","terms","disclaimer","দায়"],
+      bn: ["ব্যবহারের শর্ত", "শুধু সৎ ও আইনসম্মত কাজে ব্যবহার করুন। ভুয়া খবর, গুজব বা অন্য প্রতিষ্ঠানের নামে কার্ড বানানো নিষেধ। বানানো কার্ডের দায় ব্যবহারকারীর।"],
+      en: ["Terms of use", "Use it only for honest, lawful work. Fake news, rumours and cards in another organisation's name are not allowed. You are responsible for your cards."] },
+    { id: "contact", k: ["যোগাযোগ","contact","হোয়াটসঅ্যাপ","whatsapp","ফোন","phone","নম্বর","number","ইমেইল","email","সাপোর্ট","support","help","সাহায্য","সমস্যা","problem"], l: ["wa","cpage"],
+      bn: ["যোগাযোগ", "WhatsApp: +" + WHATSAPP + "\nইমেইল: " + EMAIL],
+      en: ["Contact", "WhatsApp: +" + WHATSAPP + "\nEmail: " + EMAIL] },
+    { id: "hello", hide: 1, k: ["হাই","হ্যালো","hello","hi","hey","সালাম","salam","assalamu"],
+      bn: ["", "ওয়ালাইকুম আসসালাম! কী জানতে চান?"], en: ["", "Hello! What would you like to know?"] },
+    { id: "howru", hide: 1, k: ["কেমন আছ","কেমন আছেন","how are you","kemon acho","kemon achen"],
+      bn: ["", ["ভালো আছি, জিজ্ঞেস করার জন্য ধন্যবাদ! আপনাকে কীভাবে সাহায্য করতে পারি?", "আলহামদুলিল্লাহ, ভালো। বলুন, কী জানতে চান?"]],
+      en: ["", ["I'm doing well, thanks for asking! How can I help?", "All good here. What would you like to know?"]] },
+    { id: "who", hide: 1, k: ["তুমি কে","আপনি কে","তুমি কি মানুষ","আপনি কি মানুষ","who are you","are you human","are you a bot","are you real","tumi ke","apni ke"],
+      bn: ["", "আমি News Card Pro-এর স্বয়ংক্রিয় সহায়ক, মানুষ নই। মানুষের সাথে কথা বলতে চাইলে WhatsApp-এ লিখুন।"],
+      en: ["", "I'm the automated assistant of News Card Pro, not a person. To talk to a person, message us on WhatsApp."] },
+    { id: "bye", hide: 1, k: ["বিদায়","আল্লাহ হাফেজ","bye","goodbye","allah hafez"],
+      bn: ["", ["আল্লাহ হাফেজ! দরকার হলে আবার আসবেন।", "ভালো থাকবেন! আপনার কার্ড সুন্দর হোক।"]], en: ["", ["Goodbye! Come back any time.", "Take care, and happy card making!"]] },
+    { id: "ok", hide: 1, k: ["আচ্ছা","ঠিক আছে","ok","okay","accha","thik ache"],
+      bn: ["", ["ঠিক আছে। আর কিছু জানতে চান?", "জি, আর কোনো প্রশ্ন থাকলে বলুন।"]], en: ["", ["Alright. Anything else?", "Sure. Ask me anything else."]] },
+    { id: "thanks", hide: 1, k: ["ধন্যবাদ","thanks","thank","dhonnobad"],
+      bn: ["", "আপনাকেও ধন্যবাদ!"], en: ["", "You're welcome!"] }
+  ];
+  /* ========= এডিট অংশ শেষ ========= */
+
+  // Blogger বাংলা অক্ষরকে &#2494; ধরনের কোডে বদলে দিলে এখানে আবার ঠিক করা হয়
+  function D(v) {
+    if (typeof v === "string") return v.replace(/&#(x?)([0-9a-f]+);/gi, function (m, x, n) { return String.fromCodePoint(parseInt(n, x ? 16 : 10)); });
+    if (v && typeof v === "object") for (var p in v) v[p] = D(v[p]);
+    return v;
+  }
+  D(UI); D(TOPICS); D(X); D(Y);
+
+  var host = document.getElementById("ncp-chatbot");
+  if (!host || host.shadowRoot) return;
+  document.body.appendChild(host);               // সাইডবার থেকে বের করে পুরো পেজে ভাসানো
+  // পরিষ্কার বাংলা ফন্ট লোড (আগে ফন্ট লোড হতো না, ডিভাইসের ফন্টে দেখাত)
+  var font = document.createElement("link");
+  font.rel = "stylesheet";
+  font.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700&display=swap";
+  document.head.appendChild(font);
+  var root = host.attachShadow({ mode: "open" }); // থিমের CSS যেন ভেতরে না ঢোকে
+
+  root.innerHTML =
+    '<style>' +
+    '*{box-sizing:border-box;margin:0;padding:0;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}' +
+    '.fab{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:58px;height:58px;border:0;border-radius:50%;background:#c8102e;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}' +
+    '.box{position:fixed;right:18px;bottom:88px;z-index:2147483000;width:350px;max-width:calc(100vw - 24px);height:500px;max-height:calc(100vh - 110px);background:#fff;color:#1c1c1c;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}' +
+    '.box.open{display:flex}' +
+    '.head{background:#c8102e;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}' +
+    '.lang{background:rgba(255,255,255,.2);border:0;border-radius:6px;color:#fff;font-size:12px;padding:4px 8px;margin-right:10px;cursor:pointer;vertical-align:3px}' +
+    '[hidden]{display:none!important}' +
+    '.clear{font-size:15px;margin-right:10px;vertical-align:2px}' +
+    '.next{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}' +
+    '.next button{font-size:13px;padding:6px 10px;border:1px dashed #c8102e;border-radius:16px;background:#fff;color:#a00d25;cursor:pointer}' +
+    'form .mic{background:#eee;color:#1c1c1c;padding:0 10px}form .mic.on{background:#ffd5db}' +
+    '.tip{position:fixed;right:84px;bottom:28px;z-index:2147483000;border:0;border-radius:18px;padding:9px 14px;background:#fff;color:#1c1c1c;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer}' +
+    '.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:#fff4f5;font-size:12px;border-bottom:1px solid #f0d5d9}' +
+    '.bar div{display:flex;flex-wrap:wrap;gap:6px;width:100%}' +
+    '.bar button{font-size:12px;padding:3px 8px;border:1px solid #e3b7bd;border-radius:6px;background:#fff;color:#a00d25;cursor:pointer}' +
+    '.login{flex:1;flex-direction:column;justify-content:center;gap:10px;padding:20px;overflow-y:auto}' +
+    '.login p{font-size:15px;line-height:1.5}.login input{flex:none}' +
+    '.login button{padding:11px}.login small{font-size:12px;color:#666;line-height:1.5}' +
+    '.err{color:#c8102e;font-size:13px}' +
+    '@media(max-width:480px){.box{right:6px;left:6px;width:auto;max-width:none;bottom:84px;height:75vh}}' +
+    '.wait{display:none}.streaming .next{display:none}' +
+    '.stop{align-self:center;margin:6px 0 0;border:1px solid #ccc;border-radius:14px;background:#fff;color:#444;padding:3px 14px;font-size:12px;cursor:pointer;flex-shrink:0}' +
+    '.login .anon{background:#fff;color:#c8102e;border:1px solid #c8102e}' +
+    '.mailf{justify-content:flex-start}.mailf>*{flex-shrink:0}.mailf .honey{display:none}' +
+    'textarea{font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1c1c1c;resize:vertical}' +
+    '.typing{animation:ncpb 1s infinite alternate}@keyframes ncpb{from{opacity:.3}to{opacity:1}}' +
+    '.typing{color:#999;font-size:10px}' +
+    '.x{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}' +
+    '.log{flex:1;overflow-y:auto;padding:12px;background:#f5f5f7;display:flex;flex-direction:column;gap:8px}' +
+    '.m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:16px;font-weight:500;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;flex-shrink:0}' +
+    '.bot{background:#fff;border:1px solid #e3e3e6;align-self:flex-start}' +
+    '.me{background:#c8102e;color:#fff;align-self:flex-end}' +
+    '.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;white-space:normal}' +
+    '.links a{font-size:13px;padding:5px 10px;border-radius:8px;background:#fdecef;color:#a00d25;text-decoration:none;font-weight:600}' +
+    '.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid #e3e3e6;flex-shrink:0}' +
+    '.chips button{white-space:nowrap;font-size:13px;padding:6px 10px;border:1px solid #c8102e;border-radius:16px;background:#fff;color:#c8102e;cursor:pointer}' +
+    'form{display:flex;gap:6px;padding:8px 10px 10px}' +
+    'input{flex:1;min-width:0;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1c1c1c}' +
+    'form button{border:0;border-radius:8px;background:#c8102e;color:#fff;padding:0 14px;font-size:14px;cursor:pointer}' +
+    '</style>' +
+    '<div class="box" role="dialog" aria-label="সাহায্য চ্যাটবট">' +
+      '<div class="head"><span></span><div><button class="lang" type="button"></button><button class="x clear" type="button" aria-label="Clear chat">🗑</button><button class="x close" type="button" aria-label="Close">×</button></div></div>' +
+      '<div class="bar"><div><button type="button" class="support"></button><button type="button" class="email"></button><button type="button" class="save"></button><button type="button" class="change"></button></div></div>' +
+      '<form class="login" novalidate><p></p><input name="n" maxlength="30" autocomplete="name"><input name="m" type="email" maxlength="80" autocomplete="email"><div class="err" role="alert"></div><button type="submit"></button><button type="button" class="anon"></button><small></small></form>' +
+      '<form class="login mailf" novalidate hidden><p></p><input name="n" maxlength="50" autocomplete="name"><input name="m" type="email" maxlength="80" autocomplete="email"><input name="s" maxlength="100"><textarea name="t" rows="5" maxlength="1500"></textarea><input name="_honey" class="honey" tabindex="-1" autocomplete="off"><div class="err" role="alert"></div><button type="submit"></button><button type="button" class="anon back"></button><small></small></form>' +
+      '<div class="log" aria-live="polite"></div>' +
+      '<button type="button" class="stop" hidden>⏹</button><div class="chips"></div>' +
+      '<form class="ask"><button class="mic" type="button" aria-label="Voice input" hidden>🎤</button><input type="text" placeholder="আপনার প্রশ্ন লিখুন..." aria-label="প্রশ্ন" maxlength="200"><button type="submit">পাঠান</button></form>' +
+    '</div>' +
+    '<button class="tip" type="button" hidden></button><button class="fab" type="button" aria-label="চ্যাট খুলুন">💬</button>';
+
+  function $(s) { return root.querySelector(s); }
+  var mic = $(".mic"), box = $(".box"), log = $(".log"), chips = $(".chips"), form = $(".ask"), input = $(".ask input");
+  var lang = "bn", history = [], lastTopic = null, busy = false;
+  try { if (localStorage.getItem("ncpLang") === "en") lang = "en"; } catch (e) {}
+
+  var LINKS = {
+    make: SITE + "/", order: SITE + "/#order", wa: "https://wa.me/" + WHATSAPP,
+    guide: SITE + "/2026/12/news-card-pro-guideline.html", cpage: SITE + "/p/contactus.html"
+  };
+  function links(keys) { return (keys || []).map(function (k) { return { t: UI[lang][k], u: LINKS[k] }; }); }
+
+  var saved = [];
+  var live = false, skip = false, pending = 0, queue = Promise.resolve();
+
+  function sleep(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+
+  // AI-এর মতো টুকরো টুকরো করে উত্তর লেখা
+  function stream(m, text, extra) {
+    var parts = text.match(/\S+\s*|\s+/g) || [], out = document.createTextNode("");
+    m.textContent = "";
+    m.appendChild(out);
+    m.classList.add("wait");
+    pending++;
+    log.classList.add("streaming");
+    $(".stop").hidden = false;
+    queue = queue.then(function () {
+      m.classList.remove("wait");
+      var i = 0;
+      return new Promise(function (done) {
+        (function step() {
+          if (!m.isConnected) return done();
+          if (skip || i >= parts.length) { out.data = text; return done(); }
+          out.data += parts[i++];
+          log.scrollTop = log.scrollHeight;
+          setTimeout(step, /[\u0964.?!:]\s*$/.test(parts[i - 1]) ? 180 : 25 + Math.random() * 55);
+        })();
+      });
+    }).then(function () {
+      if (extra) m.appendChild(extra);
+      if (--pending === 0) { skip = false; log.classList.remove("streaming"); $(".stop").hidden = true; log.scrollTop = log.scrollHeight; }
+    });
+  }
+  function store() { try { sessionStorage.setItem("ncpChat", JSON.stringify(saved.slice(-30))); } catch (e) {} }
+
+  function add(text, who, ls, nosave) {
+    var m = document.createElement("div");
+    m.className = "m " + who;
+    m.textContent = text;
+    if (ls && ls.length) {
+      var w = document.createElement("div");
+      w.className = "links";
+      ls.forEach(function (x) {
+        var a = document.createElement("a");
+        a.textContent = x.t;
+        a.href = x.u;
+        if (x.u.indexOf(SITE) !== 0) { a.target = "_blank"; a.rel = "noopener"; }
+        else a.addEventListener("click", function () { box.classList.remove("open"); });
+        w.appendChild(a);
+      });
+      if (!(live && who === "bot")) m.appendChild(w);
+    }
+    log.appendChild(m);
+    if (live && who === "bot") stream(m, text, w);
+    if (!nosave && who.indexOf("typing") < 0) { saved.push([text, who, ls || []]); store(); }
+    log.scrollTop = m.offsetTop - log.offsetTop - 12;
+    return m;
+  }
+
+  function norm(s) { return s.normalize("NFC").toLowerCase(); }
+
+  // বানান ভুল ধরার জন্য: দুই শব্দের মধ্যে কয়টি অক্ষরের পার্থক্য
+  function dist(a, b) {
+    var r = [], i, j;
+    for (i = 0; i <= a.length; i++) r[i] = [i];
+    for (j = 1; j <= b.length; j++) r[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      r[i][j] = Math.min(r[i-1][j] + 1, r[i][j-1] + 1, r[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) r[i][j] = Math.min(r[i][j], r[i-2][j-2] + 1);
+    }
+    return r[a.length][b.length];
+  }
+
+  // প্রশ্নের সাথে সবচেয়ে মেলা সর্বোচ্চ ২টি বিষয়
+  function find(q) {
+    var text = norm(q), words = text.split(/[\s,.?!\u0964;:()"'\-]+/);
+    var list = TOPICS.map(function (t) {
+      var score = 0;
+      t.k.forEach(function (key) {
+        var k = norm(key);
+        if (/^[a-z]{1,3}$/.test(k)) { if (words.indexOf(k) > -1) score += k.length + 1; }
+        else if (text.indexOf(k) > -1) score += k.length + 1;
+        else if (/^[a-z]{5,}$/.test(k) && words.some(function (w) { return w.length > 3 && dist(w, k) === 1; })) score += k.length - 1;
+      });
+      return { t: t, s: score };
+    }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; });
+    if (list.length > 1 && list[0].t.hide) list = list.filter(function (x) { return !x.t.hide; });
+    return list.filter(function (x) { return x.s >= list[0].s * 0.7; }).slice(0, 2).map(function (x) { return x.t; });
+  }
+
+  // প্রশ্নের ভাষা অনুযায়ী উত্তরের ভাষা ঠিক করা
+  function detect(q) {
+    if (/[\u0980-\u09FF]/.test(q)) return "bn";
+    if (/\b(ki|koto|kivabe|kibhabe|kemne|banabo|banano|kinbo|dam|ami|apni|hobe|ache|pai|chai)\b/i.test(q)) return "bn";
+    if (/\b(how|what|is|are|can|do|does|the|price|my|i|where|why)\b/i.test(q)) return "en";
+    return lang;
+  }
+
+  function fallback(q) {
+    add((user.name ? user.name + ", " : "") + UI[lang].none, "bot", [{ t: UI[lang].wa, u: LINKS.wa + "?text=" + encodeURIComponent(supportText()) }]);
+  }
+
+  // তৈরি উত্তর না থাকলে ব্লগের পোস্টে খোঁজা
+  function searchPosts(q) {
+    return fetch("/feeds/posts/default?alt=json&max-results=4&q=" + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var ls = ((d.feed && d.feed.entry) || []).map(function (e) {
+          var l = e.link.filter(function (x) { return x.rel === "alternate"; })[0];
+          return l && { t: e.title.$t || UI[lang].view, u: l.href };
+        }).filter(Boolean);
+        if (ls.length) add(UI[lang].posts, "bot", ls); else fallback(q);
+      })
+      .catch(function () { fallback(q); });
+  }
+
+  var ticket = null;   // PIN সমস্যার ধাপে ধাপে ফর্ম (এই তথ্য সেভ হয় না)
+
+  function num(n) { return lang === "bn" ? String(n).replace(/[0-9]/g, function (d) { return String.fromCodePoint(2534 + +d); }) : String(n); }
+  function digits(s) { return s.replace(/[\u09E6-\u09EF]/g, function (d) { return d.charCodeAt(0) - 2534; }); }
+
+  // যত মাস চাওয়া হয়েছে, তার জন্য কোন প্যাকেজ (একাধিক প্যাকেজ জোড়া দেওয়া হয় না)
+  function quote(months) {
+    var bn = lang === "bn";
+    var p = PRICES.filter(function (x) { return x[0] >= months; })[0];
+    if (!p) {
+      var top = PRICES[PRICES.length - 1];
+      return D(bn ? "সবচেয়ে বড় প্যাকেজ " + num(top[0]) + " মাসের (৳" + num(top[1]) + ")। এর বেশি সময়ের জন্য WhatsApp-এ কথা বলুন।"
+        : "The longest package is " + top[0] + " months (৳" + top[1] + "). For longer, please ask on WhatsApp.");
+    }
+    var save = p[0] * PRICES[0][1] - p[1];
+    var text = p[0] === months
+      ? (bn ? num(months) + " মাসের প্যাকেজ: ৳" + num(p[1]) : months + "-month package: ৳" + p[1])
+      : (bn ? "ঠিক " + num(months) + " মাসের প্যাকেজ নেই। কাছের প্যাকেজ " + num(p[0]) + " মাস: ৳" + num(p[1])
+            : "There is no " + months + "-month package. The next one is " + p[0] + " months: ৳" + p[1]);
+    if (save > 0) text += bn ? "\nমাসে মাসে কেনার চেয়ে ৳" + num(save) + " কম।" : "\nYou save ৳" + save + " compared with buying monthly.";
+    return D(text);
+  }
+
+  function best() {
+    var rows = PRICES.map(function (p) { return { m: p[0], per: p[1] / p[0] }; });
+    var low = rows.slice().sort(function (a, b) { return a.per - b.per; })[0];
+    var lines = rows.map(function (r) { return "• " + num(r.m) + (lang === "bn" ? " মাস: মাসে প্রায় ৳" : " month(s): about ৳") + num(Math.round(r.per)) + (lang === "bn" ? "" : " per month"); }).join("\n");
+    var tail = lang === "bn" ? "\n\nমাসপ্রতি সবচেয়ে কম " + num(low.m) + " মাসের প্যাকেজে। অল্প কাজ হলে আগে ১ মাস নিয়ে দেখতে পারেন।"
+      : "\n\nThe " + low.m + "-month plan is the cheapest per month. For light use, try 1 month first.";
+    add(D(lines + tail), "bot", links(["order"]));
+    suggest(["pay"]);
+  }
+
+  // প্রশ্নে কত মাস বা বছর বলা হয়েছে
+  function monthsIn(q) {
+    var t = norm(digits(q)), m = t.match(new RegExp("(\\d{1,2})\\s*(" + D("মাস|বছর") + "|month|mas|year|bochor)"));
+    if (!m) return 0;
+    var n = +m[1] * (m[2] === D("বছর") || m[2] === "year" || m[2] === "bochor" ? 12 : 1);
+    return n > 0 && n <= 60 ? n : 0;
+  }
+
+  function topic(id) { return TOPICS.filter(function (t) { return t.id === id; })[0]; }
+  function answer(t) {
+    lastTopic = t;
+    add(named(t[lang][1]), "bot", links(t.l));
+  }
+
+  function clearSuggest() { var o = log.querySelector(".next"); if (o) o.remove(); }
+  function button(label, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.addEventListener("click", fn);
+    return b;
+  }
+  function suggest(ids) {
+    clearSuggest();
+    if (!ids || !ids.length) return;
+    var w = document.createElement("div");
+    w.className = "next";
+    ids.forEach(function (id) {
+      var label = id === "mail" ? M[lang].open : id === "best" || id === "ticket" ? X[lang][id] : topic(id)[lang][0];
+      w.appendChild(button(label, function () {
+        if (id === "ticket") return startTicket();
+        if (id === "mail") return openMail();
+        send(label, function () { if (id === "best") best(); else { answer(topic(id)); suggest(NEXT[id]); } });
+      }));
+    });
+    log.appendChild(w);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function startTicket() {
+    if (busy) return;
+    clearSuggest();
+    ticket = [];
+    add(X[lang].steps[0], "bot", null, true);
+    var w = document.createElement("div");
+    w.className = "next";
+    w.appendChild(button(X[lang].cancel, function () { ticket = null; w.remove(); add(X[lang].cancelled, "bot", null, true); }));
+    log.appendChild(w);
+    log.scrollTop = log.scrollHeight;
+    input.focus();
+  }
+
+  function ticketStep(q) {
+    clearSuggest();
+    add(q, "me", null, true);
+    if (ticket.length === 1 && !/^\S+@\S+\.\S+$/.test(q)) return add(X[lang].badMail, "bot", null, true);
+    ticket.push(q);
+    if (ticket.length < 3) {
+      add(X[lang].steps[ticket.length], "bot", null, true);
+      if (ticket.length === 1 && user.mail) {
+        var w = document.createElement("div");
+        w.className = "next";
+        w.appendChild(button(Y[lang].use + " " + user.mail, function () { ticketStep(user.mail); }));
+        log.appendChild(w);
+        log.scrollTop = log.scrollHeight;
+      }
+      return;
+    }
+    var m = X[lang].msg;
+    var text = m[0] + "\n" + m[1] + ": " + ticket[0] + "\n" + m[2] + ": " + ticket[1] + "\n" + m[3] + ": " + ticket[2] + (user.name ? "\n" + Y[lang].msg[1] + ": " + user.name : "");
+    ticket = null;
+    add(X[lang].ready + "\n\n" + text, "bot", [{ t: X[lang].sendWa, u: LINKS.wa + "?text=" + encodeURIComponent(text) }], true);
+  }
+
+  function greeting() {
+    var h = new Date().getHours();
+    var part = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 16 ? "noon" : h >= 16 && h < 20 ? "evening" : "night";
+    return X[lang][part] + (user && user.name ? ", " + user.name : "") + "! " + UI[lang].hello.replace(/^[^!]*!\s*/, "");
+  }
+
+  var user = null;
+  try { user = JSON.parse(localStorage.getItem("ncpUser")); } catch (e) {}
+
+  function showBar() {
+    $(".bar").hidden = !user;
+    $(".support").textContent = Y[lang].support;
+    $(".email").textContent = M[lang].open;
+    $(".save").textContent = Y[lang].save;
+    $(".change").textContent = user && !user.name ? Z[lang].addName : Y[lang].change;
+  }
+
+  // লগইন ফর্ম নাকি চ্যাট, কোনটা দেখাবে
+  function screen() {
+    var on = !!user;
+    $(".login").hidden = on;
+    if (!on) mailing = false;
+    log.hidden = chips.hidden = form.hidden = !on || mailing;
+    var f = $(".mailf"), t = M[lang];
+    f.hidden = !mailing;
+    f.querySelector("p").textContent = t.title;
+    f.n.placeholder = t.name; f.m.placeholder = t.mail; f.s.placeholder = t.sub; f.t.placeholder = t.msg;
+    f.querySelector("[type=submit]").textContent = t.send;
+    f.querySelector(".back").textContent = t.back;
+    f.querySelector("small").textContent = t.note;
+    $(".clear").hidden = !on;
+    $(".login p").textContent = Y[lang].intro;
+    $(".login [name=n]").placeholder = Y[lang].name;
+    $(".login [name=m]").placeholder = Y[lang].mail;
+    $(".login button[type=submit]").textContent = Y[lang].start;
+    $(".anon").textContent = Z[lang].anon;
+    $(".login small").textContent = Y[lang].note;
+    showBar();
+  }
+
+  function begin() {
+    add(greeting(), "bot"); suggest(["how", "price", "ticket"]);
+  }
+
+  function reset() {
+    saved = []; store(); ticket = null; lastTopic = null; history = []; count = 0;
+    log.textContent = "";
+  }
+
+  function supportText() {
+    var m = Y[lang].msg;
+    var asked = saved.filter(function (x) { return x[1] === "me"; }).slice(-3).map(function (x) { return "- " + x[0]; }).join("\n");
+    return m[0] + (user.name ? "\n" + m[1] + ": " + user.name + "\n" + m[2] + ": " + user.mail : "") + (asked ? "\n" + m[3] + ":\n" + asked : "");
+  }
+
+  var count = 0;
+  function pick(v) { return Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v; }
+  // উত্তরের শুরু একেক সময় একেক রকম, মাঝে মাঝে নাম ধরে
+  var OPEN = { bn: ["জি {n}, ", "", "অবশ্যই {n}! ", "", "{n}, ", ""], en: ["Sure {n}! ", "", "Of course, {n}. ", "", "{n}, ", ""] };
+  D(OPEN);
+  var M = D({
+    bn: { open: "ইমেইল করুন", title: "আমাদের ইমেইল পাঠান", name: "আপনার নাম", mail: "আপনার ইমেইল (উত্তর এখানে যাবে)", sub: "বিষয়", msg: "আপনার বার্তা",
+      send: "ইমেইল পাঠান", sending: "পাঠানো হচ্ছে...", back: "চ্যাটে ফিরুন", note: "এই তথ্য একটি মেইল সার্ভিসের মাধ্যমে আমাদের ইমেইলে যাবে।",
+      bad: "নাম, সঠিক ইমেইল ও অন্তত ১০ অক্ষরের বার্তা লিখুন।", ok: "আপনার ইমেইল পাঠানো হয়েছে। আমরা ইমেইলে উত্তর দেব।", fail: "পাঠানো যায়নি। নিচের লিংকে চেপে আপনার মেইল অ্যাপ থেকে পাঠান।", app: "মেইল অ্যাপে খুলুন" },
+    en: { open: "Email us", title: "Send us an email", name: "Your name", mail: "Your email (we reply here)", sub: "Subject", msg: "Your message",
+      send: "Send email", sending: "Sending...", back: "Back to chat", note: "This is delivered to our inbox through an email service.",
+      bad: "Enter your name, a valid email and a message of at least 10 characters.", ok: "Your email has been sent. We will reply by email.", fail: "It could not be sent. Use the link below to send it from your mail app.", app: "Open mail app" }
+  });
+  var mailing = false;
+  var Z = D({ bn: { anon: "নাম ছাড়া চ্যাট করুন", addName: "নাম দিন", you: "আপনি" },
+              en: { anon: "Chat anonymously", addName: "Add name", you: "You" } });
+  function named(text) {
+    if (!user || !user.name) return text;
+    var o = OPEN[lang][count++ % OPEN[lang].length];
+    return o.replace("{n}", function () { return user.name; }) + text;
+  }
+  var MORE = D(["আরেকবার","বুঝিনি","বুঝলাম না","আবার বল","explain","again","bujhini","bujhi nai"]);
+
+  function local(q) {
+    var n = monthsIn(q);
+    if (n) { lastTopic = topic("price"); add(named(quote(n)), "bot", links(["order"])); return suggest(["pay"]); }
+    if (new RegExp(D("কোন.*(প্যাকেজ|প্ল্যান)|সাশ্রয়ী") + "|best (plan|package)|which (plan|package)|konta (valo|bhalo)").test(norm(q))) return best();
+    var found = find(q);
+    if (lastTopic && !found.length && MORE.some(function (k) { return norm(q).indexOf(norm(k)) > -1; })) {
+      add(D(lang === "bn" ? "সমস্যা নেই, আবার বলছি:\n\n" : "No problem, here it is again:\n\n") + lastTopic[lang][1], "bot", links((lastTopic.l || []).concat("wa")));
+      return suggest(NEXT[lastTopic.id]);
+    }
+    // "৩ মাস?" / "আর ১ বছর?" এর মতো ছোট প্রশ্ন আগের কথার সাথে মিলিয়ে বোঝা
+    if (!found.length && lastTopic && q.length < 25 && /[0-9\u09E6-\u09EF]/.test(q)) found = [lastTopic];
+    if (!found.length) return searchPosts(q);
+    if (!found[0].hide) lastTopic = found[0];
+    found.forEach(function (t, i) {
+      var text = pick(t[lang][1]);
+      if (t.id === "hello" || t.id === "thanks") text = (user.name ? user.name + ", " : "") + text;
+      else if (!i) text = named(text);
+      add(text, "bot", links(t.l));
+    });
+    suggest(NEXT[found[0].id]);
+  }
+
+  function ask(q) {
+    if (!AI_URL) return local(q);
+    return fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q: q, lang: lang, history: history.slice(-6) }) })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        if (!d.answer) throw 0;
+        history.push({ role: "user", text: q }, { role: "model", text: d.answer });
+        add(named(d.answer), "bot", links(["make", "order", "wa"]));
+      })
+      .catch(function () { return local(q); });   // AI বন্ধ থাকলেও বট চলবে
+  }
+
+  // "লিখছে..." দেখিয়ে উত্তর দেওয়া
+  function send(q, work) {
+    if (busy) return;
+    busy = true;
+    clearSuggest();
+    add(q, "me");
+    var dots = add("● ● ●", "bot typing");
+    sleep(500 + Math.random() * 700).then(function () {   // ভাবার বিরতি
+      dots.remove();
+      return work();
+    }).then(function () { return queue; })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+
+  function render() {
+    $(".head span").textContent = UI[lang].title;
+    $(".lang").textContent = UI[lang].other;
+    input.placeholder = UI[lang].ph;
+    screen();
+    mic.title = X[lang].mic; $(".clear").title = X[lang].clear;
+    $(".ask button[type=submit]").textContent = UI[lang].send;
+    chips.textContent = "";
+    TOPICS.filter(function (t) { return !t.hide; }).forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = t[lang][0];
+      b.addEventListener("click", function () {
+        ticket = null;
+        send(t[lang][0], function () { answer(t); suggest(NEXT[t.id]); });
+      });
+      chips.appendChild(b);
+    });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = input.value.trim();
+    if (!q || busy) return;
+    input.value = "";
+    var l = detect(q);
+    if (ticket) return ticketStep(q);
+    if (l !== lang) { lang = l; render(); }
+    send(q, function () { return ask(q); });
+  });
+
+  $(".lang").addEventListener("click", function () {
+    lang = lang === "bn" ? "en" : "bn";
+    try { localStorage.setItem("ncpLang", lang); } catch (e) {}
+    ticket = null;
+    clearSuggest();
+    render();
+    if (user) add(UI[lang].hello, "bot");
+  });
+
+  var tip = $(".tip");
+  function toggle() {
+    box.classList.toggle("open");
+    tip.hidden = true;
+    if (user && !log.children.length) begin();
+  }
+  tip.addEventListener("click", toggle);
+  $(".clear").addEventListener("click", function () { if (!busy) { reset(); begin(); } });
+
+  $(".login").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = this.n.value.trim().replace(/\s+/g, " "), mail = this.m.value.trim(), err = $(".err");
+    err.textContent = name.length < 2 ? Y[lang].errName : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? Y[lang].errMail : "";
+    if (err.textContent) return;
+    user = { name: name, mail: mail };
+    try { localStorage.setItem("ncpUser", JSON.stringify(user)); } catch (x) {}
+    screen(); reset(); begin(); input.focus();
+  });
+
+  function openMail() {
+    if (busy || !user) return;
+    var f = $(".mailf");
+    mailing = true; screen();
+    f.querySelector(".err").textContent = "";
+    f.n.value = f.n.value || user.name;
+    f.m.value = f.m.value || user.mail;
+  }
+  function closeMail() { mailing = false; screen(); }
+  $(".email").addEventListener("click", openMail);
+  $(".mailf .back").addEventListener("click", closeMail);
+
+  $(".mailf").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = this, t = M[lang], err = f.querySelector(".err"), btn = f.querySelector("[type=submit]");
+    var name = f.n.value.trim(), mail = f.m.value.trim(), sub = f.s.value.trim() || "News Card Pro", msg = f.t.value.trim();
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) || msg.length < 10) { err.textContent = t.bad; return; }
+    err.textContent = ""; btn.disabled = true; btn.textContent = t.sending;
+    var key = (window.NC_CONFIG && window.NC_CONFIG.web3key) || "0b2afe7a-83f2-402a-8efb-bd35b1e9d067", req;
+    if (window.ncSendMail) {
+      req = Promise.resolve(window.ncSendMail({ _subject: "[Chatbot] " + sub, name: name, email: mail, message: msg, _honey: f._honey.value }))
+        .then(function (d) { return { json: function () { return d; } }; });
+    } else if (key && !f._honey.value) {
+      var fd = new FormData();
+      fd.append("access_key", key); fd.append("subject", "[Chatbot] " + sub); fd.append("name", name); fd.append("email", mail); fd.append("message", msg);
+      req = fetch("https://api.web3forms.com/submit", { method: "POST", body: fd });
+    } else req = fetch("https://formsubmit.co/ajax/" + EMAIL, {
+      method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ name: name, email: mail, message: msg, _subject: "[Chatbot] " + sub, _template: "table", _honey: f._honey.value })
+    });
+    req.then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (String(d.success) !== "true") throw 0;
+        f.reset(); closeMail(); add(t.ok, "bot");
+      })
+      .catch(function () {
+        closeMail();
+        add(t.fail, "bot", [{ t: t.app, u: "mailto:" + EMAIL + "?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(msg + "\n\n" + name + " (" + mail + ")") }]);
+      })
+      .then(function () { btn.disabled = false; btn.textContent = M[lang].send; });
+  });
+
+  $(".anon").addEventListener("click", function () {
+    user = { name: "", mail: "" };
+    try { localStorage.setItem("ncpUser", JSON.stringify(user)); } catch (x) {}
+    $(".err").textContent = "";
+    screen(); reset(); begin(); input.focus();
+  });
+
+  $(".change").addEventListener("click", function () {
+    if (busy) return;
+    user = null;
+    try { localStorage.removeItem("ncpUser"); } catch (e) {}
+    reset(); $(".login").reset(); screen();
+  });
+  $(".support").addEventListener("click", function () {
+    window.open(LINKS.wa + "?text=" + encodeURIComponent(supportText()), "_blank", "noopener");
+  });
+  $(".save").addEventListener("click", function () {
+    var lines = saved.map(function (x) { return (x[1] === "me" ? user.name || Z[lang].you : Y[lang].bot) + ": " + x[0]; });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n\n")], { type: "text/plain;charset=utf-8" }));
+    a.download = "newscardpro-chat.txt";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  // কথা বলে প্রশ্ন করা (যে ব্রাউজারে সমর্থন আছে)
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    mic.hidden = false;
+    mic.addEventListener("click", function () {
+      var r = new SR();
+      r.lang = lang === "bn" ? "bn-BD" : "en-US";
+      r.onresult = function (e) { input.value = e.results[0][0].transcript; form.requestSubmit(); };
+      r.onend = r.onerror = function () { mic.classList.remove("on"); };
+      mic.classList.add("on");
+      try { r.start(); } catch (e) { mic.classList.remove("on"); }
+    });
+  }
+  $(".fab").addEventListener("click", toggle);
+  $(".close").addEventListener("click", toggle);
+  root.addEventListener("keydown", function (e) { if (e.key === "Escape") box.classList.remove("open"); });
+  render();
+  $(".stop").addEventListener("click", function () { skip = true; });
+  // পেজ বদলালেও চ্যাট থাকবে (ট্যাব বন্ধ করলে মুছে যায়)
+  try {
+    if (user) (JSON.parse(sessionStorage.getItem("ncpChat")) || []).forEach(function (x) { add(x[0], x[1], x[2]); });
+  } catch (e) {}
+  live = true;   // আগের চ্যাট সাথে সাথে দেখাবে, নতুন উত্তর টাইপ হবে
+  setTimeout(function () {
+    if (!box.classList.contains("open") && !log.children.length) {
+      tip.textContent = X[lang].tip; tip.hidden = false;
+      setTimeout(function () { tip.hidden = true; }, 7000);
+    }
+  }, 4000);
+})();
+//]]]]><![CDATA[>
+</script>]]></b:widget-setting>
+    </b:widget-settings>
+    <b:includable id='main'>
+  <b:include name='widget-title'/>
+  <div class='widget-content'>
+    <data:content/>
+  </div>
+</b:includable>
+  </b:widget>
+</b:section>
+<b:section id='hidden-section' maxwidgets='1' showaddelement='no' style='display:none'>
+  <b:widget id='HTML1' locked='true' title='' type='HTML' version='2' visible='true'>
+    <b:includable id='main'/>
+  </b:widget>
+</b:section>
+<script>
+//<![CDATA[
+/* সব কোড GitHub রিপোতে: nc-config.js ও app.js */
+window.NC_CONFIG={user:'Akter-Molla',repo:'newscard-blogger-site-thems',branch:'main',limit:3};
+(function(){
+var c=window.NC_CONFIG,base='https://raw.githubusercontent.com/'+c.user+'/'+c.repo+'/'+c.branch+'/';
+function get(name){return fetch(base+name,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(name+' '+r.status);return r.text()})}
+function run(code){var s=document.createElement('script');s.textContent=code;document.body.appendChild(s)}
+get('video.js').then(run).catch(function(){});
+Promise.all([get('nc-config.js'),get('app.js')]).then(function(a){a.forEach(run);get('reel.js').then(run).catch(function(){})}).catch(function(){
+var m=document.getElementById('msg');if(m){m.hidden=false;m.textContent='সাইটের কোড লোড হয়নি। ইন্টারনেট দেখে পেজটি আবার লোড করুন।'}
+});
+})();
+//]]>
+</script>
+<script>
+//<![CDATA[
+(function(){
+var btn=document.getElementById('ncp-install'),ev=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;btn.hidden=false});
+btn.addEventListener('click',function(){if(!ev)return;ev.prompt();ev=null;btn.hidden=true});
+window.addEventListener('appinstalled',function(){btn.hidden=true});
+})();
+//]]>
+</script>
+<script>
+//<![CDATA[
+(function(){
+// প্রথমে মোবাইলে ৬টি, বড় স্ক্রিনে ১২টি টেমপ্লেট; বাকিগুলো বাটন চাপলে
+['grid','fgrid'].forEach(function(id){
+  var g=document.getElementById(id);if(!g)return;
+  var b=document.createElement('button');b.type='button';b.className='btn more-btn';
+  g.parentNode.insertBefore(b,g.nextSibling);
+  function update(){var lim=window.innerWidth<=700?6:12,n=g.children.length;b.hidden=n<=lim;var t=g.classList.contains('all')?'কম দেখুন ▲':'আরও দেখুন ('+(n-lim).toLocaleString('bn-BD')+'টি) ▼';if(b.textContent!==t)b.textContent=t}
+  b.addEventListener('click',function(){var open=g.classList.toggle('all');update();if(!open)g.scrollIntoView()});
+  new MutationObserver(update).observe(g,{childList:true});window.addEventListener('resize',update);update();
+});
+// হেডারের উচ্চতা অনুযায়ী এডিটরের ক্যানভাস নিচে থাকবে
+var top=document.querySelector('.top');
+function size(){if(top)document.documentElement.style.setProperty('--top',top.offsetHeight+'px')}
+window.addEventListener('resize',size);window.addEventListener('load',size);size();
+})();
+//]]>
+</script>
+<script>
+//<![CDATA[
+(function(){
+// দিবসভিত্তিক সেকশন: পরের দিবসের জন্য শুধু এই লাইন বদলান
+var SEASON={title:'অমর একুশে ফেব্রুয়ারি',match:'একুশ',day:'2027-02-21'};
+var box=document.getElementById('season'),grid=document.getElementById('fgrid');
+var done=false;
+function show(){
+  if(done)return;
+  var left=Math.ceil((new Date(SEASON.day+'T00:00:00+06:00')-Date.now())/864e5);
+  if(!box||!grid||left<0)return;
+  var card=[].filter.call(grid.children,function(c){return c.textContent.indexOf(SEASON.match)>-1})[0];
+  if(!card)return;
+  var holder=document.getElementById('season-thumb');
+  holder.appendChild(card);done=true;  // আসল কার্ডটি এখানে আনা হয়, ছবি ও ক্লিক দুটোই কাজ করে
+  document.getElementById('season-title').textContent=SEASON.title;
+  document.getElementById('season-left').textContent=left>0?'আর '+left.toLocaleString('bn-BD')+' দিন বাকি। এখনই আপনার কার্ড বানিয়ে রাখুন।':'আজ মহান শহীদ দিবস।';
+  document.getElementById('season-go').onclick=function(){card.click()};
+  box.hidden=false;
+}
+if(grid){new MutationObserver(function(){setTimeout(show,800)}).observe(grid,{childList:true});setTimeout(show,1500)}
+// পেমেন্ট নম্বর কপি বাটন (নম্বরটি nc-config.js-এর payinfo থেকে আসে)
+var pay=document.getElementById('payto');
+if(pay){var addCopy=function(){
+  if(pay.querySelector('button'))return;
+  var list=pay.textContent.match(/(নগদ|বিকাশ|রকেট)\s*:\s*01\d{9,10}/g);if(!list)return;
+  pay.textContent='';
+  list.forEach(function(line){
+    var num=line.match(/01\d+/)[0],row=document.createElement('span'),b=document.createElement('button');
+    row.className='payrow';row.appendChild(document.createTextNode(line));
+    b.type='button';b.className='btn small copy-pay';b.textContent='কপি';
+    b.onclick=function(){navigator.clipboard.writeText(num).then(function(){b.textContent='কপি হয়েছে ✓';setTimeout(function(){b.textContent='কপি'},2000)})};
+    row.appendChild(b);pay.appendChild(row);
+  });
+};new MutationObserver(addCopy).observe(pay,{childList:true});addCopy()}
+})();
+//]]>
+</script>
+<script>
+//<![CDATA[
+(function(){
+var f=document.getElementById('own');
+if(f)f.addEventListener('submit',function(e){e.preventDefault();location.hash='#/editor/custom-'+Math.round(+document.getElementById('own-w').value)+'x'+Math.round(+document.getElementById('own-h').value)});
+})();
+//]]>
+</script>
+<script>
+//<![CDATA[
+(function(){
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;var el=document.getElementById(b.getAttribute('data-go'));if(el){var top=el.getBoundingClientRect().top+window.pageYOffset-110;window.scrollTo({top:top,behavior:'smooth'})}});
+var r=document.getElementById('ribbon');if(r){var now=new Date();if(now<new Date(2026,11,1)||now>new Date(2027,0,15))r.style.display='none'}
+})();
+//]]>
+</script>
+<!-- ===== ম&#2507;ব&#2494;ইল অ&#2509;য&#2494;প ভ&#2494;র&#2509;সন (শ&#2497;র&#2497;) ===== -->
+<style>/*<![CDATA[*/
+.app-nav{display:none}
+@media(max-width:700px){
+html{-webkit-tap-highlight-color:transparent}
+.btn,.quick button,.quick a{min-height:44px;touch-action:manipulation}
+body.app-on{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+body.app-on .app-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid #e2e8f0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.app-nav button{font:inherit;font-size:12px;font-weight:600;line-height:1.3;border:0;background:none;color:#64748b;min-height:64px;cursor:pointer}
+.app-nav button i{display:block;font-style:normal;font-size:21px;padding:2px 0;border-radius:14px;margin:0 8px}
+.app-nav button.on{color:#e11d48}.app-nav button.on i{background:#ffe4e9}
+#ncp-install{left:12px!important;bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+/* এডিটর: পুরো স্ক্রিন */
+body.app-ed{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.app-ed .top,body.app-ed #ncp-install,body.app-ed #ncp-chatbot{display:none!important}
+body.app-ed .wrap{padding:0 10px}
+#editor .bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;background:#f8fafc;padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;margin:0}
+#editor .bar strong{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+#editor .bar .btn{padding:6px 10px;white-space:nowrap}
+#editor .editor{display:block}
+#editor .stage{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:5;background:#f8fafc;margin:0;padding:4px 0 8px}
+#editor #cv{max-height:40vh!important;max-width:100%}
+#editor .stage .hint{font-size:12px;margin-top:2px}
+#editor .panel{padding:10px}
+#editor .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;background:#fff;border-top:1px solid #e2e8f0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#editor .tabs .btn{min-height:52px;border-radius:14px;font-weight:600}
+#editor .row{min-height:44px;font-size:14px}
+#editor .row input[type=range]{height:40px;accent-color:#e11d48}
+#editor .row input[type=color]{width:56px;height:40px}
+body.app-typing .app-nav,body.app-typing #editor .tabs{display:none!important}
+body.app-typing #editor #cv{max-height:26vh!important}
+body.app-typing #editor .stage .hint{display:none}
+}
+/*]]>*/</style>
+<script>
+//<![CDATA[
+(function(){
+var ed=document.getElementById('editor');
+if(!ed)return;
+var items=[['','🏠','হোম'],['grid','📰','নিউজ কার্ড'],['fgrid','🖼️','ফ্রেম'],['studio','🎨','ডিজাইন'],['plans','⭐','প্রিমিয়াম']];
+var nav=document.createElement('nav');
+nav.className='app-nav';nav.setAttribute('aria-label','অ্যাপ মেনু');
+nav.innerHTML=items.map(function(x){return '<button type="button" data-app="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('');
+document.body.appendChild(nav);
+function mark(key){[].forEach.call(nav.children,function(b){b.classList.toggle('on',b.getAttribute('data-app')===key)})}
+function home(){if(location.hash&&location.hash!=='#/')location.hash='#/'}
+nav.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var k=b.getAttribute('data-app');mark(k);
+  if(k==='studio'){location.hash='#/studio';return}
+  home();
+  setTimeout(function(){
+    if(k==='plans'){var p=document.getElementById('open-plans');if(p)p.click();return}
+    var el=k&&document.getElementById(k);
+    window.scrollTo({top:el?el.getBoundingClientRect().top+window.pageYOffset-120:0,behavior:'smooth'});
+  },150);
+});
+// এডিটর খোলা থাকলে নিচের মেনুর জায়গায় এডিটরের টুল দেখাবে
+var was=null;
+function sync(){
+  var open=!ed.hidden;
+  document.body.classList.toggle('app-ed',open);
+  document.body.classList.toggle('app-on',!open);
+  if(open!==was){
+    was=open;
+    var bulk=ed.querySelector('.bulk'),box=ed.querySelector('.editor');
+    if(bulk&&box)box.parentNode.insertBefore(bulk,box.nextSibling);
+    if(open)window.scrollTo(0,0);else mark('');
+  }
+}
+new MutationObserver(sync).observe(ed,{attributes:true,attributeFilter:['hidden']});
+sync();
+function typing(t){return t&&t.matches&&t.matches('textarea,input:not([type=range]):not([type=color]):not([type=file]):not([type=checkbox])')}
+document.addEventListener('focusin',function(e){if(typing(e.target))document.body.classList.add('app-typing')});
+document.addEventListener('focusout',function(){setTimeout(function(){if(!typing(document.activeElement))document.body.classList.remove('app-typing')},100)});
+// চ্যাট বাটন যেন নিচের মেনুর উপরে থাকে
+var chat=document.getElementById('ncp-chatbot');
+if(chat&&chat.shadowRoot){var s=document.createElement('style');s.textContent='@media(max-width:700px){.fab{bottom:78px;right:12px;width:50px;height:50px}.tip{display:none}.box{bottom:134px;height:70vh;max-height:calc(100vh - 150px)}}';chat.shadowRoot.appendChild(s)}
+})();
+//]]>
+</script>
+<!-- ===== ম&#2507;ব&#2494;ইল অ&#2509;য&#2494;প ভ&#2494;র&#2509;সন (শ&#2503;ষ) ===== -->
+<!-- ===== ফুল স্ক্রিন (শুরু) ===== -->
+<style>/*<![CDATA[*/
+/* এডিটরের এই বোতামগুলো টুলবারে আছে */
+#editor #undo,#editor #redo,#editor #share,#editor #save{display:none!important}
+body.app-full{overflow:hidden}
+body.app-full #editor{position:fixed;inset:0;z-index:18;overflow-y:auto;background:#f8fafc;padding:0 10px 88px}
+body.app-full .top,body.app-full #ncp-chatbot,body.app-full #ncp-install{display:none!important}
+body.app-full #editor .ad,body.app-full #editor .bulk,body.app-full #editor .tools{display:none}
+body.app-full #editor .bar{position:sticky;top:0;z-index:6;background:#f8fafc;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+@media(min-width:801px){body.app-full #editor .stage{top:60px}body.app-full #editor #cv{max-height:calc(100vh - 110px)}}
+/*]]>*/</style>
+<script>
+//<![CDATA[
+(function(){
+// ভাসমান 🛠 বোতাম সরানো হয়েছে; শুধু ফুল স্ক্রিন বন্ধ করার কাজ রাখা হলো
+function off(){document.body.classList.remove('app-full')}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||!document.body.classList.contains('app-full'))return;
+  off();if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+});
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)off()});
+window.addEventListener('hashchange',function(){if(!/^#\/(editor|studio)/.test(location.hash)){off();if(document.fullscreenElement)document.exitFullscreen().catch(function(){})}});
+})();
+//]]>
+</script>
+<!-- ===== ফুল স্ক্রিন (শেষ) ===== -->
+<!-- ===== এড&#2495;ট ট&#2497;ল স&#2494;ইডব&#2494;র (শ&#2497;র&#2497;) ===== -->
+<style>/*<![CDATA[*/
+.side{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:16;width:116px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+.side b{grid-column:1/-1;font-size:10px;color:#94a3b8;text-align:center;padding-top:2px}
+.side button{font:inherit;font-size:11px;font-weight:600;line-height:1.25;min-width:0;min-height:48px;padding:2px 0;border:0;border-radius:12px;background:#f8fafc;color:#334155;cursor:pointer;touch-action:manipulation}
+.side button i{display:block;font-style:normal;font-size:19px}
+.side button.on{background:#ffe4e9;color:#e11d48}
+.side .side-toggle{grid-column:1/-1;min-height:28px;background:#0f172a;color:#fff;border-radius:10px}
+.side.off{width:auto;display:block;padding:3px}
+.side.off>:not(.side-toggle){display:none}
+.side.off .side-toggle{min-width:30px;min-height:46px;padding:0 6px;font-size:16px}
+#editor{padding-left:128px!important}
+#editor.side-off{padding-left:38px!important}
+@media(max-height:640px){.side{max-height:calc(100vh - 16px)}.side button{min-height:38px;font-size:10px}.side button i{font-size:15px}.side .side-toggle{min-height:24px}.side b{display:none}}
+#editor .tabs{display:none!important}
+body.app-typing .side{display:none}
+body.app-typing #editor{padding-left:0!important}
+/*]]>*/</style>
+<script>
+//<![CDATA[
+(function(){
+var ed=document.getElementById('editor');
+if(!ed)return;
+function byId(id){return document.getElementById(id)}
+function press(id){var e=byId(id);if(e)e.click()}
+function n(s){return (s||'').normalize('NFC')}
+var side=document.createElement('nav');side.className='side';side.setAttribute('aria-label','এডিট টুল');
+function label(t){var x=document.createElement('b');x.textContent=t;side.appendChild(x)}
+function btn(icon,text,fn){
+  var b=document.createElement('button');b.type='button';
+  var i=document.createElement('i');i.textContent=icon;b.appendChild(i);b.appendChild(document.createTextNode(text));
+  b.onclick=function(){fn(b)};side.appendChild(b);return b;
+}
+function show(el){
+  var stage=ed.querySelector('.stage');if(!el||!stage)return;
+  var mobile=window.innerWidth<=800;
+  var line=mobile?stage.getBoundingClientRect().bottom:70;
+  var by=el.getBoundingClientRect().top-line-8;
+  (document.body.classList.contains('app-full')?ed:window).scrollBy({top:by,behavior:'smooth'});
+}
+var tabs={};
+function tab(id,b){
+  press(id);
+  for(var k in tabs)tabs[k].classList.toggle('on',tabs[k]===b||k===id);
+}
+// ট্যাব খুলে নাম মিলিয়ে সঠিক ঘর বা বাটন খুঁজে বের করে
+function add(id,word){
+  tab(id);
+  var f=byId('fields');if(!f)return;
+  var re=new RegExp(n(word));
+  var hit=[].filter.call(f.querySelectorAll('button,label'),function(e){var t=n(e.textContent);return re.test(t)&&/যোগ|আপলোড|দিন|বাছ/.test(t)})[0];
+  if(hit){show(hit);hit.click();return}
+  var box=[].filter.call(f.querySelectorAll('.field'),function(e){var h=e.querySelector('h4');return re.test(n(h?h.textContent:e.textContent))})[0];
+  if(box){show(box);var file=box.querySelector('input[type=file]');if(file)file.click();return}
+  show(f);
+}
+label('যোগ');
+btn('🖼️','ছবি',function(){add('t-image','ছবি')});
+btn('🔰','লোগো',function(){add('t-image','লোগো')});
+btn('🔤','নতুন লেখা',function(){add('t-text','লেখা')});
+btn('🔷','শেপ',function(){add('t-image','শেপ')});
+label('সম্পাদনা');
+tabs['t-text']=btn('✏️','লেখা',function(b){tab('t-text',b);show(byId('fields'))});
+tabs['t-image']=btn('🧩','ছবি ও শেপ',function(b){tab('t-image',b);show(byId('fields'))});
+tabs['t-color']=btn('🎨','রং',function(b){tab('t-color',b);show(byId('fields'))});
+label('কাজ');
+btn('↩️','আগের',function(){press('undo')});
+btn('↪️','পরের',function(){press('redo')});
+btn('💾','সেভ',function(){press('save')});
+btn('📤','শেয়ার',function(){press('share')});
+btn('⬇️','ডাউনলোড',function(){press('dl')});
+btn('⛶','ফুল স্ক্রিন',function(){
+  var on=document.body.classList.toggle('app-full'),r=document.documentElement,p;
+  try{
+    if(on&&r.requestFullscreen)p=r.requestFullscreen();
+    else if(!on&&document.fullscreenElement)p=document.exitFullscreen();
+    if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+});
+// হাইড/শো বাটন (পছন্দটি ব্রাউজারে মনে থাকে)
+var tg=document.createElement('button');tg.type='button';tg.className='side-toggle';
+function setSide(off){
+  side.classList.toggle('off',off);ed.classList.toggle('side-off',off);
+  tg.textContent=off?'▶':'◀ লুকান';
+  tg.setAttribute('aria-label',off?'টুল দেখান':'টুল লুকান');tg.setAttribute('aria-expanded',String(!off));
+}
+var saved=false;try{saved=localStorage.getItem('ncSideOff')==='1'}catch(e){}
+tg.onclick=function(){var off=!side.classList.contains('off');setSide(off);try{localStorage.setItem('ncSideOff',off?'1':'0')}catch(e){}};
+side.insertBefore(tg,side.firstChild);setSide(saved);
+ed.appendChild(side);
+})();
+//]]>
+</script>
+<!-- ===== এড&#2495;ট ট&#2497;ল স&#2494;ইডব&#2494;র (শ&#2503;ষ) ===== -->
+</body>
+</html>
