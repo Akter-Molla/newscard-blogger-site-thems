@@ -1,7 +1,8 @@
 /* রিল মেকার — GitHub রিপোতে app.js-এর পাশে রাখুন। ঠিকানা: সাইট#/reel
    nc-config.js-এ চাইলে:  reelFree:'lock'  দিলে শুধু প্রিমিয়াম গ্রাহক ভিডিও নামাতে পারবেন,
    না দিলে ফ্রি ব্যবহারকারী জলছাপসহ ভিডিও পাবেন।
-   টেক্সট-টু-ভয়েস: ttsUrl:'Cloudflare Worker-এর লিংক' দিলে সব ব্যবহারকারী আপনার key দিয়ে ভয়েস বানাবে (tts-worker.js দেখুন),
+   টেক্সট-টু-ভয়েস দুই রকম। “ফ্রি” ভয়েসে কোনো API লাগে না, মডেলটি ব্যবহারকারীর ব্রাউজারেই চলে
+   (Piper bn_BD-google-medium, CC BY-SA 4.0)। Gemini ভয়েসের জন্য: ttsUrl:'Cloudflare Worker-এর লিংক' দিলে সব ব্যবহারকারী আপনার key দিয়ে ভয়েস বানাবে (tts-worker.js দেখুন),
    না দিলে প্রত্যেকে নিজের Gemini API key বসিয়ে ব্যবহার করবেন। */
 (function () {
 'use strict';
@@ -40,10 +41,10 @@ var S = {
   texts: [''], tag: 'ব্রেকিং নিউজ', source: '', layout: 'band', pal: 0, fg: '#ffffff', hl: '#ffd166', bg: '#7a0a16',
   anim: 'pop', length: 'auto', bar: true, safe: false, mark: false, name: '', date: true,
   tx: 0, ty: 0, ts: 1, lx: 0, ly: 0, ls: 1, music: 'news', vol: 0.5, quality: 1080,
-  filter: 'none', fx: 'none', motion: 'auto', trans: 'fade', tfx: 'shadow', font: 'Hind Siliguri', whoosh: false, ttsVoice: 'Charon', ttsStyle: 'news', autoAt: false,
+  filter: 'none', fx: 'none', motion: 'auto', trans: 'fade', tfx: 'shadow', font: 'Hind Siliguri', whoosh: false, ttsVoice: 'Charon', ttsStyle: 'news', autoAt: false, ttsEngine: 'free', freeVoice: 0, freeSpeed: 1,
   at: [], srcVol: 1, who: '', role: '', place: '', ticker: '', outro: false, outroText: 'আরও খবর পেতে পেজটি ফলো করুন'
 };
-var SAVE = ['texts', 'tag', 'source', 'layout', 'pal', 'fg', 'hl', 'bg', 'anim', 'length', 'bar', 'name', 'date', 'tx', 'ty', 'ts', 'lx', 'ly', 'ls', 'music', 'vol', 'quality', 'at', 'srcVol', 'who', 'role', 'place', 'ticker', 'outro', 'outroText', 'filter', 'fx', 'motion', 'trans', 'tfx', 'font', 'whoosh', 'ttsVoice', 'ttsStyle', 'autoAt'];
+var SAVE = ['texts', 'tag', 'source', 'layout', 'pal', 'fg', 'hl', 'bg', 'anim', 'length', 'bar', 'name', 'date', 'tx', 'ty', 'ts', 'lx', 'ly', 'ls', 'music', 'vol', 'quality', 'at', 'srcVol', 'who', 'role', 'place', 'ticker', 'outro', 'outroText', 'filter', 'fx', 'motion', 'trans', 'tfx', 'font', 'whoosh', 'ttsVoice', 'ttsStyle', 'autoAt', 'ttsEngine', 'freeVoice', 'freeSpeed'];
 function saveDraft() { var o = {}; SAVE.forEach(function (k) { o[k] = S[k]; }); set('nc_reel', JSON.stringify(o)); }
 function loadDraft() { var o = json('nc_reel'); SAVE.forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; }); dropAutoTimes(); }
 /* ভয়েস থেকে বসানো সময় ভয়েস না থাকলে আর খাটে না */
@@ -878,6 +879,7 @@ function speak() {
   var parts = script(), url = CFG().ttsUrl, key = get('nc_tts_key').trim();
   if (!parts.length) { msg('আগে “লেখা” ট্যাবে খবর লিখুন।'); return; }
   if (parts.join('').length > 2000) { msg('লেখা বেশি বড়। ২০০০ অক্ষরের মধ্যে রাখুন।'); return; }
+  if (S.ttsEngine === 'free') { speakFree(parts); return; }
   if (!url && !key) { msg('আগে নিচের ঘরে Gemini API key বসান।'); return; }
   pause(); audio();
   speaking = true; msg('ভয়েস তৈরি হচ্ছে…'); panel();
@@ -908,6 +910,116 @@ function speak() {
     })
     .catch(function (e) { msg(e instanceof TypeError ? 'সংযোগ হলো না।' : e.message); })
     .then(function () { speaking = false; panel(); still(); });
+}
+
+/* ---------- API ছাড়া ভয়েস: মডেল ব্রাউজারের ভেতরেই চলে ---------- */
+var ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+var PHON = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
+var MODEL = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/bn/bn_BD/google/medium/bn_BD-google-medium.onnx';
+/* এই ফাংশনটি আলাদা থ্রেডে (Worker) চলে, তাই পাতা আটকে যায় না */
+function voiceWorker() {
+  var ready = null;
+  function download(url, label) {
+    var store = null;
+    return (self.caches ? caches.open('nc-voice-v1').catch(function () { return null; }) : Promise.resolve(null)).then(function (c) {
+      store = c;
+      return c ? c.match(url) : null;
+    }).then(function (hit) {
+      if (hit) return hit.arrayBuffer();
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error(label + ' নামানো গেল না (কোড ' + r.status + ')');
+        var total = Number(r.headers.get('Content-Length')) || 0, got = 0, parts = [], reader = r.body.getReader();
+        return (function pump() {
+          return reader.read().then(function (x) {
+            if (x.done) return new Blob(parts).arrayBuffer();
+            parts.push(x.value); got += x.value.length;
+            postMessage({ progress: total ? Math.min(100, Math.round(got / total * 100)) : null, mb: Math.round(got / 1048576) });
+            return pump();
+          });
+        })().then(function (buffer) {
+          if (store) store.put(url, new Response(buffer.slice(0))).catch(function () {});
+          return buffer;
+        });
+      });
+    });
+  }
+  function setup(cfg) {
+    importScripts(cfg.ort + 'ort.wasm.min.js', cfg.phon + '.js');
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = cfg.ort;
+    return Promise.all([download(cfg.model + '.json', 'ভয়েসের সেটিংস'), download(cfg.model, 'ভয়েস মডেল')]).then(function (a) {
+      var config = JSON.parse(new TextDecoder().decode(a[0]));
+      return ort.InferenceSession.create(a[1]).then(function (session) { return { config: config, session: session }; });
+    });
+  }
+  /* বাংলা লেখাকে উচ্চারণের সংকেতে বদলানো */
+  function phonemes(cfg, text, voiceName) {
+    return new Promise(function (ok, no) {
+      var out = [];
+      createPiperPhonemize({
+        print: function (line) { out.push(line); },
+        printErr: function () {},
+        locateFile: function (f) { return /\.wasm$/.test(f) ? cfg.phon + '.wasm' : /\.data$/.test(f) ? cfg.phon + '.data' : f; }
+      }).then(function (m) {
+        m.callMain(['-l', voiceName, '--input', JSON.stringify([{ text: text }]), '--espeak_data', '/espeak-ng-data']);
+        var ids = [];
+        out.forEach(function (line) { try { ids = ids.concat(JSON.parse(line).phoneme_ids || []); } catch (e) {} });
+        if (ids.length) ok(ids); else no(new Error('লেখাটি উচ্চারণে বদলানো গেল না'));
+      }).catch(no);
+    });
+  }
+  onmessage = function (e) {
+    var q = e.data, audio = [];
+    ready = ready || setup(q);
+    ready.then(function (v) {
+      var inf = v.config.inference || {};
+      return q.parts.reduce(function (chain, text, k) {
+        return chain.then(function () {
+          postMessage({ step: k + 1, of: q.parts.length });
+          return phonemes(q, text, v.config.espeak.voice).then(function (ids) {
+            var feeds = {
+              input: new ort.Tensor('int64', BigInt64Array.from(ids, function (x) { return BigInt(x); }), [1, ids.length]),
+              input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
+              scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale || 0.667, (inf.length_scale || 1) / q.speed, inf.noise_w || 0.8]), [3])
+            };
+            if (v.config.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(q.speaker)]), [1]);
+            return v.session.run(feeds).then(function (r) { audio.push(new Float32Array(r.output.data)); });
+          });
+        });
+      }, Promise.resolve()).then(function () { postMessage({ done: audio, rate: v.config.audio.sample_rate }); });
+    }).catch(function (err) { ready = null; postMessage({ error: String(err && err.message || err) }); });
+  };
+}
+var worker = null;
+function speakFree(parts) {
+  if (!window.Worker || !window.WebAssembly || !window.BigInt64Array) { msg('এই ব্রাউজারে ফ্রি ভয়েস চলে না। Chrome-এ চেষ্টা করুন।'); return; }
+  pause(); audio();
+  speaking = true; msg('ভয়েস প্রস্তুত হচ্ছে… প্রথমবার বড় ফাইল নামবে।'); panel();
+  function end(text) { speaking = false; msg(text); panel(); still(); }
+  function fail(why) {
+    if (worker) worker.terminate();
+    worker = null; end('ভয়েস বানানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন। (' + why + ')');
+  }
+  if (!worker) worker = new Worker(URL.createObjectURL(new Blob(['(' + voiceWorker.toString() + ')()'], { type: 'text/javascript' })));
+  worker.onerror = function (e) { e.preventDefault(); fail(e.message || 'লোড হয়নি'); };
+  worker.onmessage = function (e) {
+    var d = e.data;
+    if (d.error) return fail(d.error);
+    if (d.mb != null) msg('ভয়েস মডেল নামছে (শুধু প্রথমবার)… ' + (d.progress != null ? bn(d.progress) + '%' : bn(d.mb) + ' MB'));
+    if (d.step) msg('ভয়েস তৈরি হচ্ছে… ' + bn(d.step) + '/' + bn(d.of));
+    if (!d.done) return;
+    /* প্রতিটি লেখার ভয়েস আলাদা, তাই লেখা বদলের সময় হুবহু জানা থাকে */
+    var gap = Math.round(d.rate * 0.45), total = d.done.reduce(function (n, a) { return n + a.length + gap; }, 0);
+    var buffer = ac.createBuffer(1, total, d.rate), data = buffer.getChannelData(0), at = 0, times = [];
+    d.done.forEach(function (a) { times.push(Math.round(at / d.rate * 10) / 10); data.set(a, at); at += a.length + gap; });
+    pause(); voice = buffer; pos = 0;
+    var k = 0;
+    S.autoAt = true;
+    S.at = S.texts.map(function (x) { if (!x.trim()) return null; var v = k ? times[k] : null; k++; return v; });
+    saveDraft();
+    end(buffer.duration > MAXSEC ? 'ভয়েস যোগ হয়েছে, তবে রিল ৩ মিনিটে কেটে যাবে।' : '✅ ভয়েস যোগ হয়েছে। “চালান” চেপে শুনুন।');
+  };
+  worker.postMessage({ parts: parts, speaker: S.freeVoice, speed: S.freeSpeed, ort: ORT, phon: PHON, model: CFG().voiceModel || MODEL });
 }
 
 /* ---------- খবরের লিংক ---------- */
@@ -1075,11 +1187,22 @@ function panel() {
     var say = btn(speaking ? 'তৈরি হচ্ছে…' : '🗣️ লেখা থেকে ভয়েস বানান', speak, 'primary');
     say.disabled = speaking;
     add(el('h4', { text: '🗣️ টেক্সট-টু-ভয়েস' }),
-      choose('কণ্ঠ', VOICES, S.ttsVoice, function (v) { S.ttsVoice = v; }),
-      choose('পড়ার ভঙ্গি', STYLE_LIST, S.ttsStyle, function (v) { S.ttsStyle = v; }),
-      CFG().ttsUrl ? null : field('আপনার Gemini API key', ttsKey),
-      CFG().ttsUrl ? null : el('p', { text: 'aistudio.google.com থেকে ফ্রি key নিন। key শুধু এই ব্রাউজারে থাকে। ফ্রি key-তে পাঠানো লেখা Google ব্যবহার করতে পারে, তাই গোপন কিছু দেবেন না।' }),
-      say, el('h4', { text: '🎙️ নিজের কণ্ঠ' }));
+      choose('ভয়েসের ধরন', [['free', 'ফ্রি (API লাগে না)'], ['gemini', 'Gemini (API লাগে)']], S.ttsEngine, function (v) { S.ttsEngine = v; panel(); }));
+    if (S.ttsEngine === 'free') {
+      var speakers = [];
+      for (var n = 0; n < 16; n++) speakers.push([String(n), 'কণ্ঠ ' + bn(n + 1)]);
+      add(choose('কণ্ঠ', speakers, S.freeVoice, function (v) { S.freeVoice = Number(v); }),
+        choose('পড়ার গতি', [['0.85', 'ধীরে'], ['1', 'স্বাভাবিক'], ['1.15', 'একটু দ্রুত'], ['1.3', 'দ্রুত']], S.freeSpeed, function (v) { S.freeSpeed = Number(v); }),
+        say,
+        el('p', { text: 'প্রথমবার প্রায় ১০০ MB ডাউনলোড হবে, তাই Wi-Fi ভালো। লেখা আপনার ফোন বা কম্পিউটারের বাইরে যায় না। ভয়েস মডেল: Piper bn_BD (Google ডেটাসেট, CC BY-SA 4.0)।' }));
+    } else {
+      add(choose('কণ্ঠ', VOICES, S.ttsVoice, function (v) { S.ttsVoice = v; }),
+        choose('পড়ার ভঙ্গি', STYLE_LIST, S.ttsStyle, function (v) { S.ttsStyle = v; }),
+        CFG().ttsUrl ? null : field('আপনার Gemini API key', ttsKey),
+        CFG().ttsUrl ? null : el('p', { text: 'aistudio.google.com থেকে ফ্রি key নিন। key শুধু এই ব্রাউজারে থাকে। ফ্রি key-তে পাঠানো লেখা Google ব্যবহার করতে পারে, তাই গোপন কিছু দেবেন না।' }),
+        say);
+    }
+    add(el('h4', { text: '🎙️ নিজের কণ্ঠ' }));
     add(el('p', { text: 'শান্ত জায়গায় ফোনটা মুখ থেকে এক বিঘত দূরে রেখে খবর পড়ুন। ভিডিও থাকলে রেকর্ডের সময় সেটি দেখাবে, দেখে দেখে বলতে পারবেন। রিলের দৈর্ঘ্য ভয়েসের সমান হবে।' }),
       btn(rec ? '⏹ রেকর্ড থামান' : '🎙️ রেকর্ড শুরু করুন', record, 'primary'),
       filePick('অথবা অডিও ফাইল দিন', 'audio/*', false, function (f) { decode(f[0]).then(function (b) { pause(); dropAutoTimes(); voice = b; pos = 0; panel(); still(); }).catch(function () { msg('অডিওটি খোলা গেল না'); }); }),
