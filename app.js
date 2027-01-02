@@ -3215,6 +3215,30 @@ function collapsible(){
 function allSections(open){
   Array.prototype.forEach.call($('fields').parentNode.querySelectorAll('.field,.newsbox,details.pack'),function(b){if(b.tagName==='DETAILS')b.open=open;else if(!b.closest('.pack'))setSection(b,open,true)});
 }
+/* মোবাইলে ডানের টুল ভাসমান প্যানেল, দেখানো/লুকানো যায় */
+function floatPanel(){
+  var ed=$('editor'),f=$('fields');if(!ed||!f||$('ptg'))return;
+  var panelEl=f.parentNode,tg=el('button',{type:'button',id:'ptg'});
+  function set(open){
+    ed.classList.toggle('panel-open',open);
+    tg.textContent=open?'✕ লুকান':'⚙️ টুলস';tg.setAttribute('aria-expanded',String(open));
+    var st=ed.querySelector('.stage'),bar=ed.querySelector('.bar');
+    if(open&&st&&window.innerWidth<=800&&!document.body.classList.contains('app-full'))window.scrollBy(0,st.getBoundingClientRect().top-((bar&&bar.offsetHeight)||0)-4); /* ক্যানভাস প্যানেলের উপরে থাকবে */
+  }
+  tg.onclick=function(){set(!ed.classList.contains('panel-open'))};
+  ed.appendChild(tg);set(false);
+  document.addEventListener('click',function(e){ /* বামের যোগ/সম্পাদনা বোতাম চাপলে প্যানেল খুলবে */
+    var x=e.target.closest&&e.target.closest('.side button:not(.side-toggle)');if(!x||!/ছবি|লোগো|লেখা|শেপ|রং/.test(x.textContent))return;
+    set(true);panelEl.scrollTop=0;
+    setTimeout(function(){var o=panelEl.querySelector('.field:not(.col)');if(o&&window.innerWidth<=800)panelEl.scrollTop+=o.getBoundingClientRect().top-panelEl.getBoundingClientRect().top-8},60);
+  });
+  window.addEventListener('hashchange',function(){set(false)});
+  document.head.appendChild(el('style',{text:'#ptg{display:none}@media(max-width:800px){'+
+    '#editor .panel{position:fixed;right:6px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:17;width:calc(100vw - 134px);max-width:360px;max-height:44vh;overflow-y:auto;overscroll-behavior:contain;padding:8px;box-shadow:0 10px 30px rgba(15,23,42,.35);display:none}'+
+    '#editor.side-off .panel{width:calc(100vw - 52px)}#editor.panel-open .panel{display:block}body.app-typing #editor .panel{bottom:6px;max-height:60vh}'+
+    '#ptg{display:block;position:fixed;right:6px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:19;min-height:46px;padding:8px 18px;border:0;border-radius:24px;background:#0f172a;color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(15,23,42,.35);cursor:pointer;touch-action:manipulation}body.app-typing #ptg{display:none}'+
+    '#editor.panel-open #cv{max-height:36vh!important}#editor{padding-bottom:70px}#editor.panel-open{padding-bottom:50vh}#editor .panel .toolbar{grid-template-columns:repeat(3,1fr)}#editor .panel .xsize>div:not(.row){grid-template-columns:repeat(2,1fr)}#editor .panel .row{flex-wrap:wrap}}'}));
+}
 function sectionSetup(){
   var f=$('fields');if(!f||$('secall'))return;
   var bar=el('div',{id:'secall','class':'acts'},[btn('▾ সব খুলুন',function(){allSections(true)}),btn('▸ সব বন্ধ',function(){allSections(false)})]);
@@ -4170,7 +4194,7 @@ function start(){
   $('share').onclick=share;$('save').onclick=saveDesign;var l=$('load');
   if(l.tagName==='INPUT'){var nb=el('button',{type:'button','class':'btn small',id:'load',text:'ডিজাইন খুলুন'});l.parentNode.parentNode.replaceChild(nb,l.parentNode);l=nb}
   l.onclick=openDesign;
-  siteSetup();quickBar();sectionSetup();
+  siteSetup();quickBar();sectionSetup();floatPanel();
   $('dl').onclick=download;
   $('start').onclick=function(){$('search').scrollIntoView({behavior:'smooth',block:'start'})};
   $('reset').onclick=function(){if(!orig)return;var t=prepare(orig);$('size').value='';assets(t).then(function(){sel=null;tpl=t;panel();draw();commit()})};
