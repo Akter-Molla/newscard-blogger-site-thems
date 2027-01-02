@@ -965,6 +965,31 @@ function route() {
   open();
 }
 
+/* হোম পেজের রিল সেকশন */
+var HOME_CSS = '#rl-home{display:flex;gap:20px;align-items:center;margin:16px 0;padding:20px;border-radius:20px;background:linear-gradient(135deg,#0f172a,#7a0a16);color:#fff;overflow:hidden}' +
+  '#rl-home .rl-info{flex:1;min-width:0}#rl-home h2{font-size:26px;line-height:1.3;color:#fff;margin:0}#rl-home p{margin:6px 0 14px;opacity:.85}' +
+  '#rl-home .rl-cta{display:flex;flex-wrap:wrap;gap:10px}#rl-home a{padding:11px 18px;border-radius:999px;font-weight:700;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.5)}#rl-home a.main{background:#e11d48;border-color:#e11d48}' +
+  '#rl-home .rl-phones{display:flex;gap:10px}#rl-home .rl-phone{width:92px;aspect-ratio:9/16;border-radius:12px;border:3px solid rgba(255,255,255,.85);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding:10px 7px;background:linear-gradient(#64748b,#7a0a16 75%)}' +
+  '#rl-home .rl-phone:nth-child(2){background:linear-gradient(#64748b,#0d1b33 75%)}#rl-home .rl-phone b{font-size:10px;background:#e11d48;border-radius:3px;padding:1px 6px}#rl-home .rl-phone i{display:block;width:90%;height:5px;border-radius:3px;background:#fff}#rl-home .rl-phone i:last-child{width:60%;background:#ffd166}' +
+  '@media(max-width:700px){#rl-home{padding:16px}#rl-home h2{font-size:21px}#rl-home .rl-phones{display:none}}';
+function section() {
+  var home = $('home');
+  if (!home || $('rl-home')) return;
+  document.head.appendChild(el('style', { text: HOME_CSS }));
+  function phone() { return el('div', { 'class': 'rl-phone' }, [el('b', { text: 'ব্রেকিং' }), el('i'), el('i')]); }
+  var box = el('section', { id: 'rl-home', 'aria-label': 'নিউজ রিল মেকার' }, [
+    el('div', { 'class': 'rl-info' }, [
+      el('h2', { text: '🎬 খবর থেকে রিল ভিডিও বানান' }),
+      el('p', { text: 'খবরের লিংক বা ভিডিও দিন, Facebook, YouTube Shorts ও TikTok-এর মাপে রিল নামান।' }),
+      el('div', { 'class': 'rl-cta' }, [el('a', { 'class': 'main', href: '#/reel', text: 'রিল বানান →' }), el('a', { href: '#/reel/video', text: '📹 ভিডিও খবর থেকে' })])
+    ]),
+    el('div', { 'class': 'rl-phones', 'aria-hidden': 'true' }, [phone(), phone()])
+  ]);
+  var hero = home.querySelector('.hx');          /* বড় ব্যানারের ঠিক নিচে */
+  if (hero) hero.parentNode.insertBefore(box, hero.nextSibling);
+  else home.insertBefore(box, home.firstChild);
+}
+
 /* হোম পেজে ঢোকার বোতাম */
 function links() {
   var quick = document.querySelector('.quick');
@@ -975,5 +1000,5 @@ function links() {
   }
 }
 window.addEventListener('hashchange', route);
-links(); route();
+links(); section(); route();
 })();
