@@ -1,12 +1,15 @@
 /* রিল মেকার — GitHub রিপোতে app.js-এর পাশে রাখুন। ঠিকানা: সাইট#/reel
    nc-config.js-এ চাইলে:  reelFree:'lock'  দিলে শুধু প্রিমিয়াম গ্রাহক ভিডিও নামাতে পারবেন,
-   না দিলে ফ্রি ব্যবহারকারী জলছাপসহ ভিডিও পাবেন। */
+   না দিলে ফ্রি ব্যবহারকারী জলছাপসহ ভিডিও পাবেন।
+   টেক্সট-টু-ভয়েস: ttsUrl:'Cloudflare Worker-এর লিংক' দিলে সব ব্যবহারকারী আপনার key দিয়ে ভয়েস বানাবে (tts-worker.js দেখুন),
+   না দিলে প্রত্যেকে নিজের Gemini API key বসিয়ে ব্যবহার করবেন। */
 (function () {
 'use strict';
 if (window.NC_REEL) return;
 window.NC_REEL = true;
 
 var W = 1080, H = 1920, FONT = '"Hind Siliguri","Noto Sans Bengali",sans-serif';
+var FONTS = [['Hind Siliguri', 'হিন্দ শিলিগুড়ি'], ['Noto Serif Bengali', 'পত্রিকার সেরিফ'], ['Baloo Da 2', 'গোল ও মোটা'], ['Anek Bangla', 'আধুনিক'], ['Tiro Bangla', 'ক্লাসিক'], ['Galada', 'হাতের লেখা']];
 var MAXSEC = 180, OUTRO = 3, IMGSEC = 3.5, MAXTEXT = 12, MAXMEDIA = 10;
 function CFG() { return window.NC_CONFIG || {}; }
 function $(id) { return document.getElementById(id); }
@@ -37,11 +40,14 @@ var S = {
   texts: [''], tag: 'ব্রেকিং নিউজ', source: '', layout: 'band', pal: 0, fg: '#ffffff', hl: '#ffd166', bg: '#7a0a16',
   anim: 'pop', length: 'auto', bar: true, safe: false, mark: false, name: '', date: true,
   tx: 0, ty: 0, ts: 1, lx: 0, ly: 0, ls: 1, music: 'news', vol: 0.5, quality: 1080,
+  filter: 'none', fx: 'none', motion: 'auto', trans: 'fade', tfx: 'shadow', font: 'Hind Siliguri', whoosh: false, ttsVoice: 'Charon', ttsStyle: 'news', autoAt: false,
   at: [], srcVol: 1, who: '', role: '', place: '', ticker: '', outro: false, outroText: 'আরও খবর পেতে পেজটি ফলো করুন'
 };
-var SAVE = ['texts', 'tag', 'source', 'layout', 'pal', 'fg', 'hl', 'bg', 'anim', 'length', 'bar', 'name', 'date', 'tx', 'ty', 'ts', 'lx', 'ly', 'ls', 'music', 'vol', 'quality', 'at', 'srcVol', 'who', 'role', 'place', 'ticker', 'outro', 'outroText'];
+var SAVE = ['texts', 'tag', 'source', 'layout', 'pal', 'fg', 'hl', 'bg', 'anim', 'length', 'bar', 'name', 'date', 'tx', 'ty', 'ts', 'lx', 'ly', 'ls', 'music', 'vol', 'quality', 'at', 'srcVol', 'who', 'role', 'place', 'ticker', 'outro', 'outroText', 'filter', 'fx', 'motion', 'trans', 'tfx', 'font', 'whoosh', 'ttsVoice', 'ttsStyle', 'autoAt'];
 function saveDraft() { var o = {}; SAVE.forEach(function (k) { o[k] = S[k]; }); set('nc_reel', JSON.stringify(o)); }
-function loadDraft() { var o = json('nc_reel'); SAVE.forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; }); }
+function loadDraft() { var o = json('nc_reel'); SAVE.forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; }); dropAutoTimes(); }
+/* ভয়েস থেকে বসানো সময় ভয়েস না থাকলে আর খাটে না */
+function dropAutoTimes() { if (S.autoAt) { S.at = []; S.autoAt = false; } }
 
 var media = [];          /* {type:'image'|'video', el, url, name} */
 var logoImg = null, voice = null, ownMusic = null, tunes = {};
@@ -141,6 +147,23 @@ function startAudio(music, from, when) {
     g.gain.linearRampToValueAtTime(0.0001, end);
     m.start(when, from % music.duration); nodes.push(m);
   }
+  if (S.whoosh) starts().at.forEach(function (at, k) {
+    if (!k || at < from) return;
+    var w = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = when + at - from;
+    w.buffer = noise(); f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3500, t + 0.35);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.18); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    w.connect(f); f.connect(g); g.connect(master); w.start(t); w.stop(t + 0.42); nodes.push(w);
+  });
+}
+var hiss = null;
+function noise() {
+  if (!hiss) {
+    hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate);
+    var d = hiss.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return hiss;
 }
 
 /* ---------- সময় ---------- */
@@ -190,14 +213,17 @@ function size(m) { return m.type === 'video' ? [m.el.videoWidth, m.el.videoHeigh
 function cover(c, m, r, zoom, shift) {
   var s = size(m); if (!s[0]) return;
   var k = Math.max(r.w / s[0], r.h / s[1]) * zoom, w = s[0] * k, h = s[1] * k;
+  c.globalAlpha = fade;
   c.drawImage(m.el, r.x + (r.w - w) / 2 + shift * (w - r.w) / 2, r.y + (r.h - h) / 2, w, h);
 }
 /* পুরো ছবি দেখা যাবে, ফাঁকা জায়গায় একই ছবির ঝাপসা রূপ */
 var small = document.createElement('canvas'); small.width = 36; small.height = 64;
 function contain(c, m, r) {
   var s = size(m); if (!s[0]) return;
-  var sc = small.getContext('2d');
+  var sc = small.getContext('2d'), keep = fade;
+  fade = 1;
   cover(sc, m, { x: 0, y: 0, w: small.width, h: small.height }, 1, 0);
+  fade = keep; c.globalAlpha = fade;
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(small, r.x, r.y, r.w, r.h);
   c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(r.x, r.y, r.w, r.h);
@@ -239,13 +265,120 @@ function drawMedia(c, r, t, radius) {
     c.fillText('ছবি বা ভিডিও দিন', r.x + r.w / 2, r.y + r.h * 0.4);
   } else {
     var at = clipAt(t), i = at.i, p = Math.max(0, Math.min(1, at.local / at.len));
-    var one = function (n, q, alpha) {
-      var m = media[n], video = m.type === 'video';
-      c.globalAlpha = alpha;
+    var one = function (n, q) {
+      var m = media[n], video = m.type === 'video', auto = S.motion === 'auto';
+      c.save(); round(c, r.x, r.y, r.w, r.h, radius || 0); c.clip();
+      move(c, r, q);
       if (m.fit === 'blur') contain(c, m, r);
-      else cover(c, m, r, video ? 1 : 1.04 + 0.12 * (n % 2 ? 1 - q : q), video ? (m.focus || 0) : (n % 2 ? 1 : -1) * (q - 0.5) * 0.6);
+      else cover(c, m, r, video || !auto ? 1 : 1.04 + 0.12 * (n % 2 ? 1 - q : q), video ? (m.focus || 0) : auto ? (n % 2 ? 1 : -1) * (q - 0.5) * 0.6 : 0);
+      c.restore();
+      grade(c, r, m.filter || S.filter);
     };
-    if (i > 0 && at.local < 0.5 && media[i - 1].type === 'image') { one(i - 1, 1, 1); one(i, p, at.local / 0.5); } else one(i, p, 1);
+    var k = at.local / 0.5;
+    if (i > 0 && k < 1 && S.trans !== 'none') change(c, r, ease(k), function () { one(i - 1, 1); }, function () { one(i, p); });
+    else one(i, p);
+  }
+  effects(c, r, t);
+  c.restore();
+}
+/* ছবি বা ভিডিওর নড়াচড়া */
+function move(c, r, q) {
+  var z = 1, dx = 0, dy = 0, m = S.motion;
+  if (m === 'in') z = 1 + 0.22 * q;
+  else if (m === 'out') z = 1.22 - 0.22 * q;
+  else if (m === 'left' || m === 'right') { z = 1.18; dx = (m === 'left' ? 1 : -1) * (0.5 - q) * 0.16 * r.w; }
+  else if (m === 'up' || m === 'down') { z = 1.18; dy = (m === 'up' ? 1 : -1) * (0.5 - q) * 0.16 * r.h; }
+  else if (m === 'pulse') z = 1.06 + 0.05 * Math.sin(q * Math.PI * 6);
+  else if (m === 'shake') { z = 1.08; dx = Math.sin(q * 190) * 9; dy = Math.cos(q * 230) * 9; }
+  if (z === 1) return;
+  var x = r.x + r.w / 2, y = r.y + r.h / 2;
+  c.translate(x + dx, y + dy); c.scale(z, z); c.translate(-x, -y);
+}
+/* এক ক্লিপ থেকে পরেরটায় যাওয়া; k = ০ থেকে ১ */
+function change(c, r, k, old, next) {
+  var s = S.trans;
+  c.save();
+  if (s === 'flash') { next(); c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.fillRect(r.x, r.y, r.w, r.h); c.restore(); return; }
+  if (s === 'black') {
+    if (k < 0.5) old(); else next();
+    c.globalAlpha = 1 - Math.abs(k - 0.5) * 2; c.fillStyle = '#000'; c.fillRect(r.x, r.y, r.w, r.h); c.restore(); return;
+  }
+  if (s === 'slide') {
+    c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip();
+    c.save(); c.translate(-k * r.w, 0); old(); c.restore();
+    c.translate((1 - k) * r.w, 0); next(); c.restore(); return;
+  }
+  old();
+  if (s === 'wipe') { c.beginPath(); c.rect(r.x, r.y, r.w * k, r.h); c.clip(); next(); }
+  else if (s === 'circle') { c.beginPath(); c.arc(r.x + r.w / 2, r.y + r.h / 2, Math.max(1, k * Math.hypot(r.w, r.h) / 2), 0, Math.PI * 2); c.clip(); next(); }
+  else {
+    if (s === 'zoom') { var x = r.x + r.w / 2, y = r.y + r.h / 2, z = 1.5 - 0.5 * k; c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip(); c.translate(x, y); c.scale(z, z); c.translate(-x, -y); }
+    fade = k; next(); fade = 1;
+  }
+  c.restore();
+}
+var fade = 1;
+
+/* ---------- ফিল্টার ও ইফেক্ট ---------- */
+/* ব্লেন্ড মোড দিয়ে করা, তাই আইফোনের Safari-তেও চলে */
+var FILTERS = [['none', 'কোনোটি না'], ['bright', 'উজ্জ্বল'], ['vivid', 'রঙিন'], ['contrast', 'গাঢ় কনট্রাস্ট'], ['bw', 'সাদাকালো'], ['drama', 'নাটকীয় সাদাকালো'], ['sepia', 'সেপিয়া'], ['old', 'পুরনো ছবি'], ['warm', 'উষ্ণ'], ['cool', 'শীতল'], ['cinema', 'সিনেমাটিক'], ['sad', 'শোক (ম্লান)'], ['red', 'লাল আভা'], ['vignette', 'কিনারা অন্ধকার']];
+function tint(c, r, mode, color, alpha) {
+  c.save(); c.globalCompositeOperation = mode; c.globalAlpha = alpha * fade; c.fillStyle = color; c.fillRect(r.x, r.y, r.w, r.h); c.restore();
+}
+function vignette(c, r, strength) {
+  var x = r.x + r.w / 2, y = r.y + r.h / 2, d = Math.hypot(r.w, r.h) / 2, g = c.createRadialGradient(x, y, d * 0.4, x, y, d);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + strength + ')');
+  c.save(); c.globalAlpha = fade; c.fillStyle = g; c.fillRect(r.x, r.y, r.w, r.h); c.restore();
+}
+function grade(c, r, f) {
+  if (f === 'bright') tint(c, r, 'screen', '#fff', 0.16);
+  else if (f === 'vivid') { tint(c, r, 'soft-light', '#ff8a00', 0.2); tint(c, r, 'overlay', '#808080', 0.25); tint(c, r, 'color-burn', '#d8d8d8', 0.35); }
+  else if (f === 'contrast') { tint(c, r, 'color-burn', '#c4c4c4', 0.7); tint(c, r, 'color-dodge', '#333', 0.7); }
+  else if (f === 'bw') tint(c, r, 'saturation', '#808080', 1);
+  else if (f === 'drama') { tint(c, r, 'saturation', '#808080', 1); tint(c, r, 'color-burn', '#b8b8b8', 0.8); tint(c, r, 'color-dodge', '#333', 0.6); vignette(c, r, 0.6); }
+  else if (f === 'sepia') tint(c, r, 'color', '#9a6b3a', 0.85);
+  else if (f === 'old') { tint(c, r, 'color', '#8a6a45', 0.75); tint(c, r, 'screen', '#3a2a18', 0.35); vignette(c, r, 0.65); }
+  else if (f === 'warm') tint(c, r, 'soft-light', '#ff7a00', 0.5);
+  else if (f === 'cool') tint(c, r, 'soft-light', '#0077ff', 0.55);
+  else if (f === 'cinema') { tint(c, r, 'soft-light', '#008c9e', 0.45); tint(c, r, 'overlay', '#b06a30', 0.18); vignette(c, r, 0.55); }
+  else if (f === 'sad') { tint(c, r, 'saturation', '#808080', 0.8); tint(c, r, 'multiply', '#8a93a6', 0.55); vignette(c, r, 0.5); }
+  else if (f === 'red') tint(c, r, 'soft-light', '#e11d48', 0.6);
+  else if (f === 'vignette') vignette(c, r, 0.75);
+}
+var FX = [['none', 'কোনোটি না'], ['grain', 'ফিল্ম গ্রেইন'], ['leak', 'আলোর ঝলক'], ['bokeh', 'ভাসমান আলো'], ['confetti', 'কনফেটি (উৎসব)'], ['rain', 'বৃষ্টি'], ['snow', 'শীত/তুষার'], ['scan', 'টিভি স্ক্যানলাইন']];
+/* সময় t থেকে হিসাব করা, তাই প্রিভিউ আর ভিডিওতে একই দেখায় */
+function rnd(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function effects(c, r, t) {
+  var f = S.fx, i, x, y, n;
+  if (f === 'none') return;
+  c.save();
+  if (f === 'grain') {
+    var frame = Math.floor(t * 24) * 977;
+    for (i = 0; i < 900; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.28)'; c.fillRect(r.x + rnd(frame + i) * r.w, r.y + rnd(frame + i + 5000) * r.h, 4, 4); }
+  } else if (f === 'leak') {
+    x = r.x + r.w * (0.5 + 0.6 * Math.sin(t * 0.7)); y = r.y + r.h * (0.25 + 0.2 * Math.cos(t * 0.5));
+    var g = c.createRadialGradient(x, y, 0, x, y, r.w * 0.8);
+    g.addColorStop(0, 'rgba(255,150,60,.55)'); g.addColorStop(1, 'rgba(255,60,90,0)');
+    c.globalCompositeOperation = 'screen'; c.fillStyle = g; c.fillRect(r.x, r.y, r.w, r.h);
+  } else if (f === 'scan') {
+    c.fillStyle = 'rgba(0,0,0,.22)';
+    for (y = r.y; y < r.y + r.h; y += 8) c.fillRect(r.x, y, r.w, 3);
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(r.x, r.y + (t * 300) % r.h, r.w, 60);
+  } else {
+    n = f === 'rain' ? 140 : f === 'bokeh' ? 30 : 90;
+    for (i = 0; i < n; i++) {
+      var speed = f === 'rain' ? 1100 + rnd(i) * 500 : f === 'bokeh' ? -(30 + rnd(i) * 60) : f === 'snow' ? 90 + rnd(i) * 130 : 220 + rnd(i) * 260;
+      y = r.y + (((rnd(i + 1) * r.h + t * speed) % r.h) + r.h) % r.h;
+      x = r.x + rnd(i + 2) * r.w + (f === 'rain' ? 0 : Math.sin(t * 1.5 + i) * 25);
+      if (f === 'rain') { c.strokeStyle = 'rgba(200,220,255,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 8, y + 42); c.stroke(); }
+      else if (f === 'confetti') {
+        c.save(); c.translate(x, y); c.rotate(t * 3 * (rnd(i + 3) - 0.5) + i);
+        c.fillStyle = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#ffffff'][i % 5]; c.fillRect(-9, -5, 18, 10); c.restore();
+      } else {
+        c.fillStyle = f === 'snow' ? 'rgba(255,255,255,.8)' : 'rgba(255,220,150,' + (0.12 + rnd(i + 4) * 0.22) + ')';
+        c.beginPath(); c.arc(x, y, f === 'snow' ? 3 + rnd(i + 3) * 6 : 14 + rnd(i + 3) * 40, 0, Math.PI * 2); c.fill();
+      }
+    }
   }
   c.restore();
 }
@@ -261,7 +394,7 @@ function syncVideos(t, on, hush) {
       if (m.el.paused || Math.abs(m.el.currentTime - want) > 0.4) { m.el.currentTime = want; var p = m.el.play(); if (p) p.catch(function () {}); }
     } else {
       if (!m.el.paused) m.el.pause();
-      if (on && !cur) seekTo(m.el, m.a);   /* পরের বারের জন্য শুরুতে রাখা */
+      if (on && !cur && !(at && i === at.i - 1 && at.local < 0.6)) seekTo(m.el, m.a);   /* পরের বারের জন্য শুরুতে রাখা */
     }
     if (m.gain) m.gain.gain.value = on && cur && !over && !hush ? S.srcVol * (voice && t < voice.duration ? 0.15 : 1) : 0;
   });
@@ -329,24 +462,59 @@ function drawWords(c, L, cx, top, slide, still) {
   c.font = '700 ' + L.size + 'px ' + FONT; c.textAlign = 'left'; c.textBaseline = 'middle';
   L.lines.forEach(function (line, li) {
     line.items.forEach(function (it) {
-      var x = cx - line.w / 2 + it.x, y = top + li * L.lh + L.lh / 2, a = 1, sc = 1, dy = 0, word = it.w;
+      var x = cx - line.w / 2 + it.x, y = top + li * L.lh + L.lh / 2, a = 1, sc = 1, sx = 1, dx = 0, dy = 0, rot = 0, word = it.w, lit = it.hl;
       if (!still) {
-        if (S.anim === 'pop') { var p = ease((slide.t - n * step) / 0.3); a = p; sc = 0.6 + 0.4 * p; }
-        else if (S.anim === 'up') { var q = ease((slide.t - li * 0.18) / 0.45); a = q; dy = (1 - q) * 70; }
+        var p = ease((slide.t - n * step) / 0.3), raw = Math.max(0, Math.min(1, (slide.t - n * step) / 0.5)), q = ease((slide.t - li * 0.18) / 0.45);
+        if (S.anim === 'pop') { a = p; sc = 0.6 + 0.4 * p; }
+        else if (S.anim === 'up') { a = q; dy = (1 - q) * 70; }
         else if (S.anim === 'fade') a = ease(slide.t / 0.6);
         else if (S.anim === 'type') { var ls = letters(it.w); word = ls.slice(0, Math.max(0, shown - used)).join(''); used += ls.length; }
+        else if (S.anim === 'left' || S.anim === 'right') { a = q; dx = (1 - q) * (S.anim === 'left' ? -500 : 500); }
+        else if (S.anim === 'drop') { a = Math.min(1, raw * 3); dy = -160 * (1 - bounce(raw)); }
+        else if (S.anim === 'zoom') { a = p; sc = 2.4 - 1.4 * p; }
+        else if (S.anim === 'spin') { a = p; sc = p; rot = (1 - p) * -1.2; }
+        else if (S.anim === 'flip') { a = p > 0 ? 1 : 0; sx = Math.max(0.02, p); }
+        else if (S.anim === 'elastic') { a = Math.min(1, raw * 4); sc = raw >= 1 ? 1 : 1 - Math.pow(2, -8 * raw) * Math.cos(raw * 14); }
+        else if (S.anim === 'wave') { a = p; dy = Math.sin(slide.t * 5 - n * 0.7) * 10; }
+        else if (S.anim === 'karaoke') {
+          var now = Math.min(total - 1, Math.floor(slide.t / (slide.len * 0.9 / total)));
+          a = n <= now ? 1 : 0.35; if (n === now) { lit = true; sc = 1.1; }
+        }
       }
       n++;
       if (!word || a <= 0) return;
       c.save();
       c.globalAlpha = base * a * out;
-      c.translate(x + it.width / 2, y + dy); c.scale(sc, sc);
-      c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 12; c.shadowOffsetY = 3;
-      c.fillStyle = it.hl ? S.hl : S.fg;
-      c.fillText(word, -it.width / 2, 0);
+      c.translate(x + it.width / 2 + dx, y + dy); c.rotate(rot); c.scale(sc * sx, sc);
+      paint(c, word, -it.width / 2, it.width, L.size, lit ? S.hl : S.fg, lit);
       c.restore();
     });
   });
+}
+function bounce(x) {
+  var n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x;
+  if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75;
+  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375;
+  return n * (x -= 2.625 / d) * x + 0.984375;
+}
+var STYLES = [['shadow', 'ছায়া'], ['outline', 'কালো আউটলাইন'], ['glow', 'নিয়ন আভা'], ['3d', '৩ডি'], ['marker', 'পেছনে রঙিন পট্টি'], ['gradient', 'দুই রঙের গ্রেডিয়েন্ট'], ['plain', 'সাদামাটা']];
+function paint(c, word, x, width, size, color, lit) {
+  var f = S.tfx;
+  c.fillStyle = color;
+  if (f === 'shadow') { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 12; c.shadowOffsetY = 3; }
+  else if (f === 'outline') { c.lineJoin = 'round'; c.lineWidth = size * 0.16; c.strokeStyle = '#000'; c.strokeText(word, x, 0); }
+  else if (f === 'glow') { c.shadowColor = lit ? S.hl : '#38bdf8'; c.shadowBlur = size * 0.45; c.fillText(word, x, 0); }
+  else if (f === '3d') { c.fillStyle = 'rgba(0,0,0,.65)'; for (var i = 7; i > 0; i--) c.fillText(word, x + i, i); c.fillStyle = color; }
+  else if (f === 'marker') {
+    c.fillStyle = lit ? S.hl : 'rgba(0,0,0,.72)'; round(c, x - 8, -size * 0.66, width + 16, size * 1.3, 10); c.fill();
+    c.fillStyle = lit ? '#101828' : S.fg;
+  } else if (f === 'gradient') {
+    var g = c.createLinearGradient(0, -size / 2, 0, size / 2);
+    g.addColorStop(0.15, color); g.addColorStop(0.9, lit ? '#ff7a59' : S.hl);
+    c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 10; c.fillStyle = g;
+  }
+  c.fillText(word, x, 0);
 }
 function chip(c, text, cx, cy, color) {
   if (!text) return;
@@ -425,6 +593,7 @@ function outro(c, P, t) {
 
 /* ---------- পুরো ফ্রেম ---------- */
 function render(t, still, exporting) {
+  FONT = '"' + S.font + '","Hind Siliguri","Noto Sans Bengali",sans-serif';
   var c = ctx, k = cv.width / W, P = PALETTES[S.pal], L = S.layout, slide = slideAt(t);
   c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
   c.fillStyle = S.bg; c.fillRect(0, 0, W, H);
@@ -633,7 +802,7 @@ function record() {
       decode(new Blob(parts, { type: r.mimeType })).then(function (b) { voice = b; msg('ভয়েস যোগ হয়েছে'); panel(); pos = 0; still(); })
         .catch(function () { msg('রেকর্ডটি পড়া গেল না, আবার চেষ্টা করুন।'); panel(); });
     };
-    voice = null; rec = r; r.start(); panel();
+    voice = null; dropAutoTimes(); rec = r; r.start(); panel();
     if (hasVideo()) {
       var begin = performance.now();
       (function show() {
@@ -649,6 +818,96 @@ function record() {
       if (s >= MAXSEC - 1 && r.state === 'recording') r.stop();
     }, 300);
   }).catch(function () { msg('মাইক্রোফোনের অনুমতি পাওয়া যায়নি।'); });
+}
+
+/* ---------- টেক্সট-টু-ভয়েস (Gemini) ---------- */
+var VOICES = [['Charon', 'পুরুষ: খবর পড়ার ভঙ্গি'], ['Orus', 'পুরুষ: দৃঢ়'], ['Puck', 'পুরুষ: প্রাণবন্ত'], ['Kore', 'নারী: দৃঢ়'], ['Aoede', 'নারী: সহজ-স্বাভাবিক'], ['Leda', 'নারী: তরুণ']];
+var STYLE_LIST = [['news', 'খবর পাঠ'], ['breaking', 'ব্রেকিং নিউজ'], ['calm', 'শান্ত'], ['sad', 'শোক/গম্ভীর'], ['happy', 'আনন্দের']];
+var STYLE_TEXT = { news: 'a clear, confident television news anchor', breaking: 'urgent, energetic breaking news delivery', calm: 'calm, warm and unhurried', sad: 'solemn and respectful, slow', happy: 'cheerful and festive' };
+var speaking = false;
+function script() { return S.texts.filter(function (x) { return x.trim(); }).map(function (x) { return x.replace(/\*/g, '').trim(); }); }
+/* উত্তরের যেখানেই থাক, অডিওর base64 খুঁজে বের করা */
+function findAudio(o) {
+  if (!o || typeof o !== 'object') return null;
+  var mime = o.mime_type || o.mimeType || '';
+  if (typeof o.data === 'string' && (o.type === 'audio' || /^audio\//.test(mime))) return o.data;
+  for (var k in o) { var x = findAudio(o[k]); if (x) return x; }
+  return null;
+}
+function wavBlob(b64) {
+  var bin = atob(b64), n = bin.length, bytes = new Uint8Array(n), i;
+  for (i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
+  if (bin.slice(0, 4) === 'RIFF') return new Blob([bytes], { type: 'audio/wav' });
+  var h = new DataView(new ArrayBuffer(44));   /* শুধু PCM এলে WAV হেডার জোড়া */
+  function str(at, s) { for (var j = 0; j < s.length; j++) h.setUint8(at + j, s.charCodeAt(j)); }
+  str(0, 'RIFF'); h.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, 24000, true); h.setUint32(28, 48000, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); str(36, 'data'); h.setUint32(40, n, true);
+  return new Blob([h.buffer, bytes], { type: 'audio/wav' });
+}
+/* ভয়েসের বিরতি ধরে প্রতিটি লেখা কখন আসবে তা ঠিক করা */
+function syncToVoice(buffer, parts) {
+  var data = buffer.getChannelData(0), win = Math.floor(buffer.sampleRate * 0.05), quiet = [], i, j, peak = 0, levels = [];
+  for (i = 0; i + win <= data.length; i += win) {
+    var sum = 0;
+    for (j = i; j < i + win; j++) sum += data[j] * data[j];
+    levels.push(Math.sqrt(sum / win)); peak = Math.max(peak, levels[levels.length - 1]);
+  }
+  var from = -1;
+  levels.forEach(function (v, k) {
+    if (v < peak * 0.06) { if (from < 0) from = k; return; }
+    if (from > 0 && k - from >= 5) quiet.push({ end: k * 0.05, len: (k - from) * 0.05 });
+    from = -1;
+  });
+  var total = parts.reduce(function (s, x) { return s + x.length; }, 0), done = 0, last = 0, times = [];
+  for (i = 1; i < parts.length; i++) {
+    done += parts[i - 1].length;
+    var guess = buffer.duration * done / total, best = null, score = 0;
+    quiet.forEach(function (q) {
+      var v = q.len - Math.abs(q.end - guess) * 0.25;
+      if (q.end > last + 0.5 && Math.abs(q.end - guess) < 3 && (!best || v > score)) { best = q; score = v; }
+    });
+    last = Math.max(last + 0.5, best ? best.end - 0.15 : guess);
+    times.push(Math.round(last * 10) / 10);
+  }
+  var k = 0;
+  S.autoAt = true;
+  S.at = S.texts.map(function (x) { if (!x.trim()) return null; var v = k ? times[k - 1] : null; k++; return v; });
+}
+function speak() {
+  if (speaking) return;
+  var parts = script(), url = CFG().ttsUrl, key = get('nc_tts_key').trim();
+  if (!parts.length) { msg('আগে “লেখা” ট্যাবে খবর লিখুন।'); return; }
+  if (parts.join('').length > 2000) { msg('লেখা বেশি বড়। ২০০০ অক্ষরের মধ্যে রাখুন।'); return; }
+  if (!url && !key) { msg('আগে নিচের ঘরে Gemini API key বসান।'); return; }
+  pause(); audio();
+  speaking = true; msg('ভয়েস তৈরি হচ্ছে…'); panel();
+  var headers = { 'Content-Type': 'application/json' };
+  if (!url) headers['x-goog-api-key'] = key;
+  var text = parts.join('\n<long pause>\n');
+  var body = url ? { text: text, voice: S.ttsVoice, style: STYLE_TEXT[S.ttsStyle] } : {
+    model: CFG().ttsModel || 'gemini-3.8-flash-tts',
+    input: [{ type: 'user_input', content: [{ type: 'text', text: text, annotations: [{ type: 'speech_metadata', style: 'Bangladeshi Bengali, ' + STYLE_TEXT[S.ttsStyle] }] }] }],
+    response_format: { type: 'audio' },
+    generation_config: { speech_config: [{ voice: S.ttsVoice }] }
+  };
+  fetch(url || 'https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: headers, body: JSON.stringify(body) })
+    .then(function (r) {
+      if (r.status === 429) throw new Error('ভয়েসের ফ্রি সীমা আপাতত শেষ। কিছুক্ষণ পরে চেষ্টা করুন।');
+      if (r.status === 401 || r.status === 403) throw new Error('API key কাজ করছে না। key ঠিক আছে কি না দেখুন।');
+      if (!r.ok) throw new Error('ভয়েস বানানো গেল না (কোড ' + r.status + ')।');
+      return r.json();
+    })
+    .then(function (j) {
+      var data = findAudio(j);
+      if (!data) throw new Error('সার্ভিস থেকে কোনো অডিও আসেনি।');
+      return decode(wavBlob(data));
+    })
+    .then(function (b) {
+      pause(); voice = b; syncToVoice(b, parts); pos = 0; saveDraft();
+      msg(b.duration > MAXSEC ? 'ভয়েস যোগ হয়েছে, তবে রিল ৩ মিনিটে কেটে যাবে।' : '✅ ভয়েস যোগ হয়েছে। “চালান” চেপে শুনুন।');
+    })
+    .catch(function (e) { msg(e instanceof TypeError ? 'সংযোগ হলো না।' : e.message); })
+    .then(function () { speaking = false; panel(); still(); });
 }
 
 /* ---------- খবরের লিংক ---------- */
@@ -704,7 +963,7 @@ function fromLink(link, button) {
 }
 
 /* ---------- প্যানেল ---------- */
-var TABS = [['text', '✏️ লেখা'], ['media', '🎬 ভিডিও-ছবি'], ['voice', '🎙️ ভয়েস'], ['music', '🎵 মিউজিক'], ['design', '🎨 ডিজাইন'], ['logo', '🔰 লোগো'], ['tools', '🧰 টুলস']];
+var TABS = [['text', '✏️ লেখা'], ['media', '🎬 ভিডিও-ছবি'], ['effects', '✨ ইফেক্ট'], ['voice', '🎙️ ভয়েস'], ['music', '🎵 মিউজিক'], ['design', '🎨 ডিজাইন'], ['logo', '🔰 লোগো'], ['tools', '🧰 টুলস']];
 function changed() { saveDraft(); still(); }
 function field(label, control) { return el('label', { 'class': 'rl-f' }, [el('span', { text: label }), control]); }
 function choose(label, opts, val, fn) {
@@ -740,7 +999,7 @@ function panel() {
       a.value = t;
       add(el('div', { 'class': 'rl-row rl-top' }, [a, S.texts.length > 1 ? btn('✕', function () { S.texts.splice(i, 1); S.at.splice(i, 1); pos = 0; panel(); changed(); }) : null]));
       if (i) add(el('div', { 'class': 'rl-row rl-at' }, [
-        btn(S.at[i] == null ? '⏱ প্রিভিউর এই সময় থেকে দেখাও' : '⏱ ' + clock(S.at[i]) + ' থেকে দেখাবে (বদলান)', function () { pause(); S.at[i] = Math.round(pos * 10) / 10; panel(); changed(); }),
+        btn(S.at[i] == null ? '⏱ প্রিভিউর এই সময় থেকে দেখাও' : '⏱ ' + clock(S.at[i]) + ' থেকে দেখাবে (বদলান)', function () { pause(); S.autoAt = false; S.at[i] = Math.round(pos * 10) / 10; panel(); changed(); }),
         S.at[i] != null ? btn('স্বয়ংক্রিয়', function () { S.at[i] = null; panel(); changed(); }) : null]));
     });
     var tags = el('div', { 'class': 'rl-chips' }, ['ব্রেকিং নিউজ', 'আপডেট', 'এইমাত্র', 'খেলার খবর', 'শোক সংবাদ', 'বিশেষ প্রতিবেদন'].map(function (x) { return btn(x, function () { S.tag = x; panel(); changed(); }); }));
@@ -748,7 +1007,6 @@ function panel() {
     add(el('p', { text: 'যে শব্দ আলাদা রঙে চান, তার দুই পাশে * দিন। যেমন: *বড় খবর*' }),
       input('উপরের ট্যাগ', S.tag, function (v) { S.tag = v; }), tags,
       input('সূত্র', S.source, function (v) { S.source = v; }),
-      choose('লেখার অ্যানিমেশন', [['pop', 'শব্দ ধরে ধরে'], ['up', 'নিচ থেকে ওঠা'], ['type', 'টাইপ হওয়া'], ['fade', 'ধীরে ফুটে ওঠা']], S.anim, function (v) { S.anim = v; }),
       check('আজকের তারিখ দেখান', S.date, function (v) { S.date = v; }));
   } else if (tab === 'media') {
     add(filePick('ভিডিও খবর বা ছবি দিন (সর্বোচ্চ ' + bn(MAXMEDIA) + 'টি)', 'video/*,image/*', true, function (files) {
@@ -788,6 +1046,7 @@ function panel() {
           video(m.file).then(function (n) { n.fit = m.fit; n.focus = m.focus; n.a = m.b < m.dur - 1 ? m.b : 0; n.b = Math.min(m.dur, n.a + 10); media.splice(i + 1, 0, n); panel(); still(); });
         }));
       }
+      box.appendChild(choose('এই ক্লিপের ফিল্টার', [['', 'সবগুলোর মতো']].concat(FILTERS), m.filter || '', function (v) { m.filter = v; pos = clipStart(i) + 0.6; }));
       box.appendChild(choose('বসানোর ধরন', [['blur', 'পুরোটা দেখাও, পাশে ঝাপসা'], ['fill', 'পর্দা ভরে (কিনারা কাটবে)']], m.fit || 'fill', function (v) { m.fit = v; pos = clipStart(i); panel(); }));
       if (m.type === 'video' && m.fit === 'fill') {
         var fo = el('input', { type: 'range', min: '-1', max: '1', step: '0.05', oninput: function () { m.focus = -Number(this.value); pause(); pos = clipStart(i); still(); } }); fo.value = -m.focus;
@@ -796,11 +1055,35 @@ function panel() {
       add(box);
     });
     add(el('p', { text: 'নিজের তোলা বা ব্যবহারের অনুমতি আছে এমন ভিডিও দিন। YouTube বা Facebook লিংক থেকে ভিডিও নামানো যায় না।' }));
+  } else if (tab === 'effects') {
+    var replay = function () { pause(); pos = 0; setTimeout(play, 0); };
+    var title = function (x) { return el('h4', { text: x }); };
+    add(title('🖼️ ছবি ও ভিডিও'),
+      choose('ফিল্টার', FILTERS, S.filter, function (v) { S.filter = v; }),
+      choose('নড়াচড়া', [['auto', 'স্বয়ংক্রিয়'], ['none', 'স্থির'], ['in', 'ধীরে জুম ইন'], ['out', 'ধীরে জুম আউট'], ['left', 'বাঁ দিকে সরা'], ['right', 'ডান দিকে সরা'], ['up', 'ওপরে সরা'], ['down', 'নিচে সরা'], ['pulse', 'স্পন্দন'], ['shake', 'কাঁপুনি']], S.motion, function (v) { S.motion = v; replay(); }),
+      choose('এক ছবি থেকে আরেকটিতে যাওয়া', [['fade', 'মিলিয়ে যাওয়া'], ['slide', 'স্লাইড'], ['wipe', 'মুছে আসা'], ['circle', 'গোল হয়ে খোলা'], ['zoom', 'জুম'], ['flash', 'ক্যামেরা ফ্ল্যাশ'], ['black', 'কালো হয়ে আসা'], ['none', 'সরাসরি']], S.trans, function (v) { S.trans = v; if (media.length > 1) { pause(); pos = Math.max(0, clipStart(1) - 1); setTimeout(play, 0); } }),
+      choose('ওপরের ইফেক্ট', FX, S.fx, function (v) { S.fx = v; replay(); }),
+      title('✏️ লেখা'),
+      choose('অ্যানিমেশন', [['pop', 'শব্দ ধরে ধরে'], ['up', 'নিচ থেকে ওঠা'], ['type', 'টাইপ হওয়া'], ['fade', 'ধীরে ফুটে ওঠা'], ['left', 'বাঁ থেকে আসা'], ['right', 'ডান থেকে আসা'], ['drop', 'ওপর থেকে পড়ে লাফানো'], ['zoom', 'বড় থেকে ছোট'], ['spin', 'ঘুরে আসা'], ['flip', 'উল্টে আসা'], ['elastic', 'রাবারের মতো'], ['wave', 'ঢেউ'], ['karaoke', 'পড়ার সাথে হাইলাইট'], ['none', 'কোনোটি না']], S.anim, function (v) { S.anim = v; replay(); }),
+      choose('লেখার সাজ', STYLES, S.tfx, function (v) { S.tfx = v; }),
+      choose('ফন্ট', FONTS, S.font, function (v) { S.font = v; fonts().then(still); }),
+      check('লেখা বদলের সময় “হুশ” শব্দ', S.whoosh, function (v) { S.whoosh = v; }),
+      el('p', { text: 'নড়াচড়া দেখতে “চালান” চাপুন। একটি ক্লিপে আলাদা ফিল্টার দিতে “ভিডিও-ছবি” ট্যাবে যান।' }));
   } else if (tab === 'voice') {
+    var ttsKey = el('input', { type: 'password', placeholder: 'Gemini API key', autocomplete: 'off', oninput: function () { set('nc_tts_key', this.value.trim()); } });
+    ttsKey.value = get('nc_tts_key');
+    var say = btn(speaking ? 'তৈরি হচ্ছে…' : '🗣️ লেখা থেকে ভয়েস বানান', speak, 'primary');
+    say.disabled = speaking;
+    add(el('h4', { text: '🗣️ টেক্সট-টু-ভয়েস' }),
+      choose('কণ্ঠ', VOICES, S.ttsVoice, function (v) { S.ttsVoice = v; }),
+      choose('পড়ার ভঙ্গি', STYLE_LIST, S.ttsStyle, function (v) { S.ttsStyle = v; }),
+      CFG().ttsUrl ? null : field('আপনার Gemini API key', ttsKey),
+      CFG().ttsUrl ? null : el('p', { text: 'aistudio.google.com থেকে ফ্রি key নিন। key শুধু এই ব্রাউজারে থাকে। ফ্রি key-তে পাঠানো লেখা Google ব্যবহার করতে পারে, তাই গোপন কিছু দেবেন না।' }),
+      say, el('h4', { text: '🎙️ নিজের কণ্ঠ' }));
     add(el('p', { text: 'শান্ত জায়গায় ফোনটা মুখ থেকে এক বিঘত দূরে রেখে খবর পড়ুন। ভিডিও থাকলে রেকর্ডের সময় সেটি দেখাবে, দেখে দেখে বলতে পারবেন। রিলের দৈর্ঘ্য ভয়েসের সমান হবে।' }),
       btn(rec ? '⏹ রেকর্ড থামান' : '🎙️ রেকর্ড শুরু করুন', record, 'primary'),
-      filePick('অথবা অডিও ফাইল দিন', 'audio/*', false, function (f) { decode(f[0]).then(function (b) { pause(); voice = b; pos = 0; panel(); still(); }).catch(function () { msg('অডিওটি খোলা গেল না'); }); }),
-      voice ? el('div', { 'class': 'rl-row' }, [el('span', { 'class': 'rl-name', text: '✅ ভয়েস: ' + clock(voice.duration) }), btn('মুছুন', function () { pause(); voice = null; pos = 0; panel(); still(); })]) : null);
+      filePick('অথবা অডিও ফাইল দিন', 'audio/*', false, function (f) { decode(f[0]).then(function (b) { pause(); dropAutoTimes(); voice = b; pos = 0; panel(); still(); }).catch(function () { msg('অডিওটি খোলা গেল না'); }); }),
+      voice ? el('div', { 'class': 'rl-row' }, [el('span', { 'class': 'rl-name', text: '✅ ভয়েস: ' + clock(voice.duration) }), btn('মুছুন', function () { pause(); voice = null; dropAutoTimes(); saveDraft(); pos = 0; panel(); still(); })]) : null);
   } else if (tab === 'music') {
     var opts = [['none', 'কোনো মিউজিক নয়']].concat(TUNES); if (ownMusic) opts.push(['own', 'আমার গান']);
     var vol = el('input', { type: 'range', min: '0', max: '1', step: '0.05', onchange: function () { S.vol = Number(this.value); saveDraft(); if (playing) { pause(); play(); } } }); vol.value = S.vol;
@@ -910,7 +1193,7 @@ var CSS = '#rl *{box-sizing:border-box}#rl{position:fixed;top:0;left:0;right:0;b
   '#rl .rl-side{overflow-y:auto;background:#fff;border-left:1px solid #e2e8f0;padding:10px}#rl .rl-tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px;position:sticky;top:-10px;background:#fff;z-index:1;padding-top:4px}#rl .rl-tabs button{flex:none}#rl .rl-tabs .on{background:#0f172a;color:#fff}' +
   '#rl input[type=text],#rl input[type=url],#rl textarea,#rl select{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:inherit}#rl input[type=range]{width:100%;height:34px}#rl input[type=color]{display:block;width:72px;height:38px;margin-top:4px}#rl input[type=file]{max-width:100%}' +
   '#rl .rl-row{display:flex;gap:8px;align-items:center;margin:8px 0;width:100%}#rl .rl-top{align-items:flex-start}#rl .rl-name{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rl .rl-f{display:block;margin:10px 0;font-weight:600;font-size:14px}#rl .rl-c{display:flex;gap:8px;align-items:center;margin:10px 0}#rl p{font-size:13px;color:#64748b;margin:8px 0}' +
-  '#rl .rl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#rl .rl-clip{border:1px solid #e2e8f0;border-radius:12px;padding:4px 10px 10px;margin:10px 0}#rl .rl-at{margin-top:-4px}' +
+  '#rl .rl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#rl h4{margin:16px 0 4px;font-size:15px}#rl input[type=password]{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px}#rl .rl-clip{border:1px solid #e2e8f0;border-radius:12px;padding:4px 10px 10px;margin:10px 0}#rl .rl-at{margin-top:-4px}' +
   '#rl .rl-designs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#rl .rl-designs button{min-height:54px}#rl .rl-designs .on{outline:3px solid #38bdf8}' +
   '#rl .rl-play{display:flex;gap:8px;align-items:center;width:100%;max-width:420px}#rl .rl-play input{flex:1;min-width:0}#rl-msg{font-weight:600;color:#be123c!important;text-align:center}#rl-result video{width:100%;max-height:320px;background:#000;border-radius:10px}' +
   '#rl-busy{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.6);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:30px;gap:10px;z-index:3;color:#fff;text-align:center}#rl-busy b{font-size:40px}' +
@@ -942,8 +1225,20 @@ function build() {
 }
 function fonts() {
   if (!document.fonts) return Promise.resolve();
-  return Promise.all([600, 700].map(function (w) { return document.fonts.load(w + ' 60px "Hind Siliguri"', 'অআকখ Ag').catch(function () {}); }));
+  var link = $('rl-font'), ready = Promise.resolve();
+  if (!link) {
+    link = el('link', { id: 'rl-font', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;700&family=Baloo+Da+2:wght@600;700&family=Anek+Bangla:wght@600;700&family=Tiro+Bangla&family=Galada&display=swap' });
+    fontsReady = new Promise(function (ok) { link.onload = link.onerror = ok; setTimeout(ok, 4000); });
+    document.head.appendChild(link);
+  }
+  ready = fontsReady || ready;
+  return ready.then(function () {
+    return Promise.all([600, 700].map(function (w) {
+      return Promise.all(['Hind Siliguri', S.font].map(function (f) { return document.fonts.load(w + ' 60px "' + f + '"', 'অআকখ Ag').catch(function () {}); }));
+    }));
+  });
 }
+var fontsReady = null;
 function open() {
   if (!root) {
     loadDraft(); build();
