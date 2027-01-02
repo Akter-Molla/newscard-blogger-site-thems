@@ -2804,9 +2804,19 @@ function newsBox(){
   newsEl.sync();
   return newsEl;
 }
+var fontJobs={};
+var FONT_W={'Tiro Bangla':'','Galada':'','Mina':':wght@400;700','Hind Siliguri':':wght@500;600;700'};
+function fontCSS(name){ /* যে ফন্ট লাগবে শুধু সেটির CSS আনা হয় */
+  if(FONTS.indexOf(name)<0||name==='Hind Siliguri')return Promise.resolve();
+  return fontJobs[name]||(fontJobs[name]=new Promise(function(done){
+    var l=el('link',{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family='+name.replace(/ /g,'+')+(name in FONT_W?FONT_W[name]:':wght@500;700')+'&display=swap'});
+    l.onload=function(){done()};l.onerror=function(){delete fontJobs[name];l.remove();done()};
+    setTimeout(done,6000);document.head.appendChild(l);
+  }));
+}
 function assets(t){
   var p=t.layers.filter(function(l){return l.type==='image'||l.type==='logo'}).map(function(l){return loadImg(l.src)});
-  if(document.fonts){t.layers.forEach(function(l){if(l.type==='text')p.push(document.fonts.load(l.weight+' 40px "'+l.font+'"','অআকখ Ag').catch(function(){}))})}
+  if(document.fonts){t.layers.forEach(function(l){if(l.type==='text')p.push(fontCSS(l.font).then(function(){return document.fonts.load(l.weight+' 40px "'+l.font+'"','অআকখ Ag')}).catch(function(){}))})}
   return Promise.all(p);
 }
 
@@ -3908,12 +3918,19 @@ function makeLine(){
   hash(mail,pin).then(function(h){var line=CFG.licenseUrl?[mail,pin,date].join('\t'):h+' '+date;$('a-line').value=line;record(mail,pin,date,line);sendCode(mail,date,pin)});
 }
 /* ---------- ডাউনলোডের পর শেয়ার বক্স ---------- */
-function shareBox(){
+function shareBox(blob,name){
   var old=$('sharebox');if(old)old.remove();
   if(!curItem)return;
   var custom=!!(curItem.data&&curItem.data.custom),link=location.origin+location.pathname+(custom?'#/studio':'#/editor/'+encodeURIComponent(curItem.id));
   var text='আমি এখানে ফটো কার্ড বানালাম। আপনিও বানান:';
-  function close(){box.remove();window.removeEventListener('hashchange',close)}
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua),pic=URL.createObjectURL(blob),file=null;
+  try{file=new File([blob],name,{type:blob.type})}catch(e){}
+  var canFile=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
+  var where=inApp?'এই ব্রাউজারে ফাইল না-ও নামতে পারে। না পেলে Chrome বা Safari-তে খুলে আবার ডাউনলোড করুন।'
+    :ios?'Files অ্যাপের Downloads ফোল্ডারে দেখুন। গ্যালারিতে রাখতে নিচের শেয়ার বোতাম চেপে “Save Image” বাছুন।'
+    :android?'গ্যালারির Download অ্যালবামে বা ফাইল ম্যানেজারের Downloads ফোল্ডারে দেখুন।'
+    :'কম্পিউটারের Downloads ফোল্ডারে দেখুন।';
+  function close(){box.remove();URL.revokeObjectURL(pic);window.removeEventListener('hashchange',close)}
   function out(label,href){return el('a',{'class':'btn',href:href,target:'_blank',rel:'noopener',text:label})}
   var copy=el('button',{type:'button','class':'btn',text:'লিংক কপি',onclick:function(){
     var b=this;function done(t){b.textContent=t}
@@ -3923,8 +3940,15 @@ function shareBox(){
   var box=el('div',{'class':'modal',id:'sharebox',onclick:function(e){if(e.target===this)close()}},[el('div',{'class':'box',role:'dialog','aria-label':'শেয়ার করুন'},[
     el('button',{type:'button','class':'x',text:'×','aria-label':'বন্ধ করুন',onclick:close}),
     el('h2',{text:'ডাউনলোড শুরু হয়েছে 🎉'}),
-    el('p',{text:custom?'বন্ধুদেরও এই টুলটি পাঠান।':'বন্ধুদেরও এই ডিজাইনটি পাঠান। লিংকে চাপলে সরাসরি এটিই খুলবে।'}),
-    el('div',{'class':'acts',style:'justify-content:center;margin-top:14px'},[
+    el('img',{src:pic,alt:'আপনার কার্ড',style:'max-width:100%;max-height:30vh;border-radius:10px;margin:10px auto;display:block'}),
+    el('p',{text:where}),
+    el('p',{'class':'hint',text:'ফাইলের নাম: '+name}),
+    el('div',{'class':'acts',style:'justify-content:center;margin-top:12px'},[
+      canFile?el('button',{type:'button','class':'btn primary',text:'📤 ছবিটি শেয়ার করুন',onclick:function(){navigator.share({files:[file]}).catch(function(){})}}):null,
+      el('button',{type:'button','class':'btn',text:'⬇️ আবার ডাউনলোড',onclick:function(){saveFile(blob,name)}})
+    ]),
+    el('p',{style:'margin-top:16px;border-top:1px solid #e2e8f0;padding-top:12px',text:custom?'বন্ধুদেরও এই টুলটি পাঠান:':'বন্ধুদেরও এই ডিজাইনের লিংক পাঠান:'}),
+    el('div',{'class':'acts',style:'justify-content:center'},[
       out('WhatsApp','https://wa.me/?text='+encodeURIComponent(text+' '+link)),
       out('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link)),
       copy
@@ -3932,7 +3956,7 @@ function shareBox(){
   ])]);
   document.body.appendChild(box);window.addEventListener('hashchange',close);
 }
-function download(){var t=$('format').value;output(t,function(b){gate(function(){saveFile(b,'newscard-'+Date.now()+(t==='image/png'?'.png':'.jpg'));shareBox()})})}
+function download(){var t=$('format').value;output(t,function(b){gate(function(){var name='newscard-'+Date.now()+(t==='image/png'?'.png':'.jpg');saveFile(b,name);shareBox(b,name)})})}
 function share(){output('image/png',function(b){
   var f=new File([b],'newscard.png',{type:'image/png'});
   if(!(navigator.canShare&&navigator.canShare({files:[f]}))){note('এই ব্রাউজারে শেয়ার করা যায় না, ডাউনলোড বাটন ব্যবহার করুন');return}
@@ -4022,10 +4046,37 @@ function lazy(node,fn){
 }
 function tile(item){
       var thumb=item.thumbnail?el('img',{src:url(item.thumbnail),alt:item.name,loading:'lazy'}):el('canvas',{width:400,height:400});
-      var node=el('button',{type:'button','class':'card',onclick:function(){location.hash='#/editor/'+item.id}},[thumb,el('span',{text:item.name}),isPrem(item)?el('em',{'class':'crown',text:'👑 প্রিমিয়াম'}):null]);
+      var node=el('button',{type:'button','class':'card',onclick:function(){location.hash='#/editor/'+item.id}},[thumb,el('span',{text:item.name}),isPrem(item)?el('em',{'class':'crown',text:'👑 প্রিমিয়াম'}):null,favStar(item.id)]);
       if(!item.thumbnail)lazy(thumb,function(){load(item).then(function(raw){var t=prepare(raw);assets(t).then(function(){thumb.width=t.width/2;thumb.height=t.height/2;var c=thumb.getContext('2d');c.scale(.5,.5);render(c,t,.5)})}).catch(function(){})});
   return node;
 }
+/* ---------- পছন্দ ও সাম্প্রতিক টেমপ্লেট ---------- */
+function ids(k){try{var a=JSON.parse(store(k));return Array.isArray(a)?a:[]}catch(e){return []}}
+function addRecent(id){var a=ids('nc_recent').filter(function(x){return x!==id});a.unshift(id);store('nc_recent',JSON.stringify(a.slice(0,8)))}
+function favMark(s,on){s.textContent=on?'★':'☆';s.setAttribute('aria-pressed',String(on));s.setAttribute('aria-label',on?'পছন্দ থেকে সরান':'পছন্দে রাখুন')}
+function favStar(id){
+  function flip(e){
+    e.preventDefault();e.stopPropagation();
+    var a=ids('nc_fav'),on=a.indexOf(id)<0;
+    a=a.filter(function(x){return x!==id});if(on)a.unshift(id);store('nc_fav',JSON.stringify(a));
+    Array.prototype.forEach.call(document.querySelectorAll('.fav'),function(s){if(s.getAttribute('data-fav')===id)favMark(s,on)});
+    mine();
+  }
+  var s=el('span',{'class':'fav',role:'button',tabindex:'0','data-fav':id,onclick:flip,onkeydown:function(e){if(e.key==='Enter'||e.key===' ')flip(e)}});
+  favMark(s,ids('nc_fav').indexOf(id)>=0);return s;
+}
+function mine(){
+  var old=$('mine-sec');if(old)old.remove();
+  var before=$('fresh-sec')||$('popular-sec');if(!before)return;
+  function items(k){return ids(k).map(function(id){return list.filter(function(i){return i.id===id})[0]}).filter(Boolean)}
+  var rows=[['⭐ আপনার পছন্দ',items('nc_fav')],['🕘 সাম্প্রতিক',items('nc_recent')]].filter(function(r){return r[1].length});
+  var quick=document.querySelector('.quick'),jump=quick&&quick.querySelector('[data-go="mine-sec"]');
+  if(!rows.length){if(jump)jump.remove();return}
+  var kids=[];rows.forEach(function(r){kids.push(el('h3',{text:r[0]}),el('div',{'class':'minerow'},r[1].map(tile)))});
+  before.parentNode.insertBefore(el('section',{id:'mine-sec'},kids),before);
+  if(quick&&!jump)quick.insertBefore(el('button',{type:'button','data-go':'mine-sec',text:'আমার'}),quick.firstElementChild);
+}
+
 /* ---------- আসন্ন দিবস ---------- */
 // [তারিখ, নাম, ফ্রেমের id, চাঁদ দেখার উপর নির্ভরশীল কি না]  nc-config.js-এ days:[...] দিলে সেটিই দেখাবে
 var DAYS=[
@@ -4042,7 +4093,7 @@ function upcoming(){
   var now=Math.floor((Date.now()+216e5)/864e5);   // বাংলাদেশের আজকের তারিখ
   var next=(CFG.days||DAYS).map(function(d){return{date:d[0],name:d[1],id:d[2],moon:d[3],left:Date.parse(d[0])/864e5-now}})
     .filter(function(d){return d.left>=0}).sort(function(a,b){return a.left-b.left}).slice(0,4);
-  var before=$('popular-sec');if(!next.length||!before)return;
+  var before=$('studio')||$('popular-sec');if(!next.length||!before)return;
   if(!$('days-css'))document.head.appendChild(el('style',{id:'days-css',text:'#days-sec{scroll-margin-top:90px}.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.day{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 10px}.day.soon{border-color:var(--brand);background:#fff1f2}.day b{font-size:30px;line-height:1.2;color:var(--brand)}.day strong{font-size:15px;line-height:1.4}.day small{color:#64748b}.day .btn{margin-top:auto;text-decoration:none;font-size:13px;padding:6px 12px}@media(max-width:800px){.days{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}'}));
   var grid=el('div',{'class':'days'},next.map(function(d){
     var item=list.filter(function(i){return i.id===d.id})[0];
@@ -4092,7 +4143,7 @@ function home(){
     var box=$(r[0]);if(!box)return;box.textContent='';
     r[1].forEach(function(id){var it=list.filter(function(i){return i.id===id})[0];if(it)box.appendChild(tile(it))});
   });
-  upcoming();freshDesigns();
+  upcoming();freshDesigns();mine();
   var fr=list.filter(function(i){return i.category===FRAME_CAT}),groups=[],fb=$('fcats');fb.textContent='';
   fr.forEach(function(i){var g=i.group||(i.data&&i.data.group)||'অন্যান্য';i.group=g;if(groups.indexOf(g)<0)groups.push(g)});
   groups.sort(function(a,b){return rank(a)-rank(b)});
@@ -4127,7 +4178,7 @@ function open(item){
   $('home').hidden=true;$('editor').hidden=false;$('title').textContent=item.name;tpl=null;sel=null;tab=item.category===FRAME_CAT?'image':'text';curItem=item;$('size').value='';$('bulk-msg').textContent='';$('bulk-text').value='';bulkCount();
   $('fields').textContent='';ctx.clearRect(0,0,cv.width,cv.height);
   if(item.data&&item.data.custom){if(newsEl&&newsEl.parentNode)newsEl.parentNode.removeChild(newsEl)}else $('fields').parentNode.insertBefore(newsBox(),$('fields'));
-  window.scrollTo(0,0);var want=location.hash;
+  window.scrollTo(0,0);var want=location.hash;if(!(item.data&&item.data.custom))addRecent(item.id);
   load(item).then(function(raw){
     var t=prepare(raw);
     return assets(t).then(function(){if(location.hash!==want)return;orig=raw;fresh(t);cv.width=t.width;cv.height=t.height;panel();draw();autoRestore(item.id,want);note(isPrem(item)&&!plan.premium?'👑 প্রিমিয়াম টেমপ্লেট: প্রিভিউ দেখতে পারবেন, ডাউনলোডে প্রিমিয়াম লাগবে।':'')});
@@ -4390,6 +4441,7 @@ function start(){
   $('share').onclick=share;$('save').onclick=saveDesign;var l=$('load');
   if(l.tagName==='INPUT'){var nb=el('button',{type:'button','class':'btn small',id:'load',text:'ডিজাইন খুলুন'});l.parentNode.parentNode.replaceChild(nb,l.parentNode);l=nb}
   l.onclick=openDesign;
+  document.head.appendChild(el('style',{text:'.fav{position:absolute;top:6px;right:6px;z-index:1;width:36px;height:36px;display:flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:50%;background:rgba(255,255,255,.92);color:#b45309;font-size:21px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}#fresh-sec .card:after{top:48px!important}#mine-sec{scroll-margin-top:90px}#mine-sec h3{font-size:16px;margin:14px 0 8px}.minerow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.minerow>.card{flex:0 0 140px;scroll-snap-align:start}.minerow .card span:not(.fav){font-size:13px;padding:6px 8px}'}));
   siteSetup();quickBar();sectionSetup();floatPanel();inAppWarn();
   $('editor').addEventListener('input',autoLater);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')autoSave()});
