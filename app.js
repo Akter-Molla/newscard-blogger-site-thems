@@ -3185,7 +3185,49 @@ function stretch(l,dx,dy,shift_,alt){
   if(text){var nh=l.h||h;l.x=Math.round(cx-w/2);l.y=Math.round(cy-nh/2)}
   else{l.h=Math.round(h);l.x=Math.round(cx-w/2);l.y=Math.round(cy-h/2)}
 }
-function mark(){Array.prototype.forEach.call(document.querySelectorAll('.field'),function(f){f.classList.toggle('sel',f.getAttribute('data-id')===sel)})}
+function mark(){var changed=sel!==marked_;marked_=sel;Array.prototype.forEach.call(document.querySelectorAll('.field'),function(f){var on=f.getAttribute('data-id')===sel;f.classList.toggle('sel',on);if(on&&changed)setSection(f,true)})}
+/* ---------- ডানের প্যানেল: প্রতিটি অংশ খোলা-বন্ধ ---------- */
+var marked_=null,openSec=(function(){try{return JSON.parse(localStorage.getItem('nc_open'))||{}}catch(e){return {}}})(),openById={},sideWord='';
+function secHead(box){var h=box.firstElementChild;return h&&(h.tagName==='H4'||(h.tagName==='B'&&box.classList.contains('newsbox')))?h:null}
+function setSection(box,open,save){
+  var h=secHead(box);if(!h)return;
+  box.classList.toggle('col',!open);h.setAttribute('aria-expanded',String(open));
+  var id=box.getAttribute('data-id');
+  if(id)openById[id]=open;
+  else if(save){openSec[h.textContent]=open;store('nc_open',JSON.stringify(openSec))}
+}
+function collapsible(){
+  var panelEl=$('fields')&&$('fields').parentNode;if(!panelEl)return;
+  Array.prototype.forEach.call(panelEl.querySelectorAll('.field,.newsbox'),function(box){
+    var h=secHead(box);if(!h||box.closest('.pack'))return;
+    var id=box.getAttribute('data-id'),fresh=!h.classList.contains('sec-h');
+    if(sideWord&&!id&&h.textContent.charAt(0)==='+'&&h.textContent.indexOf(sideWord)>-1){openSec[h.textContent]=true;fresh=true}
+    if(!fresh)return;
+    if(!h.classList.contains('sec-h')){
+      h.classList.add('sec-h');h.tabIndex=0;h.setAttribute('role','button');
+      h.onpointerdown=function(e){e.stopPropagation()};
+      h.onclick=function(){setSection(box,box.classList.contains('col'),true)};
+      h.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}};
+    }
+    setSection(box,id?(id in openById?openById[id]:id===sel):(h.textContent in openSec?openSec[h.textContent]:document.body.classList.contains("studio"))); /* ডিজাইন স্টুডিওতে বাছাই করা টুলের অংশ খোলা থাকে */
+  });
+}
+function allSections(open){
+  Array.prototype.forEach.call($('fields').parentNode.querySelectorAll('.field,.newsbox,details.pack'),function(b){if(b.tagName==='DETAILS')b.open=open;else if(!b.closest('.pack'))setSection(b,open,true)});
+}
+function sectionSetup(){
+  var f=$('fields');if(!f||$('secall'))return;
+  var bar=el('div',{id:'secall','class':'acts'},[btn('▾ সব খুলুন',function(){allSections(true)}),btn('▸ সব বন্ধ',function(){allSections(false)})]);
+  f.parentNode.insertBefore(bar,f);
+  new MutationObserver(collapsible).observe(f.parentNode,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){ /* বামের টুল চাপলে মিল থাকা অংশটি খুলে যাবে */
+    var x=e.target.closest&&e.target.closest('.side button');if(!x)return;
+    sideWord=x.textContent.indexOf('শেপ')>-1&&x.textContent.indexOf('ছবি')<0?'শেপ':x.textContent.indexOf('ছবি')>-1?'ছবি':'';
+    setTimeout(function(){sideWord=''},400);
+  },true);
+  document.head.appendChild(el('style',{text:'#secall{margin:0 0 10px;justify-content:flex-end}.sec-h{cursor:pointer;user-select:none;display:flex!important;justify-content:space-between;align-items:center;gap:8px;min-height:32px}.sec-h:after{content:"▾";flex:none;font-size:16px;color:#64748b}.col>.sec-h{margin:0!important}.col>.sec-h:after{content:"▸"}.field.col>:not(.sec-h),.newsbox.col>:not(.sec-h){display:none!important}.field.col{padding-top:6px;padding-bottom:6px}.newsbox.col{padding-top:8px;padding-bottom:8px}'}));
+  collapsible();
+}
 
 /* ---------- panel ---------- */
 function row(label,ctl){return el('div',{'class':'row'},[el('label',{text:label}),ctl])}
@@ -4128,7 +4170,7 @@ function start(){
   $('share').onclick=share;$('save').onclick=saveDesign;var l=$('load');
   if(l.tagName==='INPUT'){var nb=el('button',{type:'button','class':'btn small',id:'load',text:'ডিজাইন খুলুন'});l.parentNode.parentNode.replaceChild(nb,l.parentNode);l=nb}
   l.onclick=openDesign;
-  siteSetup();quickBar();
+  siteSetup();quickBar();sectionSetup();
   $('dl').onclick=download;
   $('start').onclick=function(){$('search').scrollIntoView({behavior:'smooth',block:'start'})};
   $('reset').onclick=function(){if(!orig)return;var t=prepare(orig);$('size').value='';assets(t).then(function(){sel=null;tpl=t;panel();draw();commit()})};
