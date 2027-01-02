@@ -3215,29 +3215,93 @@ function collapsible(){
 function allSections(open){
   Array.prototype.forEach.call($('fields').parentNode.querySelectorAll('.field,.newsbox,details.pack'),function(b){if(b.tagName==='DETAILS')b.open=open;else if(!b.closest('.pack'))setSection(b,open,true)});
 }
-/* মোবাইলে ডানের টুল ভাসমান প্যানেল, দেখানো/লুকানো যায় */
+/* মোবাইলে ডানের টুল: বামের মতো ভাসমান সারি, ডিজাইনের পাশে */
 function floatPanel(){
-  var ed=$('editor'),f=$('fields');if(!ed||!f||$('ptg'))return;
-  var panelEl=f.parentNode,tg=el('button',{type:'button',id:'ptg'});
-  function set(open){
-    ed.classList.toggle('panel-open',open);
-    tg.textContent=open?'✕ লুকান':'⚙️ টুলস';tg.setAttribute('aria-expanded',String(open));
-    var st=ed.querySelector('.stage'),bar=ed.querySelector('.bar');
-    if(open&&st&&window.innerWidth<=800&&!document.body.classList.contains('app-full'))window.scrollBy(0,st.getBoundingClientRect().top-((bar&&bar.offsetHeight)||0)-4); /* ক্যানভাস প্যানেলের উপরে থাকবে */
+  var ed=$('editor'),f=$('fields');if(!ed||!f||$('rtools'))return;
+  var panelEl=f.parentNode,bar=el('nav',{id:'rtools','aria-label':'ডানের টুল'}),cur=null,btns={};
+  function head(x){var h=secHead(x);return h?h.textContent:''}
+  function has(word){return function(x){return head(x).indexOf(word)>-1}}
+  function every(x){return !x.classList.contains('pack')&&!x.classList.contains('toolbar')}
+  /* [চাবি, আইকন, নাম, সাধারণ টেমপ্লেটের ট্যাব, কোন অংশ, ডিজাইন স্টুডিওর টুল] */
+  var ITEMS=[
+    ['news','📰','খবর','text',function(){return false},0],
+    ['text','✏️','লেখা','text',every,0],
+    ['image','🖼️','ছবি','image',function(x){return !!x.getAttribute('data-id')||has('বাড়তি ছবি')(x)},1],
+    ['shape','🔷','শেপ','image',has('শেপ যোগ'),2],
+    ['icon','📱','আইকন','image',has('সোশ্যাল আইকন'),3],
+    ['sticker','⭐','স্টিকার','image',has('স্টিকার, আইকন'),4],
+    ['qr','🔳','QR','image',has('QR'),4],
+    ['bg','🎨','রং','color',every,6],
+    ['layers','📚','লেয়ার','text',function(x){return x.classList.contains('pack')},7]
+  ];
+  function studio(){return document.body.classList.contains('studio')}
+  function apply(){
+    panelEl.classList.toggle('solo',!!cur);
+    var news=panelEl.querySelector(':scope>.newsbox');
+    if(news){news.classList.toggle('pick',!!cur&&cur[0]==='news');if(cur&&cur[0]==='news'&&news.classList.contains('col'))setSection(news,true)}
+    if(!cur)return;
+    var opened=false;
+    Array.prototype.forEach.call(f.children,function(x){
+      var on=studio()?(every(x)&&(cur[0]!=='news'||!!x.querySelector('input[type=url]'))&&(cur[0]!=='qr'||has('QR')(x))&&(cur[0]!=='sticker'||!has('QR')(x))):cur[4](x);
+      if(sel&&x.getAttribute('data-id')===sel&&cur[0]!=='news')on=true;
+      x.classList.toggle('pick',!!on);
+      if(!on)return;
+      if(x.tagName==='DETAILS')x.open=true;
+      else if(secHead(x)&&!x.getAttribute('data-id')&&x.classList.contains('col'))setSection(x,true);
+      else if(x.getAttribute('data-id')&&!opened){if(x.classList.contains('col')&&!(x.getAttribute('data-id') in openById))setSection(x,true);opened=true}
+    });
   }
-  tg.onclick=function(){set(!ed.classList.contains('panel-open'))};
-  ed.appendChild(tg);set(false);
+  function fit(){ /* প্যানেল ডিজাইনের ঠিক নিচে থাকবে */
+    var st=ed.querySelector('.stage');if(!st||window.innerWidth>800)return;
+    var h=window.innerHeight;var t=Math.round(Math.max(h*.34,Math.min(h*.62,st.getBoundingClientRect().bottom+4)));panelEl.style.top=t+'px';panelEl.style.maxHeight=(h-t-6)+'px'; /* ভেতরে যতটুকু আছে ততটুকুই লম্বা */
+  }
+  function show(open){
+    ed.classList.toggle('panel-open',open);
+    if(!open){cur=null;apply()}
+    for(var k in btns)btns[k].classList.toggle('on',!!cur&&cur[0]===k);
+    var st=ed.querySelector('.stage'),top=ed.querySelector('.bar');
+    if(open&&st&&window.innerWidth<=800&&!document.body.classList.contains('app-full'))window.scrollBy(0,st.getBoundingClientRect().top-((top&&top.offsetHeight)||0)-4);
+    if(open){panelEl.scrollTop=0;fit();setTimeout(fit,80)}
+  }
+  function choose(item){
+    if(cur===item&&ed.classList.contains('panel-open')){show(false);return}
+    cur=null;apply();
+    if(studio()){var t=f.querySelectorAll('.toolbar .tool')[item[5]];if(t)t.click()}
+    else{var tb=$('t-'+item[3]);if(tb)tb.click()}
+    cur=item;apply();show(true);
+  }
+  var tg=el('button',{type:'button','class':'rt-toggle'});
+  function hide(off){
+    bar.classList.toggle('off',off);ed.classList.toggle('rt-off',off);tg.textContent=off?'◀':'▶';
+    tg.setAttribute('aria-label',off?'টুল দেখান':'টুল লুকান');if(off)show(false);
+  }
+  tg.onclick=function(){var off=!bar.classList.contains('off');hide(off);store('nc_rt_off',off?'1':'0')};
+  bar.appendChild(tg);
+  ITEMS.forEach(function(item){
+    var x=el('button',{type:'button',onclick:function(){choose(item)}},[el('i',{text:item[1]}),el('span',{text:item[2]})]);
+    btns[item[0]]=x;bar.appendChild(x);
+  });
+  ed.appendChild(bar);hide(store('nc_rt_off')==='1');
+  var shut=el('button',{type:'button','class':'btn small rt-close',text:'✕ বন্ধ',onclick:function(){show(false)}});
+  panelEl.insertBefore(shut,panelEl.firstChild);
+  new MutationObserver(apply).observe(f,{childList:true});
   document.addEventListener('click',function(e){ /* বামের যোগ/সম্পাদনা বোতাম চাপলে প্যানেল খুলবে */
     var x=e.target.closest&&e.target.closest('.side button:not(.side-toggle)');if(!x||!/ছবি|লোগো|লেখা|শেপ|রং/.test(x.textContent))return;
-    set(true);panelEl.scrollTop=0;
-    setTimeout(function(){var o=panelEl.querySelector('.field:not(.col)');if(o&&window.innerWidth<=800)panelEl.scrollTop+=o.getBoundingClientRect().top-panelEl.getBoundingClientRect().top-8},60);
+    cur=null;apply();show(true);
+    setTimeout(function(){var o=f.querySelector('.field:not(.col)');if(o&&window.innerWidth<=800)panelEl.scrollTop+=o.getBoundingClientRect().top-panelEl.getBoundingClientRect().top-48},60);
   });
-  window.addEventListener('hashchange',function(){set(false)});
-  document.head.appendChild(el('style',{text:'#ptg{display:none}@media(max-width:800px){'+
-    '#editor .panel{position:fixed;right:6px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:17;width:calc(100vw - 134px);max-width:360px;max-height:44vh;overflow-y:auto;overscroll-behavior:contain;padding:8px;box-shadow:0 10px 30px rgba(15,23,42,.35);display:none}'+
-    '#editor.side-off .panel{width:calc(100vw - 52px)}#editor.panel-open .panel{display:block}body.app-typing #editor .panel{bottom:6px;max-height:60vh}'+
-    '#ptg{display:block;position:fixed;right:6px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:19;min-height:46px;padding:8px 18px;border:0;border-radius:24px;background:#0f172a;color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(15,23,42,.35);cursor:pointer;touch-action:manipulation}body.app-typing #ptg{display:none}'+
-    '#editor.panel-open #cv{max-height:36vh!important}#editor{padding-bottom:70px}#editor.panel-open{padding-bottom:50vh}#editor .panel .toolbar{grid-template-columns:repeat(3,1fr)}#editor .panel .xsize>div:not(.row){grid-template-columns:repeat(2,1fr)}#editor .panel .row{flex-wrap:wrap}}'}));
+  window.addEventListener('hashchange',function(){show(false)});
+  document.head.appendChild(el('style',{text:'#rtools,.rt-close{display:none}@media(max-width:800px){'+
+    '#rtools{display:flex;flex-direction:column;gap:3px;position:fixed;right:5px;top:50%;transform:translateY(-50%);z-index:16;width:54px;max-height:calc(100vh - 16px);overflow-y:auto;scrollbar-width:none;padding:4px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.18)}'+
+    '#rtools button{font:inherit;font-size:10px;font-weight:600;line-height:1.2;flex:none;min-height:44px;padding:2px 0;border:0;border-radius:12px;background:#f8fafc;color:#334155;cursor:pointer;touch-action:manipulation}#rtools i{display:block;font-style:normal;font-size:18px}#rtools button.on{background:#ffe4e9;color:#e11d48}'+
+    '#rtools .rt-toggle{min-height:28px;background:#0f172a;color:#fff;font-size:12px}#rtools.off{width:auto;padding:3px}#rtools.off>:not(.rt-toggle){display:none}#rtools.off .rt-toggle{min-width:28px;min-height:46px}'+
+    '@media(max-height:640px){#rtools button{min-height:34px}#rtools span{display:none}}'+
+    '#editor{padding-right:64px!important;padding-bottom:70px}#editor.rt-off{padding-right:38px!important}#editor.panel-open{padding-bottom:60vh}#editor .stage .hint{display:none}'+
+    '#editor .panel{position:fixed;left:6px;right:64px;top:55%;max-height:44vh;z-index:17;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px;box-shadow:0 10px 30px rgba(15,23,42,.35);display:none}'+
+    '#editor.rt-off .panel{right:38px}#editor.panel-open .panel{display:block}body.app-typing #editor .panel{top:38%!important}body.app-typing #rtools{display:none}body.app-typing #editor{padding-right:0!important}'+
+    '#editor .panel .rt-close{display:block;position:sticky;top:0;z-index:2;margin:0 0 6px auto;top:6px}'+
+    '#editor .panel.solo>#secall,#editor .panel.solo>.newsbox:not(.pick),#editor .panel.solo #fields>:not(.pick){display:none!important}'+
+    '#editor .panel .toolbar{grid-template-columns:repeat(4,1fr)}#editor .panel .tool span{font-size:10px}#editor .panel .xsize>div:not(.row){grid-template-columns:repeat(2,1fr)}#editor .panel .row{flex-wrap:wrap}}'}));
 }
 function sectionSetup(){
   var f=$('fields');if(!f||$('secall'))return;
